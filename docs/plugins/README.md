@@ -1,5 +1,7 @@
 # Plugins — Implementation Guides
 
+> La [vision du projet](../VISION.md#plugins-étapes-et-panneaux) définit le vocabulaire du prochain cadrage. Les guides ci-dessous documentent les plugins des contrats historiques.
+
 Status: REFERENCE
 Scope: Plugin authors
 

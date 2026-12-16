@@ -1,7 +1,7 @@
 # Démarrer une session Codex sur quiz-engine
 
-Tu travailles sur un moteur de quiz en direct façon Kahoot, basé sur FastAPI, WebSocket et PostgreSQL. Le moteur orchestre les sessions. Les plugins portent la logique de jeu, les règles de score et les interfaces hôte et joueur.
+Commence par [la vision du projet](docs/VISION.md). Le moteur gère les sessions, les joueurs, l’avancement et la distribution des informations. Les plugins définissent les activités et leurs panneaux. L’accès peut se faire avec un compte ou en invité.
 
-Lis d’abord [README.md](README.md) pour la vue d’ensemble, puis [PROJECT_CONTRACT.md](docs/PROJECT_CONTRACT.md), [CODEX_RULES.md](docs/CODEX_RULES.md) et [l’index des contrats](docs/contracts/README.md). Pour chaque tâche, lis les contrats pertinents avant d’examiner le code. En cas de divergence, applique la hiérarchie définie dans l’index.
+Les [contrats historiques](docs/contracts/README.md) et le [prototype QCM](rebuild/README.md) servent de références pour la discussion. La phase actuelle porte sur la documentation et les décisions de cadrage.
 
-Après cette lecture, résume brièvement le contexte et attends ma tâche si je ne l’ai pas encore donnée.
+Résume brièvement le contexte et attends ma tâche si je ne l’ai pas encore donnée.

@@ -1,0 +1,49 @@
+name: Refonte QCM
+
+on:
+  push:
+    paths:
+      - "rebuild/**"
+      - ".github/workflows/rebuild_ci.yml"
+  pull_request:
+    paths:
+      - "rebuild/**"
+      - ".github/workflows/rebuild_ci.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rebuild
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: livequiz_test
+          POSTGRES_USER: livequiz
+          POSTGRES_PASSWORD: local_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U livequiz -d livequiz_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      LIVEQUIZ_TEST_DATABASE_URL: postgresql://livequiz:local_test@127.0.0.1:5432/livequiz_test
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v3
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run playwright install --with-deps chromium
+      - run: uv run pytest -q

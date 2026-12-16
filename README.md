@@ -1,5 +1,7 @@
 # quiz-engine
 
+Le [cadrage produit](docs/VISION.md) décrit le moteur générique, les plugins et les modes de participation. Le [prototype QCM](rebuild/README.md) documente un essai technique. Le reste de ce README décrit l’application historique.
+
 [![Latest Release](https://img.shields.io/github/release/ChristianPRO1982/quiz-engine.svg?style=for-the-badge)](https://github.com/ChristianPRO1982/quiz-engine/releases/latest)
 ![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-CI/CD-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)
 ![uv](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json&style=for-the-badge)

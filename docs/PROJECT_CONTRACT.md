@@ -1,4 +1,7 @@
 # PROJECT CONTRACT — quiz-engine
+
+> Le [cadrage produit](VISION.md) est le point d’entrée pour la prochaine version. Ce document décrit l’architecture historique et les contraintes de ses contrats v1.
+
 Architectural constitution of the project
 
 Status: CANONICAL
