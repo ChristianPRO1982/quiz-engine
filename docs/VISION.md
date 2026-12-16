@@ -26,6 +26,25 @@ Kahoot fournit un exemple de rythme pour un quiz animé. Sa documentation indiqu
 
 Le moteur fournit le sas technique pour connecter un joueur à une partie en préparation ou déjà lancée, selon ses règles d’accès. Une fois la partie terminée, le lien de participation mène directement à l’écran générique « Partie terminée », y compris pour quelqu’un qui arrive après la clôture. Cet écran est commun à toutes les parties et ferme le parcours de jeu. Un podium, une correction ou un récapitulatif restent des panneaux de restitution fournis par des plugins.
 
+## Rôles et accès
+
+| Rôle | Connexion au site | Droits |
+| --- | --- | --- |
+| Administrateur | Intervient hors de l’application | Développe, déploie et configure le site, notamment via le fichier `.env`. |
+| Modérateur | Compte connecté | Gère le site et peut débloquer une situation, par exemple en donnant le droit d’écriture sur un jeu à une personne connectée. Son rôle de modération ne lui donne aucun accès aux réponses, scores ou résultats des participants. |
+| Utilisateur | Compte connecté | Peut jouer, créer des jeux et lancer des parties. Si la sauvegarde est activée, les parties qu’il lance sont enregistrées dans son espace. |
+| Invité | Sans compte connecté | Peut jouer ou lancer une partie sans sauvegarde. |
+
+L’animateur est la personne qui lance et pilote une partie. Un utilisateur ou un invité peut prendre ce rôle, dans les limites de ses droits. Les droits d’écriture sur un jeu et l’accès aux résultats d’une partie sont distincts.
+
+### Propriété et modification des jeux
+
+Chaque jeu appartient à exactement un utilisateur. Plusieurs personnes connectées peuvent avoir le droit de modifier ce jeu. Le propriétaire modère ses propres jeux. Il peut inviter des personnes connectées à les modifier et révoquer leur accès. Le droit d’écriture laisse la propriété du jeu à son titulaire.
+
+Le propriétaire peut transférer son jeu à un autre utilisateur. Une fois le transfert effectué, le destinataire devient l’unique propriétaire et le transfert est irrévocable.
+
+La suppression du compte du propriétaire entraîne la suppression de tous les jeux qui lui appartiennent, y compris ceux que d’autres personnes peuvent modifier.
+
 ## Participer avec ou sans compte
 
 | Mode | Ce que cela signifie |
