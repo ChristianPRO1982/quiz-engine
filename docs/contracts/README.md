@@ -1,4 +1,6 @@
 # Contracts — quiz-engine
+
+> Pour le prochain cadrage, voir la [vision](../VISION.md) et le [document de travail des échanges moteur–plugin](CADRAGE_ECHANGES.md). Les contrats ci-dessous décrivent le runtime historique ; leurs versions gelées restent des références et ne constituent pas encore la spécification de la prochaine version.
 Authoritative runtime contracts
 
 Status: CANONICAL INDEX
