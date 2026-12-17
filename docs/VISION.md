@@ -10,13 +10,13 @@ Ce document cadre le produit avant toute reprise du développement. « Moteur g�
 | Avancement | Suivre la position et l’état des participants, exécuter les transitions et permettre à l’hôte habilité de faire avancer la partie. | Définir les conditions d’avancement propres à l’activité et signaler quand elles sont remplies. |
 | Distribution | Acheminer les actions vers le bon plugin et livrer les informations aux destinataires autorisés. | Interpréter les actions, produire les informations utiles et indiquer à quel public elles s’adressent. |
 | Données | Gérer les données et appliquer les règles d’accès, de distribution et de conservation. | Déclarer les données nécessaires et donner un sens aux réponses, résultats et autres sorties de l’activité. |
-| Interfaces | Fournir le sas technique et l’écran générique de fin de session. | Fournir les panneaux de lecture, de jeu et de restitution, avec les vues hôte et joueur propres à l’activité. |
+| Interfaces | Fournir le sas technique, le panneau commun de fin de temps et l’écran générique de fin de session. | Fournir les panneaux de lecture, de jeu et de restitution, avec les vues hôte et joueur propres à l’activité. |
 
 Un moteur peut savoir que Camille a terminé une étape et qu’Ali y est encore. Le plugin décide ce que « terminer » implique pour cette activité. Une distribution peut viser un joueur, l’hôte, un groupe ou une autre activité autorisée. Une correction, une note, un score, un classement ou un podium relèvent des plugins qui en ont besoin. Une activité peut se dérouler sans score.
 
 ## Avancer dans une partie
 
-Le plugin définit les conditions normales d’avancement. Dans un QCM en direct, les joueurs attendus sont ceux qui participent à l’ouverture du panneau de question. Un joueur qui arrive pendant la question pourra répondre à partir de la suivante. Un joueur attendu qui se déconnecte sans avoir répondu reste attendu. Si sa réponse manque, le chronomètre ou une commande de l’hôte permet de quitter le panneau. Sans chronomètre, l’hôte peut intervenir.
+Le plugin définit les conditions normales d’avancement. Dans un QCM en direct, les joueurs attendus sont ceux qui participent à l’ouverture du panneau de question. Un joueur qui arrive pendant l’exécution du plugin attend dans un sas jusqu’à l’étape suivante ; il ne participe pas aux panneaux restants du plugin en cours. Un joueur attendu qui se déconnecte sans avoir répondu reste attendu. Si sa réponse manque, le chronomètre ou une commande de l’hôte permet de quitter le panneau. Sans chronomètre, l’hôte peut intervenir.
 
 Un plugin peut fournir plusieurs panneaux pour une même étape. Une slide peut en avoir un seul ou plusieurs. Une question peut, par exemple, avoir un panneau d’accueil, un panneau de réponse et un panneau de correction. Le plugin décide de leur nombre, de leur rendu et de leur configuration, notamment de la présence et de la durée d’un chronomètre par panneau. Le moteur assure le fonctionnement du chronomètre demandé par le plugin et lui signale son expiration. **La fin d’un chronomètre change le panneau, sans changer l’étape.** Le moteur exécute les transitions d’étape et permet à l’hôte habilité de faire avancer la partie avant que les conditions du plugin soient remplies. Le plugin interprète alors les réponses réellement reçues.
 
@@ -102,3 +102,9 @@ Le moteur et les plugins auront aussi un contrat pour les mises à jour en cours
 - Décrire les mises à jour en continu et les transitions de panneau et d’étape, dont la fin d’un chronomètre et la commande de l’hôte. Décrire séparément l’avancement individuel pour les activités à son rythme.
 - Définir les données générales que le moteur expose aux plugins de restitution en V1. Éprouver le contrat sur une slide, une question avec correction et une restitution de scores globaux.
 - Préciser les modalités d’exercice des droits. Décrire comment le moteur reconnaît les lancements à blanc, applique les choix individuels et efface les données concernées à la clôture.
+
+## Questions à reprendre
+
+- **Q 86/88 :** Après un bannissement pendant un recalcul, faut-il lancer automatiquement un nouveau recalcul dès que le premier est terminé ?
+- **Q 87/88 :** Si un plugin nécessaire au recalcul n’est plus disponible, faut-il afficher les derniers scores disponibles avec une erreur, puis laisser la partie continuer ?
+- **Q 88/88 :** Pour pouvoir rejouer les calculs pendant une session, faut-il garantir que la version du plugin utilisée au lancement reste disponible jusqu’à la clôture ?
