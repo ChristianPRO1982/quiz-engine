@@ -1,6 +1,6 @@
 # Identifier un plugin
 
-Statut : introduction à compléter.
+Statut : en cours de définition.
 
 Décrire comment le moteur obtient l’identité, la famille et les capacités déclarées d’un plugin pour le découvrir et le rendre disponible.
 

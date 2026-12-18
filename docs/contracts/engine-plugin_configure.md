@@ -1,6 +1,6 @@
 # Configurer une étape de jeu
 
-Statut : introduction à compléter.
+Statut : en cours de définition.
 
 Décrire comment le moteur obtient les possibilités de configuration d’un plugin et lui soumet la configuration d’une étape de jeu pour vérification.
 

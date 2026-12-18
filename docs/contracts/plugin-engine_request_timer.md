@@ -1,7 +1,13 @@
 # Demander un chronomètre
 
-Statut : introduction à compléter.
+Statut : en cours de définition.
 
-Décrire comment un plugin demande au moteur le fonctionnement d’un chronomètre pour un panneau de son activité.
+## Échange
 
-Les données, les réponses, les erreurs et les conditions de cet échange restent à définir à partir du [cadrage des échanges](CADRAGE_ECHANGES.md).
+Le plugin peut demander au moteur de déclencher un chronomètre et en définir la durée. Le moteur assure son fonctionnement. À l’expiration, il la signale au plugin selon le [contrat de fin de chronomètre](engine-plugin_timer_expired.md). Le plugin indique les conséquences pour son activité et le moteur effectue les transitions autorisées.
+
+Le plugin définit les panneaux de son activité et la présence éventuelle d’un chronomètre pour chacun. Le moteur fournit le panneau commun de fin de temps et applique la tolérance de réception définie dans le [cadrage](CADRAGE_ECHANGES.md#tolérance-et-panneau-de-fin-de-temps).
+
+## À préciser
+
+La forme de la demande et de sa réponse, les identifiants, les erreurs, l’annulation, la reprise et la concurrence restent à définir.

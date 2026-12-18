@@ -1,6 +1,6 @@
 # Initialiser une étape de session
 
-Statut : introduction à compléter.
+Statut : en cours de définition.
 
 Décrire les échanges par lesquels le moteur initialise le plugin avec la configuration figée et le contexte autorisé de l’étape de session.
 

@@ -1,6 +1,6 @@
 # Contrats moteur–plugin
 
-Ces fichiers présentent les mécanismes identifiés. Chaque introduction sera remplacée progressivement par un contrat précis. Le [cadrage des échanges](CADRAGE_ECHANGES.md) contient les décisions communes et les points à spécifier. Le [glossaire](../VOCABULAIRE.md) définit les termes employés.
+Ces fichiers décrivent les mécanismes identifiés et les décisions déjà prises. Les formats et points ouverts restent à définir avant leur utilisation comme contrats techniques. Le [cadrage des échanges](CADRAGE_ECHANGES.md) contient les décisions communes et les points à spécifier. Le [glossaire](../VOCABULAIRE.md) définit les termes employés.
 
 Le nom indique l’initiateur, le destinataire et l’objectif de l’échange. Un fichier décrit aussi les réponses à cet échange. Le moteur communique avec un seul plugin à la fois.
 
