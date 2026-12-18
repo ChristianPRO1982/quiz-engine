@@ -57,6 +57,15 @@ uv gère l’environnement Python et les dépendances. pytest et coverage serven
 
 Les vérifications couvrent le moteur, les plugins et des parcours complets avec plusieurs connexions WebSocket. Des tests navigateur vérifient les vues et la reconnexion.
 
+## Versionnement des plugins
+
+- L’ajout d’un plugin est un `feat` et la correction d’un plugin est un `fix`.
+- Une modification est un `fix` ou un `feat` selon sa nature.
+- Modifier l’identifiant technique stable d’un plugin constitue un `BREAKING CHANGE`.
+- Ajouter ou modifier un plugin exigeant un changement fort du moteur ou susceptible de modifier les autres plugins constitue un `BREAKING CHANGE`.
+
+Avant de supprimer un plugin, une requête de dépendance peut être passée manuellement sur la base de données maîtrisée. Si la requête est passée et indique qu’aucun jeu ne dépend du plugin, un message de commit non `BREAKING CHANGE` peut être utilisé. Si la requête n’est pas passée ou si elle révèle une dépendance, la suppression est signalée comme `BREAKING CHANGE`.
+
 ## Points à préciser
 
 - La fourniture du HTML et du JavaScript des plugins, ainsi que la protection des données individuelles dans les vues.

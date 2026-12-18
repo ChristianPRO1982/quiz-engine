@@ -6,6 +6,7 @@ Le projet est en phase de cadrage avant une refonte.
 
 - [Vision du projet](docs/VISION.md)
 - [Vocabulaire de référence](docs/VOCABULAIRE.md)
+- [Markdown léger](docs/MARKDOWN_LEGER.md)
 - [Stack technique proposée](docs/STACK_TECHNIQUE.md)
 - [Feuille de route](docs/ROADMAP.md)
 - [Cadrage des échanges moteur–plugin](docs/contracts/CADRAGE_ECHANGES.md)
