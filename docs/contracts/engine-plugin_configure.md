@@ -8,7 +8,7 @@ Les données, les réponses, les erreurs et les conditions de cet échange reste
 
 ## Interface et données de configuration
 
-Le plugin fournit une description JSON permettant au moteur de créer l’interface de paramétrage de son étape. Le JSON sert aussi à gérer la sauvegarde du paramétrage en base de données, dans une colonne PostgreSQL de type `jsonb`. Le stockage conserve les valeurs JSON, mais pas la mise en forme textuelle ni l’ordre des clés des objets. Les données propres au plugin constituent un contenu opaque pour le moteur.
+Le plugin fournit une déclaration JSON qui comprend une partie canonique d’identification et une description permettant au moteur de créer l’interface de paramétrage de son étape. Les champs et la structure exacte restent à définir. Le JSON sert aussi à gérer la sauvegarde du paramétrage en base de données, dans une colonne PostgreSQL de type `jsonb`. Le stockage conserve les valeurs JSON, mais pas la mise en forme textuelle ni l’ordre des clés des objets. Les données propres au plugin constituent un contenu opaque pour le moteur.
 
 Les vues de session de l’écran principal de l’animateur, de son poste de pilotage et des joueurs utilisent des templates fournis par le plugin. Le JSON de paramétrage ne sert pas à créer ces vues.
 
