@@ -6,6 +6,7 @@ Le projet est en phase de cadrage avant une refonte.
 
 - [Vision du projet](docs/VISION.md)
 - [Vocabulaire de référence](docs/VOCABULAIRE.md)
+- [Stack technique proposée](docs/STACK_TECHNIQUE.md)
 - [Cadrage des échanges moteur–plugin](docs/contracts/CADRAGE_ECHANGES.md)
 - [Prompt de démarrage Codex](prompt.md)
 - [Prototype QCM](rebuild/README.md), essai technique antérieur au cadrage actuel

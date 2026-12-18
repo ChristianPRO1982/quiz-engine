@@ -1,0 +1,65 @@
+# Stack technique
+
+Ce document présente la stack proposée pour la refonte. Il accompagne la [vision](VISION.md), le [glossaire](VOCABULAIRE.md) et le [cadrage des échanges moteur–plugin](contracts/CADRAGE_ECHANGES.md). Les contrats détaillés restent à définir.
+
+L’application est conçue comme un monolithe modulaire Python, déployé sur un VPS. Un même backend sert le site, l’API et les connexions temps réel. Les plugins apportent leurs règles et leurs panneaux.
+
+| Besoin | Technologie | Rôle |
+| --- | --- | --- |
+| Backend | Python, FastAPI, Uvicorn | API, sessions, permissions, orchestration et WebSockets |
+| Données persistantes | PostgreSQL, SQLAlchemy, Alembic | Comptes, jeux, droits, résultats conservés et migrations |
+| Frontend | HTML, CSS, JavaScript natif, Jinja2 | Pages du site, vues des plugins et interactions |
+| Temps réel | WebSocket natif | Actions des participants et diffusion des changements |
+| Déploiement | Docker Compose, Traefik | Conteneurs, HTTPS et routage |
+| Dépendances et qualité | uv, pytest, coverage, Ruff | Dépendances reproductibles, tests et qualité du code |
+| Versions | python-semantic-release | Versionnement, changelog et publication des releases |
+
+## Backend et plugins
+
+FastAPI sert les pages, les ressources statiques, l’API et les connexions WebSocket. Le moteur gère les sessions, les participations, les permissions, les chronomètres et la distribution des informations. Les plugins Python définissent les activités, leurs configurations, leurs règles et leurs vues.
+
+Le moteur reçoit les tentatives et les transmet au plugin concerné. Le plugin les interprète et produit les résultats ou les mises à jour de son activité. Les données individuelles sont liées à une participation. Les échanges et responsabilités sont décrits dans le [cadrage des échanges](contracts/CADRAGE_ECHANGES.md).
+
+PostgreSQL stocke les comptes, les jeux, leurs droits et les résultats dont la conservation est activée. SQLAlchemy fournit l’accès aux données et Alembic gère les migrations. Les données nécessaires pendant une session sans conservation sont effacées à sa clôture selon les règles de la vision.
+
+## Frontend et temps réel
+
+Les pages utilisent HTML, CSS, JavaScript natif et Jinja2. Un client JavaScript commun gère la connexion WebSocket, la reconnexion, l’envoi des actions et la réception des mises à jour. Les plugins fournissent les panneaux et le comportement de leurs vues.
+
+Le panneau de jeu est commun aux participants d’une session. Une vue joueur peut évoluer localement, par exemple afficher une attente après un clic, sans changer le panneau commun. Le moteur transmet à chaque destinataire les seules données autorisées.
+
+Pour une question en direct, le moteur diffuse le panneau de réponse. Le navigateur transmet les actions par WebSocket. Le moteur identifie la participation et transmet les tentatives au plugin. Le plugin produit ses mises à jour, que le moteur distribue aux vues autorisées.
+
+FastAPI prend en charge les WebSockets et Traefik les achemine en WSS avec HTTPS. [WebSockets avec FastAPI](https://fastapi.tiangolo.com/advanced/websockets/) · [WebSockets avec Traefik](https://doc.traefik.io/traefik/expose/overview/)
+
+La stack visée fonctionne sans Node.js pour construire ou lancer l’application. Playwright peut être utilisé pour les tests navigateur.
+
+## Sessions en cours
+
+Le premier déploiement vise un seul processus Uvicorn. Les connexions et états gardés uniquement dans sa mémoire disparaissent à son redémarrage. Les données nécessaires pour reprendre une session après interruption restent à définir dans les contrats. Une architecture avec plusieurs processus ou serveurs demandera une coordination partagée. [WebSockets et gestion en mémoire, FastAPI](https://fastapi.tiangolo.com/advanced/websockets/)
+
+## Docker et VPS
+
+Le déploiement reprend l’organisation de la stack qr-code du VPS :
+
+- Une image applicative versionnée, construite avec les dépendances verrouillées par uv.
+- Docker Compose pour les services et leur configuration.
+- Le réseau externe `proxy` et les labels Traefik pour le routage.
+- L’entrée `websecure`, HTTPS avec Let’s Encrypt et le port interne `8080`.
+- Un conteneur applicatif exécuté par un utilisateur non privilégié et doté d’un endpoint de santé.
+- Une connexion à PostgreSQL configurée pour l’environnement de déploiement.
+
+L’image installe les dépendances à partir du fichier de verrouillage. [Utiliser uv avec Docker](https://docs.astral.sh/uv/guides/integration/docker/)
+
+## Qualité et releases
+
+uv gère l’environnement Python et les dépendances. pytest et coverage servent aux tests et à la mesure de couverture. Ruff vérifie le lint et le formatage. python-semantic-release gère les versions, le changelog et la publication des releases.
+
+Les vérifications couvrent le moteur, les plugins et des parcours complets avec plusieurs connexions WebSocket. Des tests navigateur vérifient les vues et la reconnexion.
+
+## Points à préciser
+
+- La fourniture du HTML et du JavaScript des plugins, ainsi que la protection des données individuelles dans les vues.
+- Les données temporaires nécessaires à la reprise d’une session après redémarrage.
+- Les contrats de messages, de transitions, de chronomètre et de reconnexion.
+- Les modalités d’accès à PostgreSQL sur le VPS et les migrations pour la nouvelle application.
