@@ -7,20 +7,20 @@ Ce document cadre le produit avant toute reprise du développement. « Moteur g�
 | Responsabilité | Moteur | Plugins |
 | --- | --- | --- |
 | Participants | Reconnaître le participant dans la session, gérer son accès et sa reprise, appliquer les permissions. | Recevoir le contexte de participation nécessaire à l’activité. |
-| Avancement | Suivre la position et l’état des participants, exécuter les transitions et permettre à l’hôte habilité de faire avancer la partie. | Définir les conditions d’avancement propres à l’activité et signaler quand elles sont remplies. |
+| Avancement | Suivre la position et l’état des participants, exécuter les transitions et permettre à l’animateur habilité de faire avancer la partie. | Définir les conditions d’avancement propres à l’activité et signaler quand elles sont remplies. |
 | Distribution | Acheminer les actions vers le bon plugin et livrer les informations aux destinataires autorisés. | Interpréter les actions, produire les informations utiles et indiquer à quel public elles s’adressent. |
 | Données | Gérer les données et appliquer les règles d’accès, de distribution et de conservation. | Déclarer les données nécessaires et donner un sens aux réponses, résultats et autres sorties de l’activité. |
-| Interfaces | Fournir le sas technique, le panneau commun de fin de temps et l’écran générique de fin de session. | Fournir les panneaux de lecture, de jeu et de restitution, avec les vues hôte et joueur propres à l’activité. |
+| Interfaces | Fournir le sas technique, le panneau commun de fin de temps et l’écran générique de fin de session. | Fournir les panneaux de lecture, de jeu et de restitution, avec les vues animateur et joueur propres à l’activité. |
 
-Un moteur peut savoir que Camille a terminé une étape et qu’Ali y est encore. Le plugin décide ce que « terminer » implique pour cette activité. Une distribution peut viser un joueur, l’hôte, un groupe ou une autre activité autorisée. Une correction, une note, un score, un classement ou un podium relèvent des plugins qui en ont besoin. Une activité peut se dérouler sans score.
+Un moteur peut savoir que Camille a terminé une étape et qu’Ali y est encore. Le plugin décide ce que « terminer » implique pour cette activité. Une distribution peut viser un joueur, l’animateur, un groupe ou une autre activité autorisée. Une correction, une note, un score, un classement ou un podium relèvent des plugins qui en ont besoin. Une activité peut se dérouler sans score.
 
 ## Avancer dans une partie
 
-Le plugin définit les conditions normales d’avancement. Dans un QCM en direct, les joueurs attendus sont ceux qui participent à l’ouverture du panneau de question. Un joueur qui arrive pendant l’exécution du plugin attend dans un sas jusqu’à l’étape suivante ; il ne participe pas aux panneaux restants du plugin en cours. Un joueur attendu qui se déconnecte sans avoir répondu reste attendu. Si sa réponse manque, le chronomètre ou une commande de l’hôte permet de quitter le panneau. Sans chronomètre, l’hôte peut intervenir.
+Le plugin définit les conditions normales d’avancement. Dans un QCM en direct, les joueurs attendus sont ceux qui participent à l’ouverture du panneau de question. Un joueur qui arrive pendant l’exécution du plugin attend dans un sas jusqu’à l’étape suivante ; il ne participe pas aux panneaux restants du plugin en cours. Un joueur attendu qui se déconnecte sans avoir répondu reste attendu. Si sa réponse manque, le chronomètre ou une commande de l’animateur permet de quitter le panneau. Sans chronomètre, l’animateur peut intervenir.
 
-Un plugin peut fournir plusieurs panneaux pour une même étape. Une slide peut en avoir un seul ou plusieurs. Une question peut, par exemple, avoir un panneau d’accueil, un panneau de réponse et un panneau de correction. Le plugin décide de leur nombre, de leur rendu et de leur configuration, notamment de la présence et de la durée d’un chronomètre par panneau. Le moteur assure le fonctionnement du chronomètre demandé par le plugin et lui signale son expiration. **La fin d’un chronomètre change le panneau, sans changer l’étape.** Le moteur exécute les transitions d’étape et permet à l’hôte habilité de faire avancer la partie avant que les conditions du plugin soient remplies. Le plugin interprète alors les réponses réellement reçues.
+Un plugin peut fournir plusieurs panneaux pour une même étape. Une slide peut en avoir un seul ou plusieurs. Une question peut, par exemple, avoir un panneau d’accueil, un panneau de réponse et un panneau de correction. Le plugin décide de leur nombre, de leur rendu et de leur configuration, notamment de la présence et de la durée d’un chronomètre par panneau. Le moteur assure le fonctionnement du chronomètre demandé par le plugin et lui signale son expiration. **La fin d’un chronomètre change le panneau, sans changer l’étape.** Le moteur exécute les transitions d’étape et permet à l’animateur habilité de faire avancer la partie avant que les conditions du plugin soient remplies. Le plugin interprète alors les réponses réellement reçues.
 
-Kahoot fournit un exemple de rythme pour un quiz animé. Sa documentation indique que les résultats d’une question apparaissent quand tous les joueurs ont répondu ou quand le chronomètre expire. Elle documente aussi, pour les questions ouvertes, le choix de l’hôte d’afficher les réponses ou de passer à la suite. Pour quiz-engine, la commande d’avancement anticipé de l’hôte est une règle explicite du moteur. [Résultats des questions dans Kahoot](https://support.kahoot.com/hc/en-us/articles/360039900153-Tips-for-hosting-a-live-game), [Questions ouvertes dans Kahoot](https://support.kahoot.com/hc/en-us/articles/26630693428883-Kahoot-questions-How-to-use-open-ended-questions)
+Kahoot fournit un exemple de rythme pour un quiz animé. Sa documentation indique que les résultats d’une question apparaissent quand tous les joueurs ont répondu ou quand le chronomètre expire. Elle documente aussi, pour les questions ouvertes, le choix de l’hôte d’afficher les réponses ou de passer à la suite. Pour quiz-engine, la commande d’avancement anticipé de l’animateur est une règle explicite du moteur. [Résultats des questions dans Kahoot](https://support.kahoot.com/hc/en-us/articles/360039900153-Tips-for-hosting-a-live-game), [Questions ouvertes dans Kahoot](https://support.kahoot.com/hc/en-us/articles/26630693428883-Kahoot-questions-How-to-use-open-ended-questions)
 
 ## Entrer dans la partie et en sortir
 
@@ -45,6 +45,12 @@ Le propriétaire peut transférer son jeu à un autre utilisateur. Une fois le t
 
 La suppression du compte du propriétaire entraîne la suppression de tous les jeux qui lui appartiennent, y compris ceux que d’autres personnes peuvent modifier.
 
+## Participation
+
+Un **participant** est une personne qui prend part à une session, avec ou sans compte. Dans une interface ludique, il peut être appelé « joueur ».
+
+Une **participation** représente l’inscription d’une personne dans une session et les données associées, comme son pseudo, son état, ses réponses et ses résultats. Une personne peut avoir plusieurs participations dans la même session, notamment si elle perd son lien de reprise et rejoint à nouveau. L’animateur peut ensuite les fusionner selon les règles de la session.
+
 ## Participer avec ou sans compte
 
 | Mode | Ce que cela signifie |
@@ -59,22 +65,34 @@ Le mode d’accès et la conservation sont deux décisions distinctes. Les donn�
 | Cas | Pendant la partie | Après la clôture |
 | --- | --- | --- |
 | Conservation facultative d’un résultat associé au joueur | Le joueur peut refuser que son résultat reste associé à son identité et participer. Il peut voir son score dans la partie. | En cas de refus, le moteur conserve le score en base sous un pseudonyme technique propre à la partie, par exemple `player001`. Il supprime le lien avec le nom, le pseudo de jeu, le compte et l’adresse e-mail. Aucun e-mail de résultat n’est envoyé, même si le joueur a un compte. |
-| Collecte nécessaire à l’activité | En lancement réel, les champs indispensables sont requis pour que la réponse soit utilisable, par exemple pour inscrire quelqu’un à un week-end. Le maître du jeu peut toujours lancer la même activité **à blanc** pour tester le parcours sans recueillir d’informations réelles. | Le lancement réel conserve les réponses selon la finalité annoncée. Le lancement à blanc ne crée ni inscription ni résultat à conserver ou à envoyer. |
+| Collecte nécessaire à l’activité | En lancement réel, les champs indispensables sont requis pour que la réponse soit utilisable, par exemple pour inscrire quelqu’un à un week-end. L’animateur peut toujours lancer la même activité **à blanc** pour tester le parcours sans recueillir d’informations réelles. | Le lancement réel conserve les réponses selon la finalité annoncée. Le lancement à blanc ne crée ni inscription ni résultat à conserver ou à envoyer. |
 | Jeu sans collecte de résultats | Le nom ou le pseudo et les données de jeu servent temporairement pendant la session. | À la clôture qui affiche « Partie terminée », le moteur efface définitivement les données de participation de cette session, dont les noms, pseudos, réponses et scores. Aucun résultat n’est envoyé par e-mail. |
 
-À la création, le créateur déclare les usages autorisés. Un jeu créé sans sauvegarde ni envoi garde ces usages désactivés à chaque lancement. Au lancement réel, le maître du jeu choisit pour toute la session si la sauvegarde est activée, dans la limite des usages autorisés à la création. Si elle est activée, chaque joueur voit en clair quelles données seront conservées, pour quels usages, pendant combien de temps et qui pourra y accéder. Pour la sauvegarde facultative associée à son identité, chaque joueur donne ou refuse explicitement son consentement. Les résultats sauvegardés sont conservés et accessibles sur le site pendant une durée limitée. L’administrateur configure cette durée pour l’ensemble du site dans le fichier `.env`. À l’expiration, le moteur efface les résultats sauvegardés. L’animateur et les participants de la partie peuvent consulter les résultats sauvegardés sur le site et les télécharger en JSON ou en PDF. Les exports appliquent les mêmes règles d’identification que l’affichage sur le site. À la clôture, le refus de conserver un résultat associé au joueur entraîne la suppression des données qui le relient au score, y compris toute table de correspondance. Le pseudonyme technique ne sert qu’à distinguer les scores dans cette partie. Le podium affiché en direct peut encore montrer le nom utilisé pendant la partie, avant l’écran de clôture. Après la clôture, les autres participants et l’animateur voient uniquement `player001` et le score dans les résultats partagés auxquels ils ont accès, sur le site ou dans un éventuel récapitulatif envoyé par e-mail. Dans un jeu sans conservation, l’effacement couvre aussi les scores. Le compte éventuel reste indépendant et le moteur peut signaler que la partie est terminée sans conserver de données de joueurs.
+À la création, le créateur déclare les usages autorisés. Un jeu créé sans sauvegarde ni envoi garde ces usages désactivés à chaque lancement. Au lancement réel, l’animateur choisit pour toute la session si la sauvegarde est activée, dans la limite des usages autorisés à la création. Si elle est activée, chaque joueur voit en clair quelles données seront conservées, pour quels usages, pendant combien de temps et qui pourra y accéder. Pour la sauvegarde facultative associée à son identité, chaque joueur donne ou refuse explicitement son consentement. Les résultats sauvegardés sont conservés et accessibles sur le site pendant une durée limitée. L’administrateur configure cette durée pour l’ensemble du site dans le fichier `.env`. À l’expiration, le moteur efface les résultats sauvegardés. L’animateur et les participants de la partie peuvent consulter les résultats sauvegardés sur le site et les télécharger en JSON ou en PDF. Les exports appliquent les mêmes règles d’identification que l’affichage sur le site. À la clôture, le refus de conserver un résultat associé au joueur entraîne la suppression des données qui le relient au score, y compris toute table de correspondance. Le pseudonyme technique ne sert qu’à distinguer les scores dans cette partie. Le podium affiché en direct peut encore montrer le nom utilisé pendant la partie, avant l’écran de clôture. Après la clôture, les autres participants et l’animateur voient uniquement `player001` et le score dans les résultats partagés auxquels ils ont accès, sur le site ou dans un éventuel récapitulatif envoyé par e-mail. Dans un jeu sans conservation, l’effacement couvre aussi les scores. Le compte éventuel reste indépendant et le moteur peut signaler que la partie est terminée sans conserver de données de joueurs.
 
 Les données sont réservées aux finalités annoncées pour le jeu. Elles ne servent ni à une finalité de tiers, ni à constituer des profils ou des statistiques automatisées sur les joueurs. Une restitution prévue pour la partie, comme le total des votes, reste une sortie du jeu.
 
-La décision du maître du jeu active un usage côté produit. Si la base légale de cet usage est le consentement, celui-ci doit être libre, spécifique, éclairé et exprimé par une action positive. Il doit pouvoir être démontré et retiré simplement. L’information à la collecte reste requise lorsque le traitement repose sur une autre base légale. [Consentement, CNIL](https://www.cnil.fr/fr/les-bases-legales/consentement), [Information des personnes, CNIL](https://www.cnil.fr/fr/conformite-rgpd-information-des-personnes-et-transparence)
+La décision de l’animateur active un usage côté produit. Si la base légale de cet usage est le consentement, celui-ci doit être libre, spécifique, éclairé et exprimé par une action positive. Il doit pouvoir être démontré et retiré simplement. L’information à la collecte reste requise lorsque le traitement repose sur une autre base légale. [Consentement, CNIL](https://www.cnil.fr/fr/les-bases-legales/consentement), [Information des personnes, CNIL](https://www.cnil.fr/fr/conformite-rgpd-information-des-personnes-et-transparence)
 
 Pour un formulaire lancé en réel, le responsable du traitement détermine la base légale adaptée et informe les participants de la finalité, des champs obligatoires, des conséquences si ces champs restent vides et de la durée de conservation. [Information des personnes, CNIL](https://www.cnil.fr/fr/conformite-rgpd-information-des-personnes-et-transparence)
+
+## Sauvegarde et conservation
+
+La **sauvegarde du jeu** enregistre sa préparation et ses modifications pour les futures sessions. La **conservation des résultats** désigne les données d’une session gardées après sa clôture, selon les choix et les règles applicables.
+
+## Vocabulaire technique et affichage
+
+Le modèle technique distingue le **jeu** et ses **étapes de jeu** de la **session** et de ses **étapes de session**. Au lancement, la session utilise une copie figée du jeu sauvegardé.
+
+Dans l’interface de préparation, le terme **jeu** est utilisé pour tous les usages, y compris les formulaires et les évaluations.
+
+Dans l’interface, le terme qui désigne la session est choisi parmi les libellés paramétrés pour le site. Le terme par défaut est « partie ». Les mots techniques restent stables lorsque le libellé affiché change.
 
 ## Plugins, étapes et panneaux
 
 - Un **plugin** est le module qui apporte un comportement et, selon l’usage, des panneaux.
-- Une **étape** est une unité de progression dans une session. Elle peut être confiée à un plugin. Dans les anciens contrats, le nom technique est `Stage` et `StageRuntime` désigne l’interface d’exécution du plugin d’étape.
-- Un **panneau** est la vue à travers laquelle un participant lit, joue, anime ou consulte une restitution.
+- Une **étape de jeu** est un élément du parcours préparé et configuré dans un jeu. Une **étape de session** correspond à cette étape dans une session lancée, avec ses données et son état propres. Les anciens contrats utilisent les noms techniques `Stage` et `StageRuntime`.
+- Un **panneau** désigne un moment du déroulement d’une étape, par exemple le panneau de réponse. Il peut avoir plusieurs **vues**, notamment une vue joueur et une vue animateur, adaptées à leurs rôles.
 
 Les familles servent à décrire des capacités. Le catalogue et les catégories techniques restent à définir.
 
@@ -89,16 +107,20 @@ En V1, l’animateur compose l’intégralité du parcours en choisissant et en 
 
 En V1, le plugin qui pose une question affiche lui-même les résultats propres à cette question, par exemple la répartition des votes. Un plugin de restitution ou de graphique utilise les données générales que le moteur peut fournir, comme la liste des joueurs, leur score total ou leur nombre de bonnes réponses. Il ne lit pas le payload opaque d’un autre plugin. Les informations visibles suivent les permissions de la session et, après la clôture, les règles de conservation et de pseudonymisation définies plus haut.
 
+## Note et score
+
+La **note** évalue les réponses ou les compétences. Le **score** sert à la mécanique du jeu et peut, par exemple, tenir compte de la rapidité. Les plugins définissent leurs calculs. Une activité peut produire une note, un score, les deux ou aucun des deux.
+
 ## Contrats de données par famille
 
 Chaque famille aura ses propres contrats d’échange avec le moteur. Certaines données pourront être transmises sous forme de **payload opaque**, dont le plugin comprend la structure et le sens. Par exemple, le moteur a besoin de connaître les destinataires autorisés d’une réponse. Le plugin de collecte définit ce que cette réponse signifie.
 
 L’opacité concerne l’interprétation du contenu. Le contrat doit donner au moteur assez d’informations pour appliquer les permissions, le routage, la conservation et l’effacement, y compris lorsque le contenu opaque contient des données personnelles. Le cadrage des données universelles, des capsules opaques et des échanges figure dans [le document de travail des contrats](contracts/CADRAGE_ECHANGES.md). Le format précis, les champs, le versionnement et les échanges entre familles restent à spécifier.
 
-Le moteur et les plugins auront aussi un contrat pour les mises à jour en cours d’activité, afin qu’un panneau puisse évoluer sans transition d’étape. Par exemple, un panneau hôte peut afficher le nombre de réponses reçues pendant un QCM. Le plugin produit les mises à jour liées à son activité et le moteur les transmet aux vues autorisées.
+Le moteur et les plugins auront aussi un contrat pour les mises à jour en cours d’activité, afin qu’un panneau puisse évoluer sans transition d’étape. Par exemple, un panneau animateur peut afficher le nombre de réponses reçues pendant un QCM. Le plugin produit les mises à jour liées à son activité et le moteur les transmet aux vues autorisées.
 
 ## Points à spécifier dans les contrats
 
-- Décrire les mises à jour en continu et les transitions de panneau et d’étape, dont la fin d’un chronomètre et la commande de l’hôte. Décrire séparément l’avancement individuel pour les activités à son rythme.
+- Décrire les mises à jour en continu et les transitions de panneau et d’étape, dont la fin d’un chronomètre et la commande de l’animateur. Décrire séparément l’avancement individuel pour les activités à son rythme.
 - Définir les données générales que le moteur expose aux plugins de restitution en V1. Éprouver le contrat sur une slide, une question avec correction et une restitution de scores globaux.
 - Préciser les modalités d’exercice des droits. Décrire comment le moteur reconnaît les lancements à blanc, applique les choix individuels et efface les données concernées à la clôture.
