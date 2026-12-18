@@ -24,7 +24,7 @@ Ce glossaire rassemble les termes retenus pour le cadrage de quiz-engine. La [vi
 | **Session** | Exécution concrète d’un jeu, avec ses paramètres de lancement, ses participations et son propre état. Le jeu peut être lancé dans plusieurs sessions. |
 | **Partie** | Libellé affiché par défaut pour une session. Le créateur peut choisir un autre libellé parmi ceux configurés pour le site. |
 | **Libellé de session** | Terme choisi pour désigner la session dans l’interface. L’administrateur configure la liste et le genre grammatical des termes. La session conserve son libellé au lancement. |
-| **Copie figée du jeu** | Parcours et configuration du jeu sauvegardé utilisés au lancement d’une session. Les modifications ultérieures du jeu concernent les futures sessions. Une mise à jour du code d’un plugin peut affecter une session en cours. |
+| **Copie figée du jeu** | Parcours et configuration du jeu sauvegardé utilisés au lancement d’une session. Les modifications ultérieures du jeu concernent les futures sessions. Une mise à jour du code d’un plugin peut affecter une session en cours et un recalcul ultérieur ; le maintien simultané de plusieurs versions n’est pas requis. |
 | **Paramètres de session** | Choix propres à un lancement, dans les limites autorisées par le jeu, comme l’activation de la conservation des résultats. |
 | **Session à blanc** | Lancement destiné à tester le parcours sans produire les effets d’une session réelle, comme une inscription ou un résultat à conserver. |
 
@@ -65,10 +65,10 @@ Ce glossaire rassemble les termes retenus pour le cadrage de quiz-engine. La [vi
 | --- | --- |
 | **Action** | Interaction transmise pendant la session, comme une réponse ou une commande de l’animateur. |
 | **Tentative de réponse** | Envoi ou modification de réponse reçue par le moteur. Les tentatives reçues dans les délais autorisés peuvent être conservées dans un historique. |
-| **Réponse courante** | Valeur de réponse actuellement associée à une participation et à une activité. Elle est distincte de l’historique des tentatives. |
+| **Réponse courante** | Réponse retenue selon les règles du plugin pour une participation et une activité. Elle est distincte de l’historique des tentatives reçues par le moteur. |
 | **Résultat** | Information produite par une activité ou une session, par exemple une note, un score ou une répartition de votes. |
-| **Note** | Évaluation des réponses ou des compétences, selon les règles du plugin. |
-| **Score** | Valeur utilisée par la mécanique du jeu, qui peut notamment tenir compte de la rapidité. Son calcul relève du plugin. |
+| **Note** | Évaluation des réponses ou des compétences. Le plugin transmet une note obtenue et un maximum entiers ; le moteur les additionne séparément pour la note globale. |
+| **Score** | Valeur utilisée par la mécanique du jeu, qui peut notamment tenir compte de la rapidité. Son calcul relève du plugin et son résultat est entier. |
 | **Restitution** | Présentation d’informations ou de résultats, comme une correction, un graphique ou un podium. En V1, le plugin d’une question présente lui-même ses résultats propres. |
 | **Conservation des résultats** | Maintien de données d’une session après sa clôture, selon les choix autorisés et les règles applicables. La durée est configurée pour le site. |
 | **Pseudonyme technique** | Libellé propre à la session, par exemple `player001`, utilisé dans les résultats conservés lorsque le participant refuse leur association à son identité. Un contenu opaque peut lui-même contenir des éléments identifiants. |

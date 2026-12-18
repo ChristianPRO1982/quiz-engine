@@ -12,7 +12,7 @@ Utilise le [glossaire du projet](VOCABULAIRE.md) pour employer les termes métie
 | Données | Gérer les données et appliquer les règles d’accès, de distribution et de conservation. | Déclarer les données nécessaires et donner un sens aux réponses, résultats et autres sorties de l’activité. |
 | Interfaces | Fournir le sas technique, le panneau commun de fin de temps et l’écran générique de fin de session. | Fournir les panneaux de lecture, de jeu et de restitution, avec les vues animateur et joueur propres à l’activité. |
 
-Un moteur peut savoir que Camille a terminé une étape et qu’Ali y est encore. Le plugin décide ce que « terminer » implique pour cette activité. Une distribution peut viser un joueur, l’animateur, un groupe ou une autre activité autorisée. Une correction, une note, un score, un classement ou un podium relèvent des plugins qui en ont besoin. Une activité peut se dérouler sans score.
+Le moteur suit l’état de l’étape de session et des participations. Le plugin décide ce que « terminer » implique pour cette activité. Une distribution peut viser un joueur, l’animateur, un groupe ou une autre activité autorisée. Une correction, une note, un score, un classement ou un podium relèvent des plugins qui en ont besoin. Une activité peut se dérouler sans score.
 
 ## Avancer dans une partie
 
@@ -117,7 +117,9 @@ En V1, le plugin qui pose une question affiche lui-même les résultats propres 
 
 ## Note et score
 
-La **note** évalue les réponses ou les compétences. Le **score** sert à la mécanique du jeu et peut, par exemple, tenir compte de la rapidité. Les plugins définissent leurs calculs. Une activité peut produire une note, un score, les deux ou aucun des deux.
+La **note** évalue les réponses ou les compétences. Le plugin calcule une note obtenue entière et un maximum entier par activité notée. Le moteur additionne séparément les notes obtenues et les maximums, sans plafonner le résultat. Un maximum nul est possible, par exemple `0/0` pour une activité sans note ou `1/0` pour un bonus.
+
+Le **score** sert à la mécanique du jeu et peut tenir compte de la rapidité. Le plugin calcule le score et le résultat utilisé pour le calcul lié au temps en nombres entiers. Le moteur mesure le temps avec la précision prévue par les contrats. Une activité peut produire une note, un score, les deux ou aucun des deux.
 
 ## Contrats de données par famille
 
@@ -125,10 +127,14 @@ Chaque famille aura ses propres contrats d’échange avec le moteur. Certaines 
 
 L’opacité concerne l’interprétation du contenu. Le contrat doit donner au moteur assez d’informations pour appliquer les permissions, le routage, la conservation et l’effacement, y compris lorsque le contenu opaque contient des données personnelles. Le cadrage des données universelles, des capsules opaques et des échanges figure dans [le document de travail des contrats](contracts/CADRAGE_ECHANGES.md). Le format précis, les champs, le versionnement et les échanges entre familles restent à spécifier.
 
+Pendant une session, tous les joueurs partagent le même panneau de jeu. Le plugin peut faire évoluer localement chaque vue joueur, par exemple pour afficher une attente après une réponse. Le moteur orchestre les transitions entre panneaux et entre étapes. Il transmet les tentatives au plugin, qui décide de leur interprétation et de la réponse retenue.
+
+Les paramètres et la configuration de la session sont sauvegardés et figés. Une mise à jour du code d’un plugin peut modifier le déroulement ou un recalcul, y compris pour une session déjà lancée. Un recalcul après clôture reste possible si les éléments nécessaires sont encore disponibles et si les règles de conservation l’autorisent.
+
 Le moteur et les plugins auront aussi un contrat pour les mises à jour en cours d’activité, afin qu’un panneau puisse évoluer sans transition d’étape. Par exemple, un panneau animateur peut afficher le nombre de réponses reçues pendant un QCM. Le plugin produit les mises à jour liées à son activité et le moteur les transmet aux vues autorisées.
 
 ## Points à spécifier dans les contrats
 
-- Décrire les mises à jour en continu et les transitions de panneau et d’étape, dont la fin d’un chronomètre et la commande de l’animateur. Décrire séparément l’avancement individuel pour les activités à son rythme.
+- Décrire les mises à jour en continu et les transitions de panneau et d’étape, dont la fin d’un chronomètre et la commande de l’animateur. Décrire les vues locales et leur reprise sur le panneau commun.
 - Définir les données générales que le moteur expose aux plugins de restitution en V1. Éprouver le contrat sur une slide, une question avec correction et une restitution de scores globaux.
 - Préciser les modalités d’exercice des droits. Décrire comment le moteur reconnaît les lancements à blanc, applique les choix individuels et efface les données concernées à la clôture.
