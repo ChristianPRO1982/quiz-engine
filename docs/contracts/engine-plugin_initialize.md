@@ -14,7 +14,7 @@ En cas d’échec, l’animateur peut rafraîchir pour tenter de relancer l’in
 
 ## Premiers panneaux
 
-Dans sa réponse d’initialisation réussie, le plugin transmet les trois panneaux initiaux au moteur : le **panneau principal** pour l’écran principal, le **panneau de contrôle** pour l’animateur et le **panneau joueur** pour les participants. Chaque panneau est un ensemble complet qui peut contenir des sous-panneaux, par exemple pour faire évoluer localement la vue d’un QCM à réponse définitive. Tous les panneaux doivent être responsives et s’adapter à la taille de leur écran.
+Dans sa réponse d’initialisation réussie, le plugin transmet les trois panneaux initiaux au moteur : le **panneau principal** pour l’écran principal, le **panneau de contrôle** pour l’animateur et le **panneau joueur** pour les participants. Chaque panneau est un ensemble complet sur une seule page HTML qui peut présenter des sous-panneaux comme des états de cette page, par exemple pour faire évoluer localement la vue d’un QCM à réponse définitive. Tous les panneaux doivent être responsives et s’adapter à la taille de leur écran.
 
 Les étapes internes de l’initialisation peuvent être inscrites dans un journal technique pour le débogage.
 
