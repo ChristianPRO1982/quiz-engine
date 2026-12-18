@@ -34,7 +34,7 @@ Ce glossaire rassemble les termes retenus pour le cadrage de quiz-engine. La [vi
 | --- | --- |
 | **Étape de session** | Étape du jeu dans le contexte d’une session lancée, avec ses données et son état propres. |
 | **Panneau** | Moment du déroulement d’une étape de session, comme l’accueil, la réponse ou la correction. Un plugin détermine les panneaux de son activité. |
-| **Vue joueur / vue animateur** | Interface présentée à un rôle pour un panneau donné. Les vues d’un même panneau peuvent différer. |
+| **Panneau principal / panneau de contrôle / panneau joueur** | Interfaces fournies par le plugin pour un moment du déroulement, destinées respectivement à l’écran principal, au poste de pilotage de l’animateur et aux participants. Chacune peut contenir des sous-panneaux et doit être responsive. |
 | **Transition de panneau** | Passage d’un panneau à un autre au sein d’une étape. L’expiration d’un chronomètre change le panneau. |
 | **Transition d’étape** | Passage à l’étape de session suivante. |
 | **Chronomètre** | Durée demandée par le plugin pour un panneau. Le moteur en assure le fonctionnement et signale son expiration. |
