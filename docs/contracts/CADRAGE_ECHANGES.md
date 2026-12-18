@@ -12,6 +12,10 @@ Le **contenu opaque** a une structure et une signification propres au plugin. Le
 
 L'enveloppe commune doit fournir au moteur les informations nécessaires au routage, aux permissions, à la conservation et à l'effacement. La conservation n'est pas systématique : les choix de session et les règles de clôture de la vision s'appliquent également aux contenus opaques.
 
+## Exclusivité des échanges
+
+Les contrats définissent le protocole entre le moteur et un plugin. Le moteur échange avec un seul plugin à la fois. Les échanges simultanés avec plusieurs plugins et les échanges entre plugins sont interdits. Les plugins peuvent recevoir du moteur les données universelles auxquelles ils sont autorisés.
+
 ## Échanges à spécifier
 
 1. **Moteur → plugin :** contexte et données universelles autorisées ; configuration propre au plugin et informations nécessaires à l'exécution ou à la reprise.

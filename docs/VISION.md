@@ -14,6 +14,12 @@ Utilise le [glossaire du projet](VOCABULAIRE.md) pour employer les termes métie
 
 Le moteur suit l’état de l’étape de session et des participations. Le plugin décide ce que « terminer » implique pour cette activité. Une distribution peut viser un joueur, l’animateur, un groupe ou une autre activité autorisée. Une correction, une note, un score, un classement ou un podium relèvent des plugins qui en ont besoin. Une activité peut se dérouler sans score.
 
+## Frontière des échanges avec les plugins
+
+Le moteur assure les responsabilités transversales définies pour le projet. Les plugins portent la logique propre aux activités. Les contrats définissent le protocole permettant au moteur et au plugin de communiquer et précisent les responsabilités de chacun.
+
+Un échange implique le moteur et un seul plugin à la fois. Les échanges simultanés du moteur avec plusieurs plugins sont interdits, ainsi que les échanges entre plugins. Le moteur fournit au plugin les données universelles autorisées selon les contrats.
+
 ## Avancer dans une partie
 
 Le plugin définit les conditions normales d’avancement. Dans un QCM en direct, les joueurs attendus sont ceux qui participent à l’ouverture du panneau de question. Un joueur qui arrive pendant l’exécution du plugin attend dans un sas jusqu’à l’étape suivante ; il ne participe pas aux panneaux restants du plugin en cours. Un joueur attendu qui se déconnecte sans avoir répondu reste attendu. Si sa réponse manque, le chronomètre ou une commande de l’animateur permet de quitter le panneau. Sans chronomètre, l’animateur peut intervenir.
