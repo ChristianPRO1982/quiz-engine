@@ -2,6 +2,6 @@
 
 Commence par [la vision du projet](docs/VISION.md) et [le vocabulaire du projet](docs/VOCABULAIRE.md). Utilise les termes du glossaire dans les échanges et les documents. Le moteur gère les sessions, les joueurs, l’avancement et la distribution des informations. Les plugins définissent les activités et leurs panneaux. L’accès peut se faire avec un compte ou en invité.
 
-Les [contrats historiques](docs/contracts/README.md) et le [prototype QCM](rebuild/README.md) servent de références pour la discussion. La phase actuelle porte sur la documentation et les décisions de cadrage.
+Lis aussi le [cadrage des échanges moteur–plugin](docs/contracts/CADRAGE_ECHANGES.md) lorsque la tâche concerne les contrats. Le [prototype QCM](rebuild/README.md) documente un essai technique. La phase actuelle porte sur la documentation et les décisions de cadrage.
 
 Résume brièvement le contexte et attends ma tâche si je ne l’ai pas encore donnée.

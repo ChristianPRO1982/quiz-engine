@@ -1,6 +1,6 @@
 # Vocabulaire du projet
 
-Ce glossaire rassemble les termes retenus pour le cadrage de quiz-engine. La [vision](VISION.md) décrit les règles du produit et le [cadrage des échanges](contracts/CADRAGE_ECHANGES.md) détaille les comportements envisagés pour les futurs contrats. Les noms techniques des contrats historiques restent à rapprocher de ce vocabulaire avant toute modification.
+Ce glossaire rassemble les termes retenus pour le cadrage de quiz-engine. La [vision](VISION.md) décrit les règles du produit et le [cadrage des échanges](contracts/CADRAGE_ECHANGES.md) détaille les comportements envisagés pour les futurs contrats.
 
 ## Moteur et plugins
 

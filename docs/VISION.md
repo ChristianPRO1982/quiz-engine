@@ -99,7 +99,7 @@ Dans l’interface, le terme qui désigne la session est choisi par le créateur
 ## Plugins, étapes et panneaux
 
 - Un **plugin** est le module qui apporte un comportement et, selon l’usage, des panneaux.
-- Une **étape de jeu** est un élément du parcours préparé et configuré dans un jeu. Une **étape de session** correspond à cette étape dans une session lancée, avec ses données et son état propres. Les anciens contrats utilisent les noms techniques `Stage` et `StageRuntime`.
+- Une **étape de jeu** est un élément du parcours préparé et configuré dans un jeu. Une **étape de session** correspond à cette étape dans une session lancée, avec ses données et son état propres.
 - Un **panneau** désigne un moment du déroulement d’une étape, par exemple le panneau de réponse. Il peut avoir plusieurs **vues**, notamment une vue joueur et une vue animateur, adaptées à leurs rôles.
 
 Les familles servent à décrire des capacités. Le catalogue et les catégories techniques restent à définir.

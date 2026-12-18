@@ -40,4 +40,4 @@ LIVEQUIZ_TEST_DATABASE_URL="$LIVEQUIZ_DATABASE_URL" uv run pytest -q
 
 La suite couvre les vues Chromium, la reconnexion, les rôles, le renvoi de réponse, la reprise après une erreur de stockage, 80 connexions WebSocket simultanées et l’enregistrement sur PostgreSQL. Réserve `LIVEQUIZ_TEST_DATABASE_URL` à une base de test.
 
-Voir [la revue et les décisions](DECISIONS.md) et [le contrat v2](CONTRACT.md).
+Voir le [contrat du prototype](CONTRACT.md).
