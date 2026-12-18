@@ -6,10 +6,32 @@ Statut : en cours de définition.
 
 Le plugin indique au moteur lorsqu’il n’a plus de panneau. Le moteur vérifie et effectue la transition vers l’étape de session suivante. Le plugin ne modifie pas directement l’état de la session.
 
-L’animateur peut passer à l’étape suivante ou arrêter la session à tout moment. Lorsqu’une étape se termine prématurément, le plugin interprète les données effectivement reçues. Le moteur ferme la période de réception du panneau précédent selon les règles de chronomètre et de tolérance du [cadrage](CADRAGE_ECHANGES.md#ouverture-et-fermeture-des-réponses).
+L’animateur peut passer à l’étape suivante ou arrêter la session à tout moment. Si l’animateur choisit de quitter directement l’étape pour passer à la suivante, la demande vise le passage à l’étape suivante. Les résultats de l’étape interrompue ne sont pas sauvegardés par cette action. Une fenêtre avertit l’animateur du risque de perte de données et lui demande de confirmer avant le passage direct à l’étape suivante. Le moteur ferme la période de réception du panneau précédent selon les règles de chronomètre et de tolérance du [cadrage](CADRAGE_ECHANGES.md#ouverture-et-fermeture-des-réponses).
+
+## Résultats et historique
+
+Une étape peut se terminer sans note ni score. La famille du plugin définit les résultats qu’il est autorisé à produire et le développeur du plugin respecte ces règles. Par exemple, la famille lecture ne permet pas à une slide de produire une note ou un score.
+
+Le plugin choisit quand il transmet ses résultats. Il peut les transmettre dans la réponse indiquant qu’il n’a plus de panneau, selon sa programmation. Le moteur n’impose pas ce moment.
+
+Le moteur a déjà enregistré l’action du participant, sa réponse et le temps associé. Le plugin peut fournir une note sous la forme d’une valeur obtenue et d’un maximum `<n>/<m>`, ainsi qu’un score. Ces informations sont transmises comme données comprises par le moteur pour qu’il puisse les additionner aux totaux et les enregistrer dans l’historique détaillé.
+
+L’historique détaillé comporte les informations d’audit utiles, notamment :
+
+- Le timestamp.
+- L’organisateur, si la session n’est pas anonyme.
+- La version du jeu et celle du plugin.
+- Le nombre de joueurs.
+- Pour chaque joueur, son nom ou son pseudo si la session est anonyme, le temps, la note et le score.
+
+La transmission, l’affichage et la conservation de ces informations suivent les permissions et les règles de la session. Le format précis et les champs d’audit complémentaires restent à définir.
 
 La fin d’une étape est distincte de la clôture de la session. À la clôture, le moteur affiche l’écran commun de fin et applique les règles de conservation et d’effacement.
 
+## Absence de réponse du plugin
+
+Si le plugin ne répond pas lorsqu’il doit terminer son étape, l’animateur peut attendre, rafraîchir pour que le moteur renvoie au plugin la même demande de passage au panneau suivant ou passer directement à l’étape suivante après l’avertissement et la confirmation de perte de données. Le moteur affiche un message de délai de réponse trop long selon le fonctionnement défini pour la [demande de panneau suivant](engine-plugin_next_panel.md#délai-de-réponse), avec un délai de 5 secondes par défaut configurable dans `config.ini`.
+
 ## À préciser
 
-La nécessité d’un appel de clôture distinct, son contenu, les résultats à transmettre, les erreurs et la gestion d’une interruption anticipée restent à définir. Le présent document ne présuppose pas de message technique supplémentaire.
+La nécessité d’un appel de clôture distinct, son contenu, le format des résultats et de l’historique, les erreurs et la gestion d’une interruption anticipée restent à définir. Le présent document ne présuppose pas de message technique supplémentaire.

@@ -14,7 +14,7 @@ Tous les participants d’une session partagent le même panneau de jeu. Une vue
 
 ## Commande « suivant »
 
-Après un clic, le bouton « suivant » est désactivé et grisé pendant une seconde par défaut. Cette durée est configurable dans `config.ini`. Le bouton redevient actif à l’expiration de ce délai même si le plugin n’a pas encore répondu. Une commande distincte permet de passer à l’étape suivante en cas de problème avec le plugin. Les deux commandes ne sont pas placées côte à côte.
+Après un clic, le bouton « suivant » est désactivé et grisé pendant une seconde par défaut. Cette durée est configurable dans `config.ini`. Le bouton redevient actif à l’expiration de ce délai même si le plugin n’a pas encore répondu. Une commande distincte permet de passer directement à l’étape suivante en cas de problème avec le plugin. Une fenêtre avertit l’animateur du risque de perte de données et lui demande de confirmer avant le passage direct à l’étape suivante. Les résultats de l’étape interrompue ne sont pas sauvegardés par cette action. Les deux commandes ne sont pas placées côte à côte.
 
 ## Délai de réponse
 
