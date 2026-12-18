@@ -1,4 +1,6 @@
 # CODEX RULES — quiz-engine
+
+> Pour le nouveau cadrage, utiliser les termes métier du [glossaire](VOCABULAIRE.md). Les noms des contrats historiques restent à rapprocher du glossaire avant toute modification.
 Authoritative guardrails for AI-assisted development
 
 Status: CANONICAL

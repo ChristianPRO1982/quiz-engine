@@ -1,5 +1,7 @@
 # Cadrage des échanges moteur–plugin
 
+Utiliser le [glossaire du projet](../VOCABULAIRE.md) pour les termes métier employés dans le cadrage et les futurs contrats.
+
 Statut : document de travail pour les futurs contrats. Les contrats historiques restent inchangés ; ce document ne définit pas encore de schéma exécutable.
 
 ## Frontière des données

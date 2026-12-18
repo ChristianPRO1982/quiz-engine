@@ -1,0 +1,74 @@
+# Vocabulaire du projet
+
+Ce glossaire rassemble les termes retenus pour le cadrage de quiz-engine. La [vision](VISION.md) décrit les règles du produit et le [cadrage des échanges](contracts/CADRAGE_ECHANGES.md) détaille les comportements envisagés pour les futurs contrats. Les noms techniques des contrats historiques restent à rapprocher de ce vocabulaire avant toute modification.
+
+## Moteur et plugins
+
+| Terme | Signification |
+| --- | --- |
+| **Moteur** | Socle commun qui orchestre les sessions, les participations et les transitions, achemine les informations et gère les données. |
+| **Plugin** | Module qui définit une activité, ses règles et ses panneaux. Il interprète les actions et calcule les résultats propres à cette activité. |
+| **Famille de plugins** | Regroupement de plugins selon leurs capacités, par exemple lecture, question, collecte ou restitution. La classification technique reste à définir. |
+| **Contrat** | Définition des échanges et responsabilités entre le moteur et un plugin ou une famille de plugins. Les futurs contrats restent à spécifier. |
+| **Donnée universelle** | Information dont le moteur connaît le format et la signification, comme une liste de participants, un score ou une note. Son accès dépend des permissions. |
+| **Capsule opaque** | Contenu dont la structure ou le sens métier appartient au plugin, accompagné des informations nécessaires au moteur pour le router, le conserver et l’effacer. Opaque ne signifie pas chiffré. |
+
+## Préparation et lancement
+
+| Terme | Signification |
+| --- | --- |
+| **Jeu** | Parcours préparé et configuré par un utilisateur. « Jeu » est aussi le terme affiché dans l’interface de préparation, y compris pour un formulaire ou une évaluation. |
+| **Étape de jeu** | Élément du parcours préparé à partir d’un plugin, avec sa propre configuration. Une question, une slide et un podium peuvent être des étapes. |
+| **Question** | Étape qui recueille une ou plusieurs réponses. Toutes les étapes ne sont pas des questions. |
+| **Sauvegarde du jeu** | Enregistrement du jeu et de ses modifications pour les futures sessions. |
+| **Session** | Exécution concrète d’un jeu, avec ses paramètres de lancement, ses participations et son propre état. Le jeu peut être lancé dans plusieurs sessions. |
+| **Partie** | Libellé affiché par défaut pour une session. Le créateur peut choisir un autre libellé parmi ceux configurés pour le site. |
+| **Libellé de session** | Terme choisi pour désigner la session dans l’interface. L’administrateur configure la liste et le genre grammatical des termes. La session conserve son libellé au lancement. |
+| **Copie figée du jeu** | Parcours et configuration du jeu sauvegardé utilisés au lancement d’une session. Les modifications ultérieures du jeu concernent les futures sessions. Une mise à jour du code d’un plugin peut affecter une session en cours. |
+| **Paramètres de session** | Choix propres à un lancement, dans les limites autorisées par le jeu, comme l’activation de la conservation des résultats. |
+| **Session à blanc** | Lancement destiné à tester le parcours sans produire les effets d’une session réelle, comme une inscription ou un résultat à conserver. |
+
+## Déroulement
+
+| Terme | Signification |
+| --- | --- |
+| **Étape de session** | Étape du jeu dans le contexte d’une session lancée, avec ses données et son état propres. |
+| **Panneau** | Moment du déroulement d’une étape de session, comme l’accueil, la réponse ou la correction. Un plugin détermine les panneaux de son activité. |
+| **Vue joueur / vue animateur** | Interface présentée à un rôle pour un panneau donné. Les vues d’un même panneau peuvent différer. |
+| **Transition de panneau** | Passage d’un panneau à un autre au sein d’une étape. L’expiration d’un chronomètre change le panneau. |
+| **Transition d’étape** | Passage à l’étape de session suivante. |
+| **Chronomètre** | Durée demandée par le plugin pour un panneau. Le moteur en assure le fonctionnement et signale son expiration. |
+| **Panneau de fin de temps** | Panneau commun affiché par le moteur à l’expiration d’un chronomètre. Les règles de tolérance des réponses sont décrites dans le cadrage des échanges. |
+| **Sas** | Espace d’attente fourni par le moteur pour rejoindre une session ou attendre l’étape suivante. |
+| **Clôture de session** | Fin de la session, avec affichage de l’écran commun de fin et application des règles de conservation et d’effacement. |
+
+## Personnes et droits
+
+| Terme | Signification |
+| --- | --- |
+| **Administrateur** | Personne qui développe, déploie et configure le site hors de l’application. |
+| **Modérateur** | Personne connectée qui gère le site et certains droits, sans accès aux réponses, scores ou résultats au seul titre de sa modération. |
+| **Utilisateur** | Personne connectée qui peut notamment créer des jeux et lancer des sessions selon ses droits. |
+| **Invité** | Personne qui utilise le site sans compte connecté. Elle peut participer ou lancer une session sans sauvegarde. |
+| **Propriétaire** | Utilisateur auquel appartient un jeu. Chaque jeu a un seul propriétaire, qui peut autoriser d’autres personnes connectées à le modifier ou transférer irrévocablement sa propriété. |
+| **Animateur** | Personne qui lance et pilote une session. Un utilisateur ou un invité peut être animateur selon ses droits. |
+| **Participant** | Personne qui prend part à une session, avec ou sans compte. Dans une interface ludique, elle peut être appelée « joueur ». |
+| **Participation** | Inscription d’une personne dans une session et données associées, notamment son pseudo, son état, ses réponses et ses résultats. Une personne peut avoir plusieurs participations dans une session. |
+| **Participant attendu** | Participant pris en compte pour une activité ou un panneau donné. Une déconnexion technique ne le retire pas automatiquement des participants attendus. |
+| **Retrait** | Action de l’animateur qui désactive une participation et cesse de l’attendre, tout en conservant ses données selon les règles de la session. |
+| **Bannissement** | Action de l’animateur qui retire une participation, invalide son lien de reprise et supprime ses données de participation. Les repères temporaires de retour sont décrits dans le cadrage des échanges. |
+| **Fusion de participations** | Rattachement de deux participations d’une même personne dans une session selon les conditions prévues par le cadrage des échanges. |
+
+## Actions, résultats et conservation
+
+| Terme | Signification |
+| --- | --- |
+| **Action** | Interaction transmise pendant la session, comme une réponse ou une commande de l’animateur. |
+| **Tentative de réponse** | Envoi ou modification de réponse reçue par le moteur. Les tentatives reçues dans les délais autorisés peuvent être conservées dans un historique. |
+| **Réponse courante** | Valeur de réponse actuellement associée à une participation et à une activité. Elle est distincte de l’historique des tentatives. |
+| **Résultat** | Information produite par une activité ou une session, par exemple une note, un score ou une répartition de votes. |
+| **Note** | Évaluation des réponses ou des compétences, selon les règles du plugin. |
+| **Score** | Valeur utilisée par la mécanique du jeu, qui peut notamment tenir compte de la rapidité. Son calcul relève du plugin. |
+| **Restitution** | Présentation d’informations ou de résultats, comme une correction, un graphique ou un podium. En V1, le plugin d’une question présente lui-même ses résultats propres. |
+| **Conservation des résultats** | Maintien de données d’une session après sa clôture, selon les choix autorisés et les règles applicables. La durée est configurée pour le site. |
+| **Pseudonyme technique** | Libellé propre à la session, par exemple `player001`, utilisé dans les résultats conservés lorsque le participant refuse leur association à son identité. Un contenu opaque peut lui-même contenir des éléments identifiants. |

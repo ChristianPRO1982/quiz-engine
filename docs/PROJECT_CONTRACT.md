@@ -1,6 +1,6 @@
 # PROJECT CONTRACT — quiz-engine
 
-> Le [cadrage produit](VISION.md) est le point d’entrée pour la prochaine version. Ce document décrit l’architecture historique et les contraintes de ses contrats v1.
+> Le [cadrage produit](VISION.md) est le point d’entrée pour la prochaine version. Utiliser le [glossaire](VOCABULAIRE.md) pour les termes métier du nouveau cadrage. Ce document décrit l’architecture historique et les contraintes de ses contrats v1.
 
 Architectural constitution of the project
 

@@ -1,6 +1,6 @@
 # Vision de quiz-engine
 
-Ce document cadre le produit avant toute reprise du développement. « Moteur générique » désigne le *dumb engine*. Le projet doit pouvoir accueillir des expériences aussi différentes qu’un quiz compétitif en direct, une évaluation en classe, un formulaire à compléter à son rythme ou un sondage collectif. Ces usages servent à éprouver les frontières du moteur.
+Utilise le [glossaire du projet](VOCABULAIRE.md) pour employer les termes métier retenus. Ce document cadre le produit avant toute reprise du développement. « Moteur générique » désigne le *dumb engine*. Le projet doit pouvoir accueillir des expériences aussi différentes qu’un quiz compétitif en direct, une évaluation en classe, un formulaire à compléter à son rythme ou un sondage collectif. Ces usages servent à éprouver les frontières du moteur.
 
 ## Le moteur orchestre, les plugins définissent l’expérience
 
@@ -86,7 +86,7 @@ Le modèle technique distingue le **jeu** et ses **étapes de jeu** de la **sess
 
 Dans l’interface de préparation, le terme **jeu** est utilisé pour tous les usages, y compris les formulaires et les évaluations.
 
-Dans l’interface, le terme qui désigne la session est choisi parmi les libellés paramétrés pour le site. Le terme par défaut est « partie ». Les mots techniques restent stables lorsque le libellé affiché change.
+Dans l’interface, le terme qui désigne la session est choisi par le créateur lors de la préparation du jeu parmi les libellés configurés par l’administrateur pour le site. Chaque libellé comporte un genre grammatical explicite. Le terme par défaut est « partie ». La session conserve le libellé utilisé à son lancement. Les mots techniques restent stables lorsque le libellé affiché change. Les formulations adaptées, notamment pour l’élision, restent à définir.
 
 ## Plugins, étapes et panneaux
 
