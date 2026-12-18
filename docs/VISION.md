@@ -102,9 +102,3 @@ Le moteur et les plugins auront aussi un contrat pour les mises à jour en cours
 - Décrire les mises à jour en continu et les transitions de panneau et d’étape, dont la fin d’un chronomètre et la commande de l’hôte. Décrire séparément l’avancement individuel pour les activités à son rythme.
 - Définir les données générales que le moteur expose aux plugins de restitution en V1. Éprouver le contrat sur une slide, une question avec correction et une restitution de scores globaux.
 - Préciser les modalités d’exercice des droits. Décrire comment le moteur reconnaît les lancements à blanc, applique les choix individuels et efface les données concernées à la clôture.
-
-## Questions à reprendre
-
-- **Q 86/88 :** Après un bannissement pendant un recalcul, faut-il lancer automatiquement un nouveau recalcul dès que le premier est terminé ?
-- **Q 87/88 :** Si un plugin nécessaire au recalcul n’est plus disponible, faut-il afficher les derniers scores disponibles avec une erreur, puis laisser la partie continuer ?
-- **Q 88/88 :** Pour pouvoir rejouer les calculs pendant une session, faut-il garantir que la version du plugin utilisée au lancement reste disponible jusqu’à la clôture ?
