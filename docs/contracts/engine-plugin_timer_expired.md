@@ -4,9 +4,11 @@ Statut : en cours de définition.
 
 ## Échange
 
-Le moteur assure le fonctionnement du chronomètre demandé par le plugin et lui signale son expiration. Le plugin définit les conséquences de l’expiration et indique la suite de son activité. Le moteur effectue les transitions autorisées. L’expiration change le panneau sans changer l’étape de session.
+Le moteur assure le fonctionnement du chronomètre demandé par le plugin. Le chronomètre est visible uniquement sur l’écran principal. Quand il atteint zéro, l’écran principal change de sous-panneau. La marge de réception des réponses reste ouverte. À la fin de la marge, le JavaScript de l’écran principal envoie au moteur une consigne de passage à la suite, qui fait avancer l’étape au panneau suivant.
 
-Le panneau commun de fin de temps est fourni par le moteur sur l’écran principal. Son affichage et la période de réception après échéance sont configurables. Si la durée du panneau est inférieure à la tolérance de réception, le moteur utilise cette dernière pour les deux durées effectives.
+Si l’écran principal est fermé ou déconnecté et ne transmet pas la consigne, le moteur déclenche lui-même le passage au panneau suivant après une marge de secours de 2 secondes suivant la fin de la marge de réception. Cette marge de secours est configurable. Si la consigne de l’écran principal arrive après que le moteur a déjà effectué cette transition, elle est ignorée afin d’éviter de sauter un panneau.
+
+La durée d’affichage de fin de temps et la période de réception après échéance sont configurables. Si la durée d’affichage est inférieure à la tolérance de réception, le moteur utilise cette dernière pour les deux durées effectives.
 
 Le moteur accepte les tentatives reçues jusqu’à la fin de la tolérance incluse. Il conserve le temps réel de réception et transmet aussi un temps retenu plafonné à la durée du chronomètre. Les détails et exemples figurent dans le [cadrage](CADRAGE_ECHANGES.md#tolérance-et-panneau-de-fin-de-temps).
 
