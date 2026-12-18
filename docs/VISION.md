@@ -18,7 +18,7 @@ Le moteur suit l’état de l’étape de session et des participations. Le plug
 
 Le moteur assure les responsabilités transversales définies pour le projet. Les plugins portent la logique propre aux activités. Les contrats définissent le protocole permettant au moteur et au plugin de communiquer et précisent les responsabilités de chacun.
 
-Un échange implique le moteur et un seul plugin à la fois. Les échanges simultanés du moteur avec plusieurs plugins sont interdits, ainsi que les échanges entre plugins. Le moteur fournit au plugin les données universelles autorisées selon les contrats.
+Un échange implique le moteur et un seul plugin à la fois. Les échanges simultanés du moteur avec plusieurs plugins et les échanges directs entre plugins sont interdits. Les contrats prévoient la possibilité de transmettre un contenu opaque d’un plugin à un autre en deux échanges successifs via le moteur. Le moteur fournit aussi au plugin les données universelles autorisées selon les contrats.
 
 ## Avancer dans une partie
 

@@ -14,7 +14,7 @@ L'enveloppe commune doit fournir au moteur les informations nécessaires au rout
 
 ## Exclusivité des échanges
 
-Les contrats définissent le protocole entre le moteur et un plugin. Le moteur échange avec un seul plugin à la fois. Les échanges simultanés avec plusieurs plugins et les échanges entre plugins sont interdits. Les plugins peuvent recevoir du moteur les données universelles auxquelles ils sont autorisés.
+Les contrats définissent le protocole entre le moteur et un plugin. Le moteur échange avec un seul plugin à la fois. Les échanges simultanés avec plusieurs plugins et les échanges directs entre plugins sont interdits. Un contenu opaque peut être transmis en deux échanges successifs : un plugin le confie au moteur, puis le moteur le transmet à un autre plugin autorisé. Les contrats doivent prévoir cette possibilité et son transport. La façon dont les plugins utilisent ce contenu relève de leur code et reste à définir. Les plugins peuvent aussi recevoir du moteur les données universelles auxquelles ils sont autorisés.
 
 ## Échanges à spécifier
 
@@ -22,6 +22,42 @@ Les contrats définissent le protocole entre le moteur et un plugin. Le moteur �
 2. **Plugin → moteur :** données universelles produites, contenus opaques et métadonnées permettant de les gérer et de les distribuer.
 3. **Moteur → plugin en cours d'activité :** actions des joueurs dans une enveloppe définie par le moteur, avec contenu propre au plugin ; événements de session et expiration de chronomètre. L'identité de l'acteur est établie par le moteur.
 4. **Plugin → moteur en cours d'activité :** mises à jour pour les destinataires autorisés, demandes de chronomètre, signalement de conditions remplies et demandes de transition selon les règles à définir.
+
+### Organisation des contrats
+
+Les [fichiers de contrats](README.md) regroupent les échanges par mécanisme. Leur nom indique l’initiateur, le destinataire et l’objectif. Chaque fichier décrit aussi les réponses à l’échange.
+
+```mermaid
+sequenceDiagram
+
+    actor Maitre du jeu
+    actor Joueur
+    participant Moteur@{ "type" : "control" }
+    participant Plugin
+
+    Maitre du jeu->>Moteur: lancement d'une session
+    Moteur->>Plugin: appel
+    Moteur-->>Plugin: + données universelles
+    Moteur-->>Plugin: + payload opaque des paramètres du plugin
+    Plugin-)Moteur: retour de confirmation
+    Plugin->>Moteur: appel
+    Plugin-->>Moteur: + interfaces
+    Plugin-->>Moteur: + payload opaque ? pour les interfaces
+    Moteur-)Plugin: retour de confirmation ?
+    Moteur->>Joueur: interface
+    Joueur->>Moteur: action (réponse)
+    Joueur-->Joueur: [mise à jour de sa propre interface]
+    Maitre du jeu->>Moteur: intervention dans une étape
+    Moteur->>Plugin: actions
+    Moteur-->>Plugin: + actions du moteur (timer, etc.)
+    Moteur-->>Plugin: + actions des joueurs
+    Plugin-)Moteur: retour de confirmation
+    Plugin->>Moteur: appel
+    Plugin-->>Moteur: + données universelles CRUD + delta
+    Plugin-->>Moteur: + contenu opaque destiné au moteur ou à un plugin via le moteur
+    Plugin-->>Moteur: + interfaces
+    Moteur-)Plugin: retour de confirmation ?
+```
 
 Ces échanges couvrent aussi les actions de l’animateur. Les joueurs d’une même session partagent le même panneau de jeu. Chaque vue joueur peut évoluer localement selon le comportement défini par le plugin, sans transition de panneau.
 

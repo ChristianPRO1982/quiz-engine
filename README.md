@@ -9,6 +9,7 @@ Le projet est en phase de cadrage avant une refonte.
 - [Stack technique proposée](docs/STACK_TECHNIQUE.md)
 - [Feuille de route](docs/ROADMAP.md)
 - [Cadrage des échanges moteur–plugin](docs/contracts/CADRAGE_ECHANGES.md)
+- [Contrats à définir](docs/contracts/README.md)
 - [Prompt de démarrage Codex](prompt.md)
 - [Prototype QCM](rebuild/README.md), essai technique antérieur au cadrage actuel
 
