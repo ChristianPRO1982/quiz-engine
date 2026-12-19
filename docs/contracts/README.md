@@ -2,6 +2,8 @@
 
 Ces fichiers décrivent les mécanismes identifiés et les décisions déjà prises. Les formats et points ouverts restent à définir avant leur utilisation comme contrats techniques. Le [cadrage des échanges](CADRAGE_ECHANGES.md) contient les décisions communes et les points à spécifier. Le [glossaire](../VOCABULAIRE.md) définit les termes employés.
 
+Les contrats appliquent les [principes de fonctionnement](../VISION.md#principes-de-fonctionnement) du projet : poursuivre la session autant que possible en signalant les erreurs, et réserver la logique des activités aux plugins.
+
 Le nom indique l’initiateur, le destinataire et l’objectif de l’échange. Un fichier décrit aussi les réponses à cet échange. Pour chaque session, le moteur communique avec un seul plugin à la fois. Les sessions sont indépendantes et peuvent communiquer simultanément avec leurs plugins respectifs.
 
 | Fichier | Objectif |

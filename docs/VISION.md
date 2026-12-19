@@ -14,6 +14,20 @@ Utilise le [glossaire du projet](VOCABULAIRE.md) pour employer les termes métie
 
 Le moteur suit l’état de l’étape de session et des participations. Le plugin décide ce que « terminer » implique pour cette activité. Une distribution peut viser un joueur, l’animateur, un groupe ou une autre activité autorisée. Une correction, une note, un score, un classement ou un podium relèvent des plugins qui en ont besoin. Une activité peut se dérouler sans score.
 
+## Principes de fonctionnement
+
+### Continuer autant que possible
+
+« Show must go on » guide le déroulement des sessions. Lorsqu’une erreur touche une partie des participants ou une partie du jeu, le moteur privilégie la poursuite de ce qui peut encore fonctionner. Les erreurs qui affectent le déroulement ou les résultats restent visibles et sont affichées clairement, pour que les personnes concernées puissent comprendre ce qui s’est produit. Les contrats précisent les possibilités de reprise et les informations destinées à chaque rôle.
+
+Un dysfonctionnement réel qui empêche le moteur de fonctionner doit le bloquer. Au démarrage, par exemple, une déclaration de plugin invalide ou un plugin qui ne démarre pas empêche le démarrage du moteur, conformément au [contrat d’identification](contracts/engine-plugin_identify.md).
+
+### Moteur générique et plugins intelligents
+
+Le moteur assure les fonctions techniques et universelles qui lui appartiennent, notamment les sessions, les participations, la distribution et l’affichage, les chronomètres, les permissions et la gestion des données universelles. Il applique les règles de fonctionnement qui relèvent de ces responsabilités.
+
+Les plugins apportent les règles propres à leurs activités : ils interprètent les actions, définissent leurs panneaux et calculent leurs résultats selon leur famille. Les contrats définissent les échanges entre le moteur et un plugin ainsi que les limites de responsabilité de chacun.
+
 ## Frontière des échanges avec les plugins
 
 Le moteur assure les responsabilités transversales définies pour le projet. Les plugins portent la logique propre aux activités. Les contrats définissent le protocole permettant au moteur et au plugin de communiquer et précisent les responsabilités de chacun.
