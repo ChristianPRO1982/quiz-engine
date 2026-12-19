@@ -73,7 +73,14 @@ Lorsque l’animateur demande « suivant », le moteur transmet la demande au pl
 
 Pour une activité dont les réponses ne sont pas modifiables, le plugin peut signaler que tous les joueurs attendus ont répondu avant l’échéance. Le moteur arrête alors le chronomètre et passe au panneau de fin indiqué par le plugin, sans afficher le panneau de fin de temps. Si les réponses sont modifiables, le déroulement peut attendre la fin du chronomètre, sauf avancement par l’animateur. Si le panneau de score intermédiaire est désactivé, le plugin peut signaler qu’il n’a plus de panneau. L’ordre, la déduplication et la concurrence des événements restent à spécifier.
 
-Deux options universelles sont identifiées : « afficher le score intermédiaire » pour les plugins de question et « afficher le score » pour les plugins de graphique. Les deux sont activées par défaut dans le paramétrage du jeu. Au lancement d’une session, les réglages du jeu servent de valeurs initiales ; l’animateur peut modifier indépendamment les deux options pour cette session, quel que soit le choix enregistré dans le jeu. Les paramètres choisis au lancement sont figés pour toute la session et ne peuvent pas être modifiés pendant la partie.
+## Paramètres universels de score
+
+Le jeu définit par défaut si les scores sont visibles. La session reprend ce choix et l’animateur peut le modifier au lancement, sauf si le jeu interdit la visualisation des scores pour ses sessions. Les réglages choisis au lancement restent figés pendant la session. La visibilité concerne le jeu en cours et la restitution finale : si l’affichage est permis pendant le jeu, il l’est aussi pour le final. Les scores peuvent être masqués pendant le jeu et affichés au final.
+
+Le jeu prévoit également un paramètre concernant l’enregistrement du score ou l’utilisation de la seule note. Trois choix sont prévus : score par défaut, note seule par défaut, ou note seule obligatoire. Dans le dernier cas, la session ne peut pas modifier ce choix. En mode « note seule obligatoire », les scores sont également masqués pendant la session et au final. En mode « note seule par défaut », l’animateur peut choisir d’activer les scores au lancement de la session. Les effets techniques précis des deux autres choix restent à préciser.
+
+Si un plugin est configuré pour afficher le résultat final, aucune étape ne peut être placée après lui. Une incohérence avec cette règle rend le jeu ⚠️ avec un encadré orange : il peut être sauvegardé, mais ne peut pas lancer de session tant que l’incohérence subsiste.
+
 
 ## Rendu des panneaux
 
