@@ -18,7 +18,7 @@ Construire le socle technique et la préparation d’un jeu. Le moteur permet de
 
 ## 3. Développer le premier plugin
 
-Développer un plugin autonome conforme aux contrats et utilisable dans le moteur de préparation. Il fournit sa configuration, ses règles et ses panneaux. Son type sera choisi avant cette étape. Il peut être développé et vérifié avant que le lancement d’une session soit disponible.
+Développer une slide comme premier plugin autonome, conforme aux contrats et utilisable dans le moteur de préparation. Elle fournit sa configuration, ses règles et ses panneaux. Il peut être développé et vérifié avant que le lancement d’une session soit disponible.
 
 **Validation** — Le moteur découvre le plugin et permet de configurer une étape de jeu. Les tests du plugin vérifient son comportement et ses échanges contractuels, indépendamment du lancement d’une session.
 
@@ -41,3 +41,7 @@ Tester et corriger en profondeur le déroulement complet, notamment les arrivée
 **Validation** — Le moteur et le premier plugin fonctionnent ensemble sur un parcours complet. Les tests des contrats, du moteur et du plugin passent, ainsi qu’un essai avec plusieurs connexions simultanées.
 
 La base obtenue permet ensuite de développer d’autres plugins et d’éprouver leur autonomie. Les tests et corrections accompagnent chaque étape et les phases 4 et 6 consacrent un temps d’intégration et de débogage.
+
+## Après la base du moteur
+
+Développer un plugin Oui/Non après la slide afin d’éprouver les interactions et les réponses en direct. Prévoir ensuite des bots pour tester le moteur en conditions live, avec plusieurs sessions simultanées et des réponses en rafale. Les scénarios et les seuils de performance restent à définir.

@@ -4,9 +4,18 @@ Statut : en cours de définition.
 
 ## Échange
 
-Le plugin peut demander au moteur de déclencher un chronomètre et en définir la durée. Le moteur assure son fonctionnement. À zéro, l’écran principal change de sous-panneau. À la fin de la durée effective du sous-panneau de fin de temps, le JavaScript de l’écran principal envoie au moteur une consigne de passage à la suite, selon le [contrat de fin de chronomètre](engine-plugin_timer_expired.md). Le plugin indique les conséquences pour son activité et le moteur effectue les transitions autorisées.
+Le moteur impose les règles universelles et gère le déroulement du chronomètre. Le plugin expose les paramètres canoniques nécessaires, le créateur du jeu les renseigne et la session reprend ces paramètres. À zéro, l’écran principal change de sous-panneau. À la fin de la durée effective du sous-panneau de fin de temps, le JavaScript de l’écran principal envoie au moteur une consigne de passage à la suite, selon le [contrat de fin de chronomètre](engine-plugin_timer_expired.md). Le plugin indique les conséquences pour son activité et le moteur effectue les transitions autorisées.
 
-Le plugin définit les panneaux de son activité et la présence éventuelle d’un chronomètre pour chacun. Le moteur gère le sous-panneau de fin de temps sur l’écran principal et applique la tolérance de réception définie dans le [cadrage](CADRAGE_ECHANGES.md#tolérance-et-panneau-de-fin-de-temps).
+Le plugin définit les panneaux de son activité et expose les possibilités de paramétrage du chronomètre pour chacun. Le moteur gère le sous-panneau de fin de temps sur l’écran principal et applique la tolérance de réception définie dans le [cadrage](CADRAGE_ECHANGES.md#tolérance-et-panneau-de-fin-de-temps).
+
+## Paramètres universels
+
+- La demande d’un chronomètre est désactivée par défaut.
+- La durée du chronomètre est obligatoire lorsqu’un chronomètre est demandé.
+- Le pré-chronomètre ne comporte pas de paramètre dans le jeu. Sa durée reste configurée côté moteur dans `config.ini`.
+- Le temps d’auto-fin est de 0 seconde par défaut côté moteur. Si le plugin expose ce paramètre à la création du jeu, sa valeur proposée par défaut est de 5 secondes. Le créateur peut la paramétrer et la session utilise la valeur retenue.
+
+Avec 0 seconde, le moteur peut faire avancer le panneau dès la dernière réponse attendue, par exemple pour un QCM direct. Pour une activité où les réponses peuvent être modifiées, le plugin expose le paramètre permettant au créateur de choisir une attente, par exemple 5 secondes.
 
 ## Phases et affichage
 
@@ -20,7 +29,7 @@ Le moteur gère ces phases. Les réponses des participants ne sont pas acceptée
 
 ## Arrêt anticipé
 
-Le chronomètre peut être arrêté avant son échéance lorsque l’animateur demande le panneau suivant ou lorsque tous les participants attendus ont répondu, selon les conditions de l’activité. Lorsque les réponses sont modifiables, l’intervalle démarre dès que tous les participants attendus ont répondu, à partir de la dernière réponse reçue. Chaque nouvelle réponse reçue relance cet intervalle depuis zéro. À son expiration, le chronomètre peut être arrêté et le panneau peut avancer. Le plugin définit l’intervalle ; s’il ne le fait pas, la valeur par défaut est de 5 secondes, configurable dans `config.ini`. Une simple déconnexion ne retire pas automatiquement une participation : si un participant quitte sans le signaler, il reste attendu jusqu’à une intervention de l’animateur ou à l’échéance.
+Le chronomètre peut être arrêté avant son échéance lorsque l’animateur demande le panneau suivant ou lorsque tous les participants attendus ont répondu, selon les conditions de l’activité. Lorsque les réponses sont modifiables, l’intervalle démarre dès que tous les participants attendus ont répondu, à partir de la dernière réponse reçue. Chaque nouvelle réponse reçue relance cet intervalle depuis zéro. À son expiration, le chronomètre peut être arrêté et le panneau peut avancer. Le créateur définit l’intervalle lorsque le plugin expose ce paramètre. La valeur proposée est de 5 secondes par défaut et peut être configurée dans `config.ini`. Sans demande de ce paramètre, la valeur par défaut du moteur est de 0 seconde. Une simple déconnexion ne retire pas automatiquement une participation : si un participant quitte sans le signaler, il reste attendu jusqu’à une intervention de l’animateur ou à l’échéance.
 
 ## À préciser
 

@@ -38,6 +38,16 @@ La stack visée fonctionne sans Node.js pour construire ou lancer l’applicatio
 
 Le premier déploiement vise un seul processus Uvicorn. Les connexions et états gardés uniquement dans sa mémoire disparaissent à son redémarrage. Les données nécessaires pour reprendre une session après interruption restent à définir dans les contrats. Une architecture avec plusieurs processus ou serveurs demandera une coordination partagée. [WebSockets et gestion en mémoire, FastAPI](https://fastapi.tiangolo.com/advanced/websockets/)
 
+## Indépendance des sessions et évolution des workers
+
+La cible exprimée est de 1 à 10 sessions simultanées, avec 5 à 20 participants par session. Les performances restent à vérifier sur le VPS et avec les plugins réels.
+
+Chaque session possède son propre contexte d’exécution, notamment ses participations, son étape et son panneau actifs, ses chronomètres, ses résultats et ses erreurs. Deux sessions utilisant le même plugin évoluent indépendamment. Un problème dans une session ne doit pas perturber les autres. Cette indépendance logique n’impose pas un processus système par session.
+
+L’architecture est conçue dès le départ pour pouvoir évoluer vers plusieurs workers. Le premier déploiement vise un seul worker. Avant d’en activer plusieurs, il faudra définir la coordination des connexions et des événements d’une même session entre processus ainsi que le partage des données nécessaires. Le mécanisme reste à choisir.
+
+Les tests devront inclure plusieurs sessions réellement simultanées et des réponses arrivant en rafale, notamment pour vérifier leur indépendance, les confirmations et la déduplication.
+
 ## Docker et VPS
 
 Le déploiement reprend l’organisation de la stack qr-code du VPS :

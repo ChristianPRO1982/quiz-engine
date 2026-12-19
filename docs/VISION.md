@@ -137,7 +137,7 @@ En V1, le plugin qui pose une question affiche lui-même les résultats propres 
 
 ## Paramètres de score du jeu et de la session
 
-Le jeu définit la visibilité des scores par défaut. La session reprend ce choix au lancement et l’animateur peut le modifier, sauf si le jeu interdit la visualisation des scores. Si l’affichage est permis pendant le jeu, il l’est aussi pour le final. Les scores peuvent être masqués pendant le jeu et affichés au final.
+Le jeu définit la visibilité des scores par défaut. La session reprend ce choix au lancement et l’animateur peut le modifier, sauf si le jeu interdit la visualisation des scores. Si l’affichage est permis pendant le jeu, il l’est aussi pour le final. Les scores peuvent être masqués pendant le jeu et affichés au final. Lorsque les scores sont masqués pour les participants, l’animateur peut les consulter dans son panneau de contrôle, sauf si le jeu impose leur masquage. Dans ce cas, l’examinateur n’y a pas accès non plus.
 
 Le jeu définit également si le score ou la seule note est utilisé, avec trois choix : score par défaut, note seule par défaut, ou note seule obligatoire. Le dernier choix ne peut pas être modifié pour une session et le moteur refuse alors les scores transmis par les plugins. En mode « note seule obligatoire », les scores sont également masqués pendant la session et au final. En mode « note seule par défaut », l’animateur peut choisir d’activer les scores au lancement de la session. Un plugin configuré pour afficher le résultat final doit être la dernière étape du jeu. Sinon, le jeu est signalé ⚠️ avec un encadré orange et ne peut pas lancer de session, tout en restant sauvegardable.
 

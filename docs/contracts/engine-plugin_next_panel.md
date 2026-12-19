@@ -14,11 +14,13 @@ Tous les participants d’une session partagent le même panneau de jeu. Une vue
 
 ## Commande « suivant »
 
-Après un clic, le bouton « suivant » est désactivé et grisé pendant une seconde par défaut. Cette durée est configurable dans `config.ini`. Le bouton redevient actif à l’expiration de ce délai même si le plugin n’a pas encore répondu. Une commande distincte permet de passer directement à l’étape suivante en cas de problème avec le plugin. Une fenêtre avertit l’animateur du risque de perte de données et lui demande de confirmer avant le passage direct à l’étape suivante. Les résultats de l’étape interrompue ne sont pas sauvegardés par cette action. Les deux commandes ne sont pas placées côte à côte.
+Après un clic, le bouton « suivant » est désactivé et grisé pendant une seconde par défaut. Cette durée est configurable dans `config.ini`. Le bouton redevient actif à l’expiration de ce délai même si le plugin n’a pas encore répondu. Une commande distincte permet de passer directement à l’étape suivante en cas de problème avec le plugin. Une fenêtre avertit l’animateur du risque de perte de données et lui demande de confirmer avant le passage direct à l’étape suivante. Les résultats déjà reçus et enregistrés pour l’étape sont conservés et pris en compte dans les totaux lors du passage. Les données ou résultats non transmis risquent d’être perdus. Les deux commandes ne sont pas placées côte à côte.
 
 ## Délai de réponse
 
 Si le plugin ne répond pas dans le délai prévu, le moteur affiche « délai de réponse trop long » et encourage l’animateur à passer au panneau suivant. Une réponse tardive reste prise en compte tant que l’animateur n’a pas effectué d’action. Le délai suit le fonctionnement de l’[initialisation](engine-plugin_initialize.md), avec 5 secondes par défaut et une configuration dans `config.ini`.
+
+Une réponse du plugin reçue après que le moteur est passé à une autre étape est ignorée.
 
 Si le plugin signale une erreur au lieu de fournir le panneau suivant, le moteur laisse le panneau actuel affiché pendant que l’animateur décide quoi faire.
 

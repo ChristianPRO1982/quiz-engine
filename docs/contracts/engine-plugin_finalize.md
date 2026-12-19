@@ -6,7 +6,11 @@ Statut : en cours de définition.
 
 Le plugin indique au moteur lorsqu’il n’a plus de panneau. Le moteur vérifie et effectue la transition vers l’étape de session suivante. Le plugin ne modifie pas directement l’état de la session.
 
-L’animateur peut passer à l’étape suivante ou arrêter la session à tout moment. Si l’animateur choisit de quitter directement l’étape pour passer à la suivante, la demande vise le passage à l’étape suivante. Les résultats de l’étape interrompue ne sont pas sauvegardés par cette action. Une fenêtre avertit l’animateur du risque de perte de données et lui demande de confirmer avant le passage direct à l’étape suivante. Le moteur ferme la période de réception du panneau précédent selon les règles de chronomètre et de tolérance du [cadrage](CADRAGE_ECHANGES.md#ouverture-et-fermeture-des-réponses).
+L’animateur peut passer à l’étape suivante ou arrêter la session à tout moment. Si l’animateur choisit de quitter directement l’étape pour passer à la suivante, la demande vise le passage à l’étape suivante. Les résultats que le moteur a déjà reçus et enregistrés pour l’étape sont conservés. Lorsque le moteur effectue le passage à l’étape suivante, il met à jour les notes et scores globaux avec ces résultats. Les données ou résultats qui n’ont pas encore été transmis risquent d’être perdus. Une fenêtre avertit l’animateur du risque de perte de données et lui demande de confirmer avant le passage direct à l’étape suivante. Le moteur ferme la période de réception du panneau précédent selon les règles de chronomètre et de tolérance du [cadrage](CADRAGE_ECHANGES.md#ouverture-et-fermeture-des-réponses).
+
+## Déroulement normal
+
+Au passage du panneau de jeu au panneau suivant, le moteur transmet les données au plugin. Le panneau suivant, souvent un panneau de fin, calcule les résultats et les transmet au moteur. Lorsque l’animateur demande ensuite le panneau suivant, le moteur transmet cette demande au plugin. Si le plugin n’a plus de panneau, il indique qu’il a terminé son étape.
 
 ## Résultats et historique
 
