@@ -8,6 +8,20 @@ Le plugin peut demander au moteur de déclencher un chronomètre et en définir 
 
 Le plugin définit les panneaux de son activité et la présence éventuelle d’un chronomètre pour chacun. Le moteur fournit le panneau commun de fin de temps et applique la tolérance de réception définie dans le [cadrage](CADRAGE_ECHANGES.md#tolérance-et-panneau-de-fin-de-temps).
 
+## Phases et affichage
+
+Lorsque le chronomètre géré par le moteur est utilisé, son déroulement comporte trois phases :
+
+1. Un pré-chronomètre sous forme de compte à rebours, de 3 secondes par défaut et configurable dans `config.ini`.
+2. Le chronomètre dont la durée est paramétrée.
+3. La zone de tolérance définie pour la réception des réponses.
+
+Le moteur gère ces phases. Les réponses des participants ne sont pas acceptées pendant le pré-chronomètre. Le chronomètre paramétré démarre automatiquement à la fin du pré-chronomètre. Le plugin doit prévoir l’affichage du chronomètre sur le panneau principal à l’aide d’un emplacement universel, par exemple un élément Jinja ou une balise universelle. Le mécanisme exact reste à définir.
+
+## Arrêt anticipé
+
+Le chronomètre peut être arrêté avant son échéance lorsque l’animateur demande le panneau suivant ou lorsque tous les participants attendus ont répondu, selon les conditions de l’activité. Lorsque les réponses sont modifiables, l’intervalle démarre dès que tous les participants attendus ont répondu, à partir de la dernière réponse reçue. Chaque nouvelle réponse reçue relance cet intervalle depuis zéro. À son expiration, le chronomètre peut être arrêté et le panneau peut avancer. Le plugin définit l’intervalle ; s’il ne le fait pas, la valeur par défaut est de 5 secondes, configurable dans `config.ini`. Une simple déconnexion ne retire pas automatiquement une participation : si un participant quitte sans le signaler, il reste attendu jusqu’à une intervention de l’animateur ou à l’échéance.
+
 ## À préciser
 
 La forme de la demande et de sa réponse, les identifiants, les erreurs, l’annulation, la reprise et la concurrence restent à définir.
