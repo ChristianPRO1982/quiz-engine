@@ -4,9 +4,9 @@ Statut : en cours de définition.
 
 ## Échange
 
-Le plugin peut demander au moteur de déclencher un chronomètre et en définir la durée. Le moteur assure son fonctionnement. À zéro, l’écran principal change de sous-panneau. À la fin de la marge de réception, le JavaScript de l’écran principal envoie au moteur une consigne de passage à la suite, selon le [contrat de fin de chronomètre](engine-plugin_timer_expired.md). Le plugin indique les conséquences pour son activité et le moteur effectue les transitions autorisées.
+Le plugin peut demander au moteur de déclencher un chronomètre et en définir la durée. Le moteur assure son fonctionnement. À zéro, l’écran principal change de sous-panneau. À la fin de la durée effective du sous-panneau de fin de temps, le JavaScript de l’écran principal envoie au moteur une consigne de passage à la suite, selon le [contrat de fin de chronomètre](engine-plugin_timer_expired.md). Le plugin indique les conséquences pour son activité et le moteur effectue les transitions autorisées.
 
-Le plugin définit les panneaux de son activité et la présence éventuelle d’un chronomètre pour chacun. Le moteur fournit le panneau commun de fin de temps et applique la tolérance de réception définie dans le [cadrage](CADRAGE_ECHANGES.md#tolérance-et-panneau-de-fin-de-temps).
+Le plugin définit les panneaux de son activité et la présence éventuelle d’un chronomètre pour chacun. Le moteur gère le sous-panneau de fin de temps sur l’écran principal et applique la tolérance de réception définie dans le [cadrage](CADRAGE_ECHANGES.md#tolérance-et-panneau-de-fin-de-temps).
 
 ## Phases et affichage
 

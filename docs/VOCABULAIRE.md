@@ -35,10 +35,10 @@ Ce glossaire rassemble les termes retenus pour le cadrage de quiz-engine. La [vi
 | **Étape de session** | Étape du jeu dans le contexte d’une session lancée, avec ses données et son état propres. |
 | **Panneau** | Moment du déroulement d’une étape de session, comme l’accueil, la réponse ou la correction. Un plugin détermine les panneaux de son activité. |
 | **Panneau principal / panneau de contrôle / panneau joueur** | Interfaces fournies par le plugin pour un moment du déroulement, destinées respectivement à l’écran principal, au poste de pilotage de l’animateur et aux participants. Chacune peut contenir des sous-panneaux et doit être responsive. |
-| **Transition de panneau** | Passage d’un panneau à un autre au sein d’une étape. L’expiration d’un chronomètre change le panneau. |
+| **Transition de panneau** | Passage d’un panneau à un autre au sein d’une étape. À zéro, le chronomètre change d’abord le sous-panneau de l’écran principal. La transition de panneau intervient après la marge de réception. |
 | **Transition d’étape** | Passage à l’étape de session suivante. |
-| **Chronomètre** | Durée demandée par le plugin pour un panneau. Le moteur en assure le fonctionnement et signale son expiration. |
-| **Panneau de fin de temps** | Panneau commun affiché par le moteur à l’expiration d’un chronomètre. Les règles de tolérance des réponses sont décrites dans le cadrage des échanges. |
+| **Chronomètre** | Durée demandée par le plugin pour un panneau. Le moteur en assure le fonctionnement, avec un pré-chronomètre et une marge de réception des réponses. |
+| **Sous-panneau de fin de temps** | État affiché sur l’écran principal lorsque le chronomètre atteint zéro. Les règles de tolérance des réponses sont décrites dans le cadrage des échanges. |
 | **Sas** | Espace d’attente fourni par le moteur pour rejoindre une session ou attendre l’étape suivante. |
 | **Clôture de session** | Fin de la session, avec affichage de l’écran commun de fin et application des règles de conservation et d’effacement. |
 

@@ -12,7 +12,7 @@ Le plugin interprète les tentatives et décide de la réponse retenue. Un plugi
 
 ## Identifiant et renvoi d’une action
 
-Chaque envoi de réponse possède un identifiant unique. Si le navigateur renvoie le même message, notamment après une coupure avant confirmation, il conserve cet identifiant. Le moteur reconnaît le renvoi comme la même action afin de ne pas créer une nouvelle tentative pour le plugin. Si la réponse a déjà été enregistrée mais que sa confirmation a été perdue, le moteur renvoie cette confirmation lorsque c’est possible. Un nouveau clic constitue une nouvelle tentative avec un nouvel identifiant ; le plugin l’interprète selon ses règles.
+Chaque envoi de réponse possède un identifiant unique. Si le navigateur renvoie le même message, notamment après une coupure avant confirmation, il conserve cet identifiant. Le moteur reconnaît le renvoi comme la même action afin de ne pas créer une nouvelle tentative pour le plugin. Si la réponse a déjà été enregistrée mais que sa confirmation a été perdue, le moteur renvoie cette confirmation lorsque c’est possible, y compris après le passage au panneau suivant. Un nouveau clic constitue une nouvelle tentative avec un nouvel identifiant ; le plugin l’interprète selon ses règles.
 
 ## Retour au participant
 
@@ -22,6 +22,10 @@ Si le moteur ne parvient pas à enregistrer la réponse, une notification d’er
 
 La présentation dépend du panneau. Un QCM à réponse définitive peut afficher immédiatement un sous-panneau après le clic : celui-ci présente la première coche, puis la seconde à réception de la confirmation. La zone commune de notification reste au même emplacement et montre l’action. Les détails d’affichage pour les autres activités restent à définir.
 
+## Notifications du participant
+
+Le participant dispose d’une zone commune de notification, sous la forme d’une barre immuable en haut de l’interface. Une notification contient un code et un message à afficher dans cette barre. Le panneau joueur peut interpréter le code pour afficher cette notification ou une variation, selon le développement du plugin. La barre reste en place lorsque le panneau change.
+
 ## Échec de transmission au plugin
 
 Si le moteur a enregistré une réponse mais ne parvient pas à la transmettre au plugin, il signale l’erreur à l’animateur et la session continue autant que possible. Les erreurs constatées pour l’étape sont notifiées avec les détails disponibles, aussi précisément que possible : la participation concernée, la réponse, le temps et les score et note potentiels lorsqu’ils sont disponibles.
@@ -30,6 +34,6 @@ La reprise automatique de ces cas dans les scores officiels n’est pas possible
 
 ## Limites temporelles et reprise
 
-Le passage à un autre panneau ferme la réception pour le panneau précédent, sauf pendant le panneau de fin de temps, où la tolérance définie dans le [cadrage](CADRAGE_ECHANGES.md#tolérance-et-panneau-de-fin-de-temps) s’applique. Après cette limite, la tentative est refusée et n’est pas transmise pour évaluation. Cette règle s’applique aussi à un nouvel essai après un échec d’enregistrement.
+Le passage à un autre panneau ferme la réception pour le panneau précédent, avec une période de réception pendant le sous-panneau de fin de temps, où la tolérance définie dans le [cadrage](CADRAGE_ECHANGES.md#tolérance-et-panneau-de-fin-de-temps) s’applique. Après cette limite, la tentative est refusée et n’est pas transmise pour évaluation. Cette règle s’applique aussi à un nouvel essai après un échec d’enregistrement.
 
 Après reconnexion, le participant retrouve sa participation et l’état correspondant à l’activité. Les modalités techniques de restauration des coches et du sous-panneau correspondant restent à définir. Les modalités techniques des identifiants, de la déduplication, de l’ordre et de la concurrence restent à spécifier.
