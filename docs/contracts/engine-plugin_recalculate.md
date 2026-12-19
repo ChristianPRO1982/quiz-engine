@@ -12,8 +12,8 @@ Un seul recalcul peut être exécuté à la fois pour une session. Un bannisseme
 
 ## Erreurs et conservation
 
-En cas d’échec ou d’indisponibilité du plugin, les résultats disponibles restent affichés avec une erreur et la session peut continuer ou se terminer. L’animateur dispose d’une commande de relance. Un recalcul réussi remplace les résultats précédents et efface l’indication d’erreur.
+En cas d’échec ou d’indisponibilité du plugin, les résultats disponibles restent affichés avec une erreur et la session peut continuer ou se terminer. L’animateur dispose d’une commande de relance. Toutes les actions de recalcul sont journalisées. L’historique enregistre notamment la date et l’heure de chaque demande ainsi que son résultat, y compris les échecs. Il indique aussi qui a demandé le recalcul si la session n’est pas anonyme. Un recalcul réussi remplace les résultats précédents et efface l’indication d’erreur. Les participants ayant accès aux résultats voient les résultats corrigés ainsi que les données disponibles et l’historique des actions de ce type en lecture seule, selon les permissions et règles de conservation de la session.
 
-Une relance après clôture reste possible si les éléments nécessaires existent encore et si les règles de conservation l’autorisent. Les données ne sont pas conservées plus longtemps à cette fin. Le code du plugin peut avoir changé depuis le calcul initial, ce qui peut modifier le résultat.
+Après clôture, l’animateur peut relancer le recalcul autant de fois qu’il le souhaite si les éléments nécessaires existent encore et si les règles de conservation l’autorisent. Les participants ne peuvent pas relancer de recalcul. Les calculs sont normalement déterministes pour des entrées et un code de plugin identiques. Les données ne sont pas conservées plus longtemps à cette fin. Si des données nécessaires ont été supprimées, le moteur indique à l’animateur que le recalcul est impossible. Le code du plugin peut avoir changé depuis le calcul initial, ce qui peut modifier le résultat.
 
 Les entrées exactes, la publication après clôture, les permissions de relance et les garanties de synchronisation restent à définir.
