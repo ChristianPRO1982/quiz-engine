@@ -36,7 +36,7 @@ La stack visée fonctionne sans Node.js pour construire ou lancer l’applicatio
 
 ## Sessions en cours
 
-Le premier déploiement vise un seul processus Uvicorn. Les connexions et états gardés uniquement dans sa mémoire disparaissent à son redémarrage. Les données nécessaires pour reprendre une session après interruption restent à définir dans les contrats. Une architecture avec plusieurs processus ou serveurs demandera une coordination partagée. [WebSockets et gestion en mémoire, FastAPI](https://fastapi.tiangolo.com/advanced/websockets/)
+La première version doit fonctionner avec un ou plusieurs workers Uvicorn. Le premier déploiement peut n’en activer qu’un seul. Les connexions et états gardés uniquement dans la mémoire d’un worker disparaissent à son redémarrage. Les données nécessaires pour reprendre une session après interruption et les mécanismes de coordination entre workers restent à définir dans les contrats. [WebSockets et gestion en mémoire, FastAPI](https://fastapi.tiangolo.com/advanced/websockets/)
 
 ## Indépendance des sessions et évolution des workers
 
@@ -44,7 +44,13 @@ La cible exprimée est de 1 à 10 sessions simultanées, avec 5 à 20 participan
 
 Chaque session possède son propre contexte d’exécution, notamment ses participations, son étape et son panneau actifs, ses chronomètres, ses résultats et ses erreurs. Deux sessions utilisant le même plugin évoluent indépendamment. Un problème dans une session ne doit pas perturber les autres. Cette indépendance logique n’impose pas un processus système par session.
 
-L’architecture est conçue dès le départ pour pouvoir évoluer vers plusieurs workers. Le premier déploiement vise un seul worker. Avant d’en activer plusieurs, il faudra définir la coordination des connexions et des événements d’une même session entre processus ainsi que le partage des données nécessaires. Le mécanisme reste à choisir.
+La première version prend en charge plusieurs workers. Le premier déploiement peut en utiliser un seul. À un instant donné, un seul worker est responsable de l’exécution d’une session : il traite ses événements, pilote ses chronomètres et ses échanges avec le plugin actif. Un worker peut être responsable de plusieurs sessions.
+
+Les connexions d’une même session peuvent arriver sur différents workers. Ceux qui ne sont pas responsables de la session transmettent les événements au worker responsable et distribuent les mises à jour aux connexions concernées. Si le worker responsable s’arrête, un autre worker tente automatiquement de reprendre la session. Si cette tentative échoue, l’animateur peut réessayer manuellement avant de décider d’arrêter la session. Les mécanismes de coordination, de partage des données et de reprise restent à définir.
+
+Lorsqu’un déploiement ne comporte qu’un seul worker, celui-ci tente également de reprendre automatiquement les sessions interrompues à son redémarrage.
+
+Pendant la reprise, le chronomètre de la session est mis en pause afin de préserver le temps des participants. Une fois la restauration réussie, la session et son chronomètre reprennent automatiquement, sans confirmation de l’animateur. Les modalités de détection de l’arrêt et de restitution du temps restant sont à définir.
 
 Les tests devront inclure plusieurs sessions réellement simultanées et des réponses arrivant en rafale, notamment pour vérifier leur indépendance, les confirmations et la déduplication.
 
