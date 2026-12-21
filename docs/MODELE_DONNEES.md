@@ -1,0 +1,85 @@
+# Modèle de données de la refonte
+
+Ce modèle conceptuel et relationnel décrit les données dont le moteur a besoin. Les noms de relations ci-dessous sont des propositions. Les types complets, les modèles SQLAlchemy et les migrations seront développés progressivement. Les règles métier restent définies dans la [vision](VISION.md), le [cadrage des échanges](contracts/CADRAGE_ECHANGES.md) et les [contrats](contracts/README.md).
+
+## Existant examiné
+
+| Source | Constat utile pour la refonte |
+| --- | --- |
+| cARThographie, DDL fourni pour `users.users` | L’UUID `id` est la clé primaire et la référence des appartenances. Le DDL fourni prévaut sur la copie de `db/users/sql.sql`. |
+| cARThographie, DDL fourni pour `common` | `g_groups`, `g_group_user` et `g_group_user_ask_to_join` portent les groupes, les appartenances et les demandes d’adhésion. Le DDL fourni prévaut sur la copie de `db/common/sql.sql` pour ces trois tables. |
+| Quiz-engine, `db/migrations/sql/` | Les migrations historiques distinguent déjà utilisateurs, jeux, sessions, joueurs, réponses et résultats. Le schéma fixe et l’historique de résultats immuables ne conviennent pas directement à la refonte. |
+| Quiz-engine, `rebuild/livequiz/schema.sql` | Le prototype QCM persiste les résultats dans son propre schéma. Il ne couvre pas les relations de préparation, de collaboration ou de reprise du moteur cible. |
+
+## Contrat des tables partagées
+
+| Table | Colonnes et contraintes à respecter |
+| --- | --- |
+| `users.users` | `id` de type UUID est la clé primaire. `username`, `first_name`, `last_name` et `email` sont des `varchar` facultatifs. Le DDL ne déclare pas de contrainte d’unicité sur `username`. `enabled` et `email_verified` sont obligatoires, avec pour valeurs par défaut respectives `true` et `false`. `synced_at` et `last_login_at` sont des `timetz` facultatifs. Ils portent une heure avec décalage horaire, sans date. |
+| `common.g_groups` | `group_id` est une clé primaire entière générée par identité. `name` est obligatoire et son unicité est imposée sur `lower(name)`. `info` et `secret_ciphertext` sont des textes facultatifs. `status` est obligatoire, vaut `open` par défaut et n’accepte que `open` ou `private`. Il est indexé. |
+| `common.g_group_user` | Clé primaire composée de `group_id` et `member_id`. Les clés étrangères vers le groupe et l’utilisateur suppriment l’appartenance en cascade. `is_group_admin` et `am_access` sont des booléens obligatoires, indexés et initialisés à `false`. Après suppression d’une appartenance, le déclencheur appelle `common.delete_group_join_request_on_membership_delete()` pour nettoyer la demande d’adhésion correspondante. |
+| `common.g_group_user_ask_to_join` | Clé primaire composée de `group_id` et `member_id`. La suppression du groupe ou de l’utilisateur efface la demande en cascade. Une demande ne constitue pas une appartenance. |
+
+Quiz-engine lit les utilisateurs partagés par leur UUID et accepte l’absence de données de profil. Il utilise `is_group_admin` pour la gestion des membres. `am_access` reste propre à l’autre application et n’est pas utilisé pour accorder des droits dans quiz-engine.
+
+## Identités, groupes et droits
+
+Le modèle métier se réfère à un identifiant interne de compte stable. Une référence d’identité externe est unique pour son fournisseur et son sujet. Le pseudo, le nom de connexion et l’adresse e-mail ne sont pas des clés de rapprochement. En autonome, les informations de profil et d’authentification restent séparées des relations métier. En intégré, le référentiel externe fait autorité sur le profil et `users.users` est consulté en lecture seule. La connexion d’un participant invité ne crée pas de compte.
+
+| Utilisateurs | Groupes | Source des appartenances |
+| --- | --- | --- |
+| Locaux | Locaux | Relation locale entre le compte et le groupe. |
+| Partagés | Locaux | Relation locale vers le compte métier relié à l’UUID partagé. |
+| Partagés | Partagés | `common.g_group_user` désigne directement l’utilisateur de `users.users`. |
+
+Le mode avec groupes partagés exige des comptes partagés. La configuration doit refuser la combinaison comptes locaux et groupes partagés, car les appartenances de `common.g_group_user` référencent directement `users.users`.
+
+| Relation proposée | Clés et liens |
+| --- | --- |
+| `account`, `account_identity` | Identifiant métier interne. Une référence externe est unique par couple fournisseur et sujet. |
+| `account_role` | Couple compte et rôle applicatif. Le rôle de modérateur est distinct des responsabilités dans un groupe et des rôles de session. |
+| `group`, `group_membership` | En mode local, les structures reprennent le modèle des groupes et des appartenances de cARThographie dans le schéma de quiz-engine. En mode partagé, le moteur utilise les groupes et appartenances de `common`. |
+| `game_contributor` | Couple jeu et compte. Le droit d’écriture peut être révoqué sans changer le propriétaire. |
+| `game_group_grant` | Couple jeu et groupe, avec droit de lecture ou de contribution. La suppression d’un groupe supprime les droits correspondants. Le jeu reste la propriété de son utilisateur. |
+
+Le modèle et le fonctionnement des groupes en mode autonome prennent pour référence les structures et règles de cARThographie, notamment les groupes, les appartenances et les demandes d’adhésion. Le rôle d’administrateur de groupe porté par `is_group_admin` suffit pour gérer les membres de son groupe depuis quiz-engine. Il ne confère pas de droit sur un jeu par lui-même. Les appartenances et les droits sur les jeux ne donnent pas accès aux résultats. Le mode de stockage des identités et celui des groupes suivent la [stack technique](STACK_TECHNIQUE.md#contraintes-de-la-base-et-des-identités-pour-la-refonte). Les identités externes temporairement indisponibles restent distinctes des comptes effectivement supprimés.
+
+## Préparation et catalogue des plugins
+
+| Relation proposée | Clés et liens |
+| --- | --- |
+| `plugin_catalog` | Identifiant technique stable, version déclarée, famille et état de validation. L’installation et la découverte du code relèvent du moteur et du déploiement. Une référence reste identifiable après la disparition du plugin pour signaler les jeux concernés. |
+| `game` | Un propriétaire obligatoire et les paramètres universels du jeu. Le transfert change le propriétaire. La suppression du compte propriétaire supprime ses jeux. |
+| `game_stage` | Une étape appartient à un jeu. Sa position est unique dans ce jeu. Elle référence un plugin et porte sa configuration spécifique en JSONB ainsi que son état et sa version de vérification. |
+
+Un jeu peut avoir plusieurs étapes du même plugin. Le moteur gère l’ordre, les paramètres canoniques, les droits et l’état de vérification. Le plugin valide la signification de ses propres champs. Une mise à jour déclenche une nouvelle vérification selon le [contrat de configuration](contracts/engine-plugin_configure.md). La déclaration courante n’est pas recopiée dans chaque étape.
+
+## Sessions, participations et résultats
+
+| Relation proposée | Clés et liens |
+| --- | --- |
+| `session`, `session_stage` | Une session issue d’un jeu sauvegardé référence ce jeu, porte les paramètres de lancement, son animateur et son état. Ses étapes ordonnées contiennent la copie figée des configurations et les références des plugins. Une modification du jeu n’altère pas la copie. La suppression du jeu supprime ses sessions. |
+| `panel_run` | Occurrence d’un panneau dans une étape de session. Ouverture, fermeture, motif de transition et informations de chronométrage utiles à la reprise et au journal. |
+| `participation`, `participation_absence` | Une participation appartient à une session et peut être liée à un compte. Plusieurs participations d’un même compte dans une session restent possibles. Les absences connues et les éléments de reprise sont distincts du compte et de la connexion réseau. |
+| `answer_attempt` | Une tentative référence la participation et l’occurrence du panneau dans la même session. Le moteur enregistre l’identifiant de déduplication, l’ordre, les temps de réception et le contenu du plugin en JSONB. |
+| `step_contest` | Au plus une contestation active par couple étape de session et participation. La contestation est rétractable depuis les panneaux autorisés. |
+| `provisional_stage_result`, `stage_result` | La dernière liste provisoire est conservée pour la reprise et remplace intégralement la précédente. Les résultats finalisés sont uniques par couple étape et participation. Note obtenue, maximum et score sont des entiers. L’absence de résultat est distincte de zéro. |
+| `session_event`, `recalculation_request` | Journal des événements nécessaires au suivi et à la reprise, et journal des demandes de recalcul. Les événements peuvent référencer leur participation et leur panneau afin de permettre l’effacement ciblé. |
+| `plugin_payload` | Contenu opaque en JSONB, rattaché à sa session, à son étape et, le cas échéant, à sa participation. Les liaisons facultatives entre étapes sont isolées par session. |
+
+La transition normale fige la dernière liste provisoire et actualise les totaux des étapes terminées. Un [saut d’étape](contracts/engine-plugin_finalize.md#saut-détape) écarte ses résultats, laisse une trace dans le journal et exclut l’étape du recalcul. Les totaux peuvent être recalculés à partir des valeurs finalisées. Les mises à jour d’une étape de session et de ses résultats doivent être cohérentes lors d’une reprise ou d’une nouvelle tentative de traitement. Les formats du rendu et le mécanisme de désignation du worker restent ouverts.
+
+## Conservation et intégrité
+
+- Prévoir des clés étrangères et des contraintes qui empêchent de rattacher une participation, une tentative, une contestation ou un résultat à un panneau d’une autre session.
+- Prévoir la recherche des étapes par jeu et ordre, des tentatives par panneau et ordre de réception, des résultats par participation et des données arrivant à expiration.
+- Traiter le bannissement, la clôture et l’expiration selon la [vision](VISION.md#choisir-lusage-des-données-du-jeu) et les [contrats](contracts/CADRAGE_ECHANGES.md#recalcul-après-bannissement). L’effacement doit couvrir aussi les références présentes dans les journaux et les correspondances d’identité. Pour une contestation soumise à l’anonymisation, supprimer le signal individuel, puis recalculer l’indicateur de l’étape à partir des contestations restantes.
+- Enregistrer les décisions individuelles nécessaires pour la conservation et l’association à l’identité, avec leur périmètre et leur état. Le refus n’interdit pas de jouer. Les données de participation sans conservation sont effacées à la clôture, même si un état générique de fin de session subsiste.
+
+### Suppression en cascade
+
+La suppression d’un jeu, directe ou consécutive à la suppression du compte propriétaire, supprime ses étapes de jeu, ses droits de contribution et de groupe ainsi que toutes ses sessions. La suppression d’une session supprime ses étapes, les occurrences de panneaux, les participations, les tentatives, les absences, les contestations, les notes et scores provisoires et finalisés, les contenus du plugin et les journaux liés, même si les résultats étaient encore dans leur période de conservation. Une suppression de groupe suit ses propres règles et ne supprime pas les jeux.
+
+## Choix techniques à préciser lors de l’implémentation
+
+La configuration exacte des clés et des migrations, la manière de traiter une suppression de compte propagée depuis le référentiel externe, les formats des données de reprise et la coordination entre workers seront précisés avec le moteur. Avant de figer les migrations, vérifier les trois modes pris en charge, le refus des comptes locaux avec groupes partagés, les suppressions et cascades, l’absence d’écriture dans `users.users` et le fonctionnement avec un nom de schéma personnalisé.

@@ -25,13 +25,15 @@ Formaliser les premiers contrats sous forme d’interfaces et d’objets Python,
 - [x] Les responsabilités, les données échangées et les comportements attendus sont suffisamment précis pour construire le moteur de préparation et un premier plugin.
 - [x] Les échanges de session sont identifiés et pourront être affinés après les premiers retours d’intégration.
 
-### 🚧 Concevoir le modèle de données avant le développement
+### ✅ Concevoir le modèle de données avant le développement
+
+Le [modèle de données](MODELE_DONNEES.md) documente la conception et les arbitrages ouverts.
 
 Concevoir la plus grande partie du modèle conceptuel et relationnel avant de développer le moteur, en tenant compte des contrats et des règles métier déjà documentés. Examiner l’existant de cARThographie pour les utilisateurs, les groupes et leurs appartenances, ainsi que les modes de données locales ou partagées prévus dans la stack technique. Identifier les points encore ouverts sans figer prématurément leurs règles. Les modèles SQLAlchemy et les migrations Alembic pourront ensuite être réalisés et affinés progressivement selon les besoins des phases de développement.
 
 **Validation**
 
-- [ ] Le modèle couvre les principaux domaines identifiés et distingue les décisions prises des points restant à préciser ; sa cohérence avec les contrats et les modes d’intégration est vérifiée avant le développement du moteur.
+- [x] Le modèle couvre les principaux domaines identifiés et distingue les décisions prises des points restant à préciser ; sa cohérence avec les contrats et les modes d’intégration est vérifiée avant le développement du moteur.
 
 ### 🚧 Définir la charte graphique et les templates génériques
 

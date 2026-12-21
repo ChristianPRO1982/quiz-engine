@@ -63,7 +63,7 @@ Chaque jeu appartient à exactement un utilisateur. Plusieurs personnes connect�
 
 Le propriétaire peut transférer son jeu à un autre utilisateur. Une fois le transfert effectué, le destinataire devient l’unique propriétaire et le transfert est irrévocable.
 
-La suppression du compte du propriétaire entraîne la suppression de tous les jeux qui lui appartiennent, y compris ceux que d’autres personnes peuvent modifier.
+La suppression du compte du propriétaire entraîne la suppression de tous les jeux qui lui appartiennent, y compris ceux que d’autres personnes peuvent modifier. La suppression d’un jeu entraîne celle de toutes ses sessions, de leurs résultats conservés et des données associées.
 
 ## Participation
 
