@@ -8,7 +8,21 @@ Les phases de débogage de la préparation et des sessions constituent des étap
 
 Décrire les contrats déjà identifiés dans le cadrage, en commençant par les besoins de préparation d’un jeu et les échanges nécessaires à une session. Définir notamment la découverte et la configuration des plugins, les données universelles et opaques, les panneaux et leurs vues, les actions, les transitions, les chronomètres et les résultats. Préciser les points encore ouverts au fur et à mesure, sans imposer au moteur les règles propres à un plugin. Les échanges ont lieu entre le moteur et un seul plugin à la fois. Au sein d’une même session, les échanges simultanés avec plusieurs plugins et les échanges directs entre plugins sont interdits. Les sessions sont indépendantes et peuvent chacune échanger avec leur plugin simultanément. Prévoir dans les contrats le transport éventuel de contenu opaque entre deux plugins par deux échanges successifs via le moteur.
 
+Formaliser les premiers contrats sous forme d’interfaces et d’objets Python, accompagnés de tests contractuels, avant le développement du moteur. Commencer par les besoins de préparation ; les échanges de session pourront être affinés après les premiers retours d’intégration.
+
 **Validation** — Les responsabilités, les données échangées et les comportements attendus sont suffisamment précis pour construire le moteur de préparation et un premier plugin. Les échanges de session sont identifiés et pourront être affinés après les premiers retours d’intégration.
+
+### Concevoir le modèle de données avant le développement
+
+Concevoir la plus grande partie du modèle conceptuel et relationnel avant de développer le moteur, en tenant compte des contrats et des règles métier déjà documentés. Examiner l’existant de cARThographie pour les utilisateurs, les groupes et leurs appartenances, ainsi que les modes de données locales ou partagées prévus dans la stack technique. Identifier les points encore ouverts sans figer prématurément leurs règles. Les modèles SQLAlchemy et les migrations Alembic pourront ensuite être réalisés et affinés progressivement selon les besoins des phases de développement.
+
+**Validation** — Le modèle couvre les principaux domaines identifiés et distingue les décisions prises des points restant à préciser ; sa cohérence avec les contrats et les modes d’intégration est vérifiée avant le développement du moteur.
+
+### Définir la charte graphique et les templates génériques
+
+Définir, avant le développement du moteur de préparation, la charte graphique, les composants réutilisables et les templates génériques nécessaires aux interfaces. Leurs choix seront traités dans d’autres interviews. Prévoir les besoins des panneaux principal, de contrôle et joueur, tout en laissant aux plugins la responsabilité de leurs panneaux et de leurs vues.
+
+**Validation** — La charte et les templates nécessaires pour commencer les interfaces de préparation sont définis ; les besoins des vues de session sont identifiés et pourront être affinés lors de leur développement.
 
 ## 2. Développer le moteur de préparation
 
@@ -27,6 +41,12 @@ Développer une slide comme premier plugin autonome, conforme aux contrats et ut
 Tester en profondeur l’intégration réelle du premier plugin dans le moteur, corriger les défauts et clarifier les contrats si nécessaire. Vérifier notamment la sauvegarde, la reprise de la configuration et les erreurs de configuration ou de chargement.
 
 **Validation** — Le jeu préparé reste cohérent après sauvegarde et rechargement. Les défauts constatés dans le moteur, le plugin et leurs contrats sont corrigés avant la phase suivante.
+
+### Concevoir la coordination et la reprise des sessions
+
+Avant de développer le moteur de session, définir les mécanismes de coordination entre workers, de partage des données, d’acheminement des événements et de reprise après interruption, conformément à la stack technique. Préciser notamment la responsabilité d’un worker par session, l’indépendance des sessions et la pause puis la reprise du chronomètre. Prévoir leur vérification avec plusieurs sessions et workers.
+
+**Validation** — Les mécanismes nécessaires à l’exécution et à la reprise des sessions sont suffisamment définis pour développer le moteur de session et préparer leurs tests.
 
 ## 5. Développer le moteur de session
 
