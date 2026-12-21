@@ -10,7 +10,7 @@ Le plugin définit les panneaux de son activité et expose les possibilités de 
 
 ## Paramètres universels
 
-- La demande d’un chronomètre est désactivée par défaut.
+- Lorsque le plugin expose le chronomètre, son option est activée par défaut pour la famille activité interactive et désactivée par défaut pour les familles présentation, contribution et restitution. Le mode examen désactive l’option par défaut pour toutes les familles. Le créateur peut l’activer pour limiter le temps par question.
 - La durée du chronomètre est obligatoire lorsqu’un chronomètre est demandé.
 - Le pré-chronomètre ne comporte pas de paramètre dans le jeu. Sa durée reste configurée côté moteur dans `config.ini`.
 - Le temps d’auto-fin est de 0 seconde par défaut côté moteur. Si le plugin expose ce paramètre à la création du jeu, sa valeur proposée par défaut est de 5 secondes. Le créateur peut la paramétrer et la session utilise la valeur retenue.
@@ -29,7 +29,7 @@ Le moteur gère ces phases. Les réponses des participants ne sont pas acceptée
 
 ## Arrêt anticipé
 
-Le chronomètre peut être arrêté avant son échéance lorsque l’animateur demande le panneau suivant ou lorsque tous les participants attendus ont répondu, selon les conditions de l’activité. Lorsque les réponses sont modifiables, l’intervalle démarre dès que tous les participants attendus ont répondu, à partir de la dernière réponse reçue. Chaque nouvelle réponse reçue relance cet intervalle depuis zéro. À son expiration, le chronomètre peut être arrêté et le panneau peut avancer. Le créateur définit l’intervalle lorsque le plugin expose ce paramètre. La valeur proposée est de 5 secondes par défaut et peut être configurée dans `config.ini`. Sans demande de ce paramètre, la valeur par défaut du moteur est de 0 seconde. Une simple déconnexion ne retire pas automatiquement une participation : si un participant quitte sans le signaler, il reste attendu jusqu’à une intervention de l’animateur ou à l’échéance.
+Le chronomètre peut être arrêté avant son échéance lorsque l’animateur demande le panneau suivant ou lorsque tous les participants attendus ont répondu, si le plugin a explicitement demandé cette condition d’avancement. Le moteur suit les réponses et les sorties connues. Si le plugin a également demandé un délai tampon, l’intervalle démarre dès que tous les participants attendus ont répondu, à partir de la dernière réponse reçue. Chaque nouvelle réponse reçue relance cet intervalle depuis zéro. À son expiration, le chronomètre peut être arrêté et le panneau peut avancer. Le créateur définit l’intervalle lorsque le plugin expose ce paramètre. La valeur proposée est de 5 secondes par défaut et peut être configurée dans `config.ini`. Sans demande de ce paramètre, la valeur par défaut du moteur est de 0 seconde. Une simple déconnexion ne retire pas automatiquement une participation : si un participant quitte sans le signaler, il reste attendu jusqu’à une intervention de l’animateur ou à l’échéance.
 
 ## À préciser
 

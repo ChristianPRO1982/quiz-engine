@@ -8,7 +8,8 @@ Ce glossaire rassemble les termes retenus pour le cadrage de quiz-engine. La [vi
 | --- | --- |
 | **Moteur** | Socle commun qui orchestre les sessions, les participations et les transitions, achemine les informations et gère les données. |
 | **Plugin** | Module qui définit une activité, ses règles et ses panneaux. Il interprète les actions et calcule les résultats propres à cette activité. |
-| **Famille de plugins** | Regroupement de plugins selon leurs capacités, par exemple lecture, question, collecte ou restitution. La classification technique reste à définir. |
+| **Famille de plugins** | Catégorie du catalogue du moteur qui détermine quelles règles s’appliquent au plugin. Chaque plugin déclare exactement une famille : présentation, activité interactive, contribution ou restitution. |
+| **Sous-famille de plugins** | Catégorie de classement facultative dans une famille. Un plugin peut déclarer plusieurs sous-familles de sa famille, qui en héritent les règles. |
 | **Contrat** | Définition des échanges et responsabilités entre le moteur et un plugin ou une famille de plugins. Les futurs contrats restent à spécifier. |
 | **Donnée universelle** | Information dont le moteur connaît le format et la signification, comme une liste de participants, un score ou une note. Son accès dépend des permissions. |
 | **Capsule opaque** | Contenu dont la structure ou le sens métier appartient au plugin, accompagné des informations nécessaires au moteur pour le router, le conserver et l’effacer. Opaque ne signifie pas chiffré. |

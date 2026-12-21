@@ -35,6 +35,10 @@ La description JSON peut définir la valeur par défaut des champs et un texte i
 
 Sans borne définie par le plugin, un champ numérique accepte tout entier que le système peut représenter et stocker. La représentation technique et ses limites pratiques restent à préciser.
 
+## Option de contestation
+
+Si le plugin prévoit au moins un panneau pouvant [afficher le bouton de contestation](plugin-engine_publish_panel.md#contestation), le moteur propose au créateur du jeu une option canonique dans le paramétrage de l’étape. Elle est cochée par défaut et le créateur peut la décocher. Si aucun panneau du plugin ne prévoit le bouton, l’option n’est pas affichée et sa valeur est désactivée.
+
 ## Vérification à la sauvegarde
 
 Un jeu peut être sauvegardé même si une étape contient un champ obligatoire non renseigné. Il reste inutilisable tant que sa configuration est incomplète. À chaque sauvegarde du jeu, le moteur demande au plugin de vérifier les étapes nouvelles ou modifiées qui ne l’ont pas encore été. Modifier une étape ou changer la version déclarée de son plugin rend une nouvelle vérification nécessaire à la prochaine sauvegarde du jeu. Les étapes déjà vérifiées et non modifiées ne sont pas revérifiées. Le moteur tient également compte du statut des plugins pour déterminer l’état du jeu, qui est affiché : ✔️ si tout est valide ; ⚠️ avec un encadré orange si le jeu est « à vérifier » ou si des données sont incomplètes, notamment un champ obligatoire non renseigné ; ❌ avec un encadré rouge uniquement si le jeu utilise un plugin dévalidé ou supprimé. Un jeu existant peut conserver et sauvegarder une étape utilisant un plugin dévalidé après sa création. Il ne peut pas lancer de nouvelle session tant que ce plugin est dévalidé.

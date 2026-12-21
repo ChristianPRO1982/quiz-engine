@@ -50,7 +50,7 @@ Les connexions d’une même session peuvent arriver sur différents workers. Ce
 
 Lorsqu’un déploiement ne comporte qu’un seul worker, celui-ci tente également de reprendre automatiquement les sessions interrompues à son redémarrage.
 
-Pendant la reprise, le chronomètre de la session est mis en pause afin de préserver le temps des participants. Une fois la restauration réussie, la session et son chronomètre reprennent automatiquement, sans confirmation de l’animateur. Les modalités de détection de l’arrêt et de restitution du temps restant sont à définir.
+Pendant la reprise, le chronomètre de la session est mis en pause afin de préserver le temps des participants. Une fois la restauration réussie, la session et son chronomètre reprennent automatiquement, sans confirmation de l’animateur. Le chronomètre reprend avec le temps restant au moment de l’interruption. La reprise de l’étape s’appuie notamment sur la dernière liste provisoire de notes et scores, selon le [contrat de publication](contracts/plugin-engine_publish_data.md). Les modalités de détection de l’arrêt et de restitution du temps restant sont à définir.
 
 Les tests devront inclure plusieurs sessions réellement simultanées et des réponses arrivant en rafale, notamment pour vérifier leur indépendance, les confirmations et la déduplication.
 

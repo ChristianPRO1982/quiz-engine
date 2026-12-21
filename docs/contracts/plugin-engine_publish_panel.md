@@ -14,6 +14,31 @@ La vue joueur peut évoluer localement sans changement du panneau commun, par ex
 
 Lors du passage au panneau suivant, un nouveau panneau est envoyé. Si le plugin ne prévoit pas de panneau joueur pour la suite, le moteur fournit un panneau d’attente par défaut. Ce panneau sert à faire patienter le participant.
 
+## Contestation
+
+Les contestations relèvent des familles qui permettent des actions des participants. Le moteur désactive le bouton par défaut pour chaque panneau. Lors du développement du plugin, chaque panneau qui en a besoin doit en demander explicitement l’affichage au moteur. Pendant la session, le moteur l’affiche uniquement dans le panneau joueur qui le demande et si l’option est activée pour l’étape. Cette règle s’applique aussi à un éventuel panneau de correction ajouté par le plugin.
+
+Le bouton permet au participant de signaler une contestation pour l’étape sans saisir de motif. Il peut l’annuler tant qu’un panneau qui affiche le bouton est en cours. Le [contrat de configuration](engine-plugin_configure.md#option-de-contestation) définit le réglage de l’étape.
+
+Pendant la session, l’animateur peut consulter depuis son panneau de contrôle la liste des joueurs ayant maintenu une contestation, avec leur nom. Le rapport général les indique également.
+
+À la clôture de la session, lorsqu’une contrainte d’anonymisation s’applique, la contestation concernée est entièrement supprimée : il ne reste aucune indication de cette contestation. Les autres contestations de l’étape sont conservées selon leurs propres règles ; le rapport indique que l’étape est contestée tant qu’au moins une contestation subsiste. La contestation ne bloque pas l’avancement : elle sert de repère ou de support à une discussion orale. Le [contrat de transition](engine-plugin_next_panel.md#échange) décrit l’information transmise au plugin et les corrections qu’il peut proposer.
+
+Les modalités techniques d’effacement restent à définir.
+
+### Exemple de QCM
+
+Avec l’option de contestation activée pour l’étape, le plugin déclare l’affichage du bouton pour chaque panneau.
+
+| Panneau | Bouton de contestation |
+| --- | --- |
+| Accueil | Absent |
+| Jeu (QCM) | Affiché |
+| Résultats (FIN 1) | Affiché |
+| Correction (FIN 2) | Absent |
+
+Après FIN 1, le moteur transmet le booléen de contestation dans sa demande de panneau suivant. Si au moins une contestation reste active, le plugin fournit FIN 2. Sinon, il indique qu’il a terminé l’étape.
+
 ## Reconnexion
 
 Après une reconnexion, le moteur renvoie le panneau en cours si le navigateur le demande. Un simple signal de présence d’un navigateur qui possède déjà le panneau actuel ne déclenche pas son téléchargement. Si la session est passée à un autre panneau pendant la déconnexion, le navigateur reçoit le panneau actuel. Les modalités de synchronisation de l’état restent à définir.

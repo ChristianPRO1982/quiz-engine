@@ -6,7 +6,9 @@ Statut : en cours de définition.
 
 Lorsque l’animateur demande « suivant », le moteur transmet la demande au plugin de l’étape en cours. Le plugin indique le panneau à afficher ou signale qu’il n’a plus de panneau. Le moteur vérifie et effectue la transition. Si le plugin n’a plus de panneau, le moteur passe à l’étape de session suivante.
 
-À chaque demande de panneau suivant, le moteur transmet au plugin les données universelles actualisées auxquelles sa famille a droit. Le plugin suit l’état d’avancement de son activité afin de déterminer le panneau à proposer. Les modalités de conservation et de reprise de cet état restent à définir.
+À chaque demande de panneau suivant, le moteur transmet automatiquement au plugin toutes les données universelles actualisées que sa famille est autorisée à recevoir. Le plugin suit l’état d’avancement de son activité afin de déterminer le panneau à proposer. Les modalités de conservation et de reprise de cet état restent à définir.
+
+Lorsque la [contestation](plugin-engine_publish_panel.md#contestation) est proposée et activée, chaque demande de panneau suivant inclut un booléen indiquant si au moins une contestation de l’étape est active. Il vaut faux en l’absence de contestation active, y compris si toutes ont été rétractées. Le moteur transmet ce signal sans nom de joueur. Le plugin décide comment l’utiliser. Il peut, par exemple, proposer un panneau de correction à l’animateur et republier une [liste complète de résultats](plugin-engine_publish_data.md).
 
 Le plugin définit le parcours de son activité. Le moteur reste responsable de l’état de la session et des transitions. L’animateur peut demander de passer à l’étape suivante ou d’arrêter la session à tout moment, y compris si le plugin rencontre une erreur.
 
@@ -14,7 +16,7 @@ Tous les participants d’une session partagent le même panneau de jeu. Une vue
 
 ## Commande « suivant »
 
-Après un clic, le bouton « suivant » est désactivé et grisé pendant une seconde par défaut. Cette durée est configurable dans `config.ini`. Le bouton redevient actif à l’expiration de ce délai même si le plugin n’a pas encore répondu. Une commande distincte permet de passer directement à l’étape suivante en cas de problème avec le plugin. Une fenêtre avertit l’animateur du risque de perte de données et lui demande de confirmer avant le passage direct à l’étape suivante. Les résultats déjà reçus et enregistrés pour l’étape sont conservés et pris en compte dans les totaux lors du passage. Les données ou résultats non transmis risquent d’être perdus. Les deux commandes ne sont pas placées côte à côte.
+Après un clic, le bouton « suivant » est désactivé et grisé pendant une seconde par défaut. Cette durée est configurable dans `config.ini`. Le bouton redevient actif à l’expiration de ce délai même si le plugin n’a pas encore répondu. Une commande distincte permet de passer directement à l’étape suivante en cas de problème avec le plugin. Une fenêtre avertit l’animateur du risque de perte de données et lui demande de confirmer avant le passage direct à l’étape suivante. Le moteur finalise les résultats de l’étape selon le [contrat de finalisation](engine-plugin_finalize.md). Les données ou résultats non transmis risquent d’être perdus. Les deux commandes ne sont pas placées côte à côte.
 
 ## Délai de réponse
 

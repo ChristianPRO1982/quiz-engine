@@ -14,7 +14,7 @@ Au passage du panneau de jeu au panneau suivant, le moteur transmet les données
 
 ## Résultats et historique
 
-Une étape peut se terminer sans note ni score. La famille du plugin définit les résultats qu’il est autorisé à produire et le développeur du plugin respecte ces règles. Par exemple, la famille lecture ne permet pas à une slide de produire une note ou un score.
+Une étape peut se terminer sans note ni score. La famille du plugin définit les résultats qu’il est autorisé à produire et le développeur du plugin respecte ces règles. Par exemple, la famille présentation ne permet pas à une slide de produire une note ou un score.
 
 Le plugin choisit quand il transmet ses résultats. Il peut les transmettre dans la réponse indiquant qu’il n’a plus de panneau, selon sa programmation. Le moteur n’impose pas ce moment.
 
@@ -29,6 +29,8 @@ L’historique détaillé comporte les informations d’audit utiles, notamment 
 - Pour chaque joueur, son nom ou son pseudo si la session est anonyme, le temps, la note et le score.
 
 La transmission, l’affichage et la conservation de ces informations suivent les permissions et les règles de la session. Le format précis et les champs d’audit complémentaires restent à définir.
+
+À la fin de la session, le moteur enregistre aussi les résultats de l’étape en cours selon le [contrat de publication](plugin-engine_publish_data.md).
 
 La fin d’une étape est distincte de la clôture de la session. À la clôture, le moteur affiche l’écran commun de fin et applique les règles de conservation et d’effacement.
 

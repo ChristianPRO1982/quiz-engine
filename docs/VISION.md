@@ -10,7 +10,7 @@ Utilise le [glossaire du projet](VOCABULAIRE.md) pour employer les termes métie
 | Avancement | Suivre la position et l’état des participants, exécuter les transitions et permettre à l’animateur habilité de faire avancer la partie. | Définir les conditions d’avancement propres à l’activité et signaler quand elles sont remplies. |
 | Distribution | Acheminer les actions vers le bon plugin et livrer les informations aux destinataires autorisés. | Interpréter les actions, produire les informations utiles et indiquer à quel public elles s’adressent. |
 | Données | Gérer les données et appliquer les règles d’accès, de distribution et de conservation. | Déclarer les données nécessaires et donner un sens aux réponses, résultats et autres sorties de l’activité. |
-| Interfaces | Fournir le sas technique, la gestion du sous-panneau de fin de temps et l’écran générique de fin de session. | Fournir les panneaux de lecture, de jeu et de restitution, avec les vues animateur et joueur propres à l’activité. |
+| Interfaces | Fournir le sas technique, la gestion du sous-panneau de fin de temps et l’écran générique de fin de session. | Fournir les panneaux propres à leurs activités, avec les vues animateur et joueur propres à l’activité. |
 
 Le moteur suit l’état de l’étape de session et des participations. Le plugin décide ce que « terminer » implique pour cette activité. Une distribution peut viser un joueur, l’animateur, un groupe ou une autre activité autorisée. Une correction, une note, un score, un classement ou un podium relèvent des plugins qui en ont besoin. Une activité peut se dérouler sans score.
 
@@ -36,7 +36,7 @@ Un échange implique le moteur et un seul plugin à la fois. Au sein d’une mê
 
 ## Avancer dans une partie
 
-Le plugin définit les conditions normales d’avancement. Dans un QCM en direct, les joueurs attendus sont ceux qui participent à l’ouverture du panneau de question. Un joueur qui arrive pendant l’exécution du plugin attend dans un sas jusqu’à l’étape suivante ; il ne participe pas aux panneaux restants du plugin en cours. Un joueur attendu qui se déconnecte sans avoir répondu reste attendu. Si sa réponse manque, le chronomètre ou une commande de l’animateur permet de quitter le panneau. Sans chronomètre, l’animateur peut intervenir.
+Le plugin définit les conditions normales d’avancement. Lorsqu’il demande une condition universelle comme la réception de toutes les réponses attendues, le moteur la vérifie et effectue la transition. Dans un QCM en direct, les joueurs attendus sont ceux qui participent à l’ouverture du panneau de question. Un joueur qui arrive pendant l’exécution du plugin attend dans un sas jusqu’à l’étape suivante ; il ne participe pas aux panneaux restants du plugin en cours. Un joueur attendu qui se déconnecte sans avoir répondu reste attendu. Si sa réponse manque, le chronomètre ou une commande de l’animateur permet de quitter le panneau. Sans chronomètre, l’animateur peut intervenir.
 
 Un plugin peut fournir plusieurs panneaux pour une même étape. Une slide peut en avoir un seul ou plusieurs. Une question peut, par exemple, avoir un panneau d’accueil, un panneau de réponse et un panneau de correction. Le plugin décide de leur nombre, de leur rendu et de leur configuration, notamment de la présence et de la durée d’un chronomètre par panneau. Le moteur assure le fonctionnement du chronomètre demandé par le plugin. Le chronomètre est visible sur l’écran principal. À zéro, cet écran change de sous-panneau. À la fin de la durée effective du sous-panneau de fin de temps, le JavaScript de l’écran principal envoie au moteur une consigne de passage à la suite, qui fait avancer l’étape au panneau suivant. Le moteur exécute les transitions d’étape et permet à l’animateur habilité de faire avancer la partie avant que les conditions du plugin soient remplies. Le plugin interprète alors les réponses réellement reçues.
 
@@ -122,13 +122,13 @@ Dans l’interface, le terme qui désigne la session est choisi par le créateur
 - Une **étape de jeu** est un élément du parcours préparé et configuré dans un jeu. Une **étape de session** correspond à cette étape dans une session lancée, avec ses données et son état propres.
 - Un **panneau** désigne un moment du déroulement d’une étape, par exemple le panneau de réponse. Il peut avoir plusieurs **vues**, notamment une vue joueur et une vue animateur, adaptées à leurs rôles.
 
-Les familles servent à décrire des capacités. Le catalogue et les catégories techniques restent à définir.
+Les familles déterminent les règles du moteur applicables aux plugins. Les sous-familles servent au classement. Le [contrat d’identification](contracts/engine-plugin_identify.md#famille) définit le catalogue et les paramètres associés.
 
 | Famille | Exemples |
 | --- | --- |
-| Lecture | Slide, consigne, présentation d’un contenu. |
-| Jeu ou évaluation | QCM, question ouverte, quiz chronométré ou parcours évalué. |
-| Collecte | Sondage, formulaire, vote ou nuage de mots. |
+| Présentation | Slide, consigne, présentation d’un contenu. |
+| Activité interactive | QCM, question ouverte, quiz chronométré ou parcours évalué. |
+| Contribution | Brainstorming, formulaire, sondage ou vote. |
 | Restitution | Graphique de réponses, correction, rapport individuel, classement ou podium. |
 
 En V1, l’animateur compose l’intégralité du parcours en choisissant et en ordonnant les étapes fournies par les plugins. Un podium apparaît seulement si l’animateur ajoute une étape de podium. Un devoir de classe peut ainsi se terminer après la dernière question ou sa correction, puis afficher l’écran générique de fin.
