@@ -35,13 +35,15 @@ Concevoir la plus grande partie du modèle conceptuel et relationnel avant de d�
 
 - [x] Le modèle couvre les principaux domaines identifiés et distingue les décisions prises des points restant à préciser ; sa cohérence avec les contrats et les modes d’intégration est vérifiée avant le développement du moteur.
 
-### 🚧 Définir la charte graphique et les templates génériques
+### ✅ Définir la charte graphique et les templates génériques
+
+La [charte graphique](CHARTE_GRAPHIQUE.md) rassemble les choix de l’interview.
 
 Définir, avant le développement du moteur de préparation, la charte graphique, les composants réutilisables et les templates génériques nécessaires aux interfaces. Leurs choix seront traités dans d’autres interviews. Prévoir les besoins des panneaux principal, de contrôle et joueur, tout en laissant aux plugins la responsabilité de leurs panneaux et de leurs vues.
 
 **Validation**
 
-- [ ] La charte et les templates nécessaires pour commencer les interfaces de préparation sont définis ; les besoins des vues de session sont identifiés et pourront être affinés lors de leur développement.
+- [x] La charte et les templates nécessaires pour commencer les interfaces de préparation sont définis ; les besoins des vues de session sont identifiés et pourront être affinés lors de leur développement.
 
 ## 🚧 2. Développer le moteur de préparation
 
