@@ -4,11 +4,24 @@ Statut : en cours de définition.
 
 Décrire comment le moteur obtient l’identité, la famille et les capacités déclarées d’un plugin pour le découvrir et le rendre disponible.
 
-Les données, les réponses, les erreurs et les conditions de cet échange restent à définir à partir du [cadrage des échanges](CADRAGE_ECHANGES.md).
+Ce contrat spécifie la déclaration, le catalogue des familles et les règles de validation au démarrage. Il suit le [cadrage des échanges](CADRAGE_ECHANGES.md).
 
 ## Déclaration JSON
 
-Le plugin fournit une déclaration JSON contenant une partie canonique, lisible et exploitable par le moteur, et la description de son paramétrage. La partie canonique porte les informations d’identification et de famille. La structure exacte reste à définir avec le [contrat de configuration](engine-plugin_configure.md).
+Le plugin fournit au moteur un objet JSON à l’identification. La déclaration réunit les propriétés communes ci-dessous et la description du paramétrage.
+
+| Propriété | Type | Présence | Contenu |
+| --- | --- | --- | --- |
+| `id` | Chaîne | Obligatoire | Identifiant technique stable et unique du plugin. |
+| `name` | Chaîne | Obligatoire | Nom affiché. |
+| `version` | Chaîne | Obligatoire | Version déclarée du plugin. |
+| `family` | Chaîne | Obligatoire | Identifiant de la famille dans le catalogue du moteur. |
+| `subfamilies` | Tableau de chaînes | Facultative | Identifiants des sous-familles de la famille déclarée. L’omission équivaut à un tableau vide. |
+| `short_description` | Chaîne | Facultative | Description courte. |
+| `description` | Chaîne | Facultative | Description complète. |
+| `configuration` | Objet | Obligatoire | Description des champs de l’éditeur selon le [contrat de configuration](engine-plugin_configure.md#interface-et-données-de-configuration). |
+
+Le statut de validation par un modérateur relève du moteur. Le plugin ne le fournit pas dans sa déclaration.
 
 ## Installation et disponibilité
 
@@ -16,7 +29,7 @@ L’administrateur ajoute les plugins au déploiement Docker. Leur installation 
 
 ## Identité
 
-Chaque plugin possède un nom technique unique et stable, distinct de son nom affiché. Modifier cet identifiant constitue un changement incompatible signalé par `BREAKING CHANGE`. Si deux plugins déclarent le même identifiant technique, le moteur ne démarre pas. Une déclaration d’identification invalide, l’absence de réponse pendant son identification ou l’échec du démarrage d’un plugin empêche le démarrage du moteur. Le moteur inscrit dans les journaux le nom technique du plugin concerné et la raison de l’erreur, lorsque ces informations sont disponibles. Chaque caractère de l’identifiant technique appartient à l’une des trois catégories suivantes : lettres ASCII minuscules `a` à `z`, chiffres `0` à `9` ou underscore `_`. Par exemple : `multiple_choice` ou `quiz_2`. Il comporte au maximum 40 caractères et doit contenir au moins une lettre ou un chiffre. Il peut commencer par une lettre, un chiffre ou un underscore. Un identifiant composé uniquement d’underscores est invalide, tandis que `___________1` est valide. Les informations obligatoires restent à préciser.
+Chaque plugin possède un nom technique unique et stable, distinct de son nom affiché. Modifier cet identifiant constitue un changement incompatible signalé par `BREAKING CHANGE`. Si deux plugins déclarent le même identifiant technique, le moteur ne démarre pas. Une déclaration d’identification invalide, l’absence de réponse pendant son identification ou l’échec du démarrage d’un plugin empêche le démarrage du moteur. Le moteur inscrit dans les journaux le nom technique du plugin concerné et la raison de l’erreur, lorsque ces informations sont disponibles. Chaque caractère de l’identifiant technique appartient à l’une des trois catégories suivantes : lettres ASCII minuscules `a` à `z`, chiffres `0` à `9` ou underscore `_`. Par exemple : `multiple_choice` ou `quiz_2`. Il comporte au maximum 40 caractères et doit contenir au moins une lettre ou un chiffre. Il peut commencer par une lettre, un chiffre ou un underscore. Un identifiant composé uniquement d’underscores est invalide, tandis que `___________1` est valide.
 
 Chaque plugin déclare obligatoirement un nom affiché de 200 caractères maximum. Il peut aussi fournir une description courte de 500 caractères maximum et une description complète sans limite de longueur définie. Les deux descriptions utilisent le [Markdown léger du projet](../MARKDOWN_LEGER.md).
 
@@ -39,9 +52,16 @@ Les noms retenus pour convenir aux contextes éducatifs, professionnels et ludiq
 - **Contribution** (`contribution`) : travail collectif, comme un brainstorming, et activités de collecte, notamment formulaires, sondages et votes ; l’activité peut être ludique, mais son objectif est le travail ou la collecte plutôt que le jeu.
 - **Restitution** (`restitution`) : présentation de résultats, notamment des scores ou des graphiques.
 
-La famille contribution comprend notamment les sous-familles « collaboration » et « formulaire ». Les obligations techniques et les frontières entre familles restent à préciser.
+### Catalogue initial des sous-familles
 
-Une famille sert à classer les plugins et détermine aussi les fonctionnalités et règles du moteur applicables, notamment les données universelles transmises et les retours attendus des plugins ou des joueurs. Une sous-famille sert uniquement au classement et hérite des règles de sa famille ; elle ne définit pas de règles supplémentaires pour le moteur. Chaque plugin déclare exactement une famille et peut déclarer zéro, une ou plusieurs sous-familles appartenant à cette famille. Les identifiants techniques et les autres éléments de développement sont rédigés en anglais ; les noms affichés peuvent être en français. Le moteur impose les identifiants et les noms des familles et des sous-familles ; le plugin déclare les identifiants choisis dans ce catalogue. Lors des vérifications au démarrage du déploiement Docker, un identifiant inconnu ou une sous-famille qui ne relève pas de la famille déclarée rend la déclaration invalide et bloque le démarrage du moteur. Le catalogue des sous-familles et les règles propres à chaque famille restent à définir.
+| Famille | Sous-famille | Identifiant |
+| --- | --- | --- |
+| Contribution | Collaboration | `collaboration` |
+| Contribution | Formulaire | `form` |
+
+Le catalogue initial ne contient pas de sous-famille pour les autres familles. Le moteur pourra enrichir le catalogue à mesure que de nouveaux plugins en auront besoin.
+
+Une famille sert à classer les plugins et détermine aussi les fonctionnalités et règles du moteur applicables, notamment les données universelles transmises et les retours attendus des plugins ou des joueurs. Une sous-famille sert uniquement au classement et hérite des règles de sa famille ; elle ne définit pas de règles supplémentaires pour le moteur. Chaque plugin déclare exactement une famille et peut déclarer zéro, une ou plusieurs sous-familles appartenant à cette famille. Les identifiants techniques et les autres éléments de développement sont rédigés en anglais ; les noms affichés peuvent être en français. Le moteur impose les identifiants et les noms des familles et des sous-familles ; le plugin déclare les identifiants choisis dans ce catalogue. Lors des vérifications au démarrage du déploiement Docker, un identifiant inconnu ou une sous-famille qui ne relève pas de la famille déclarée rend la déclaration invalide et bloque le démarrage du moteur. Les règles propres à chaque famille restent à préciser.
 
 Un plugin de la famille présentation peut fournir dans le panneau de contrôle de l’animateur des commandes propres à son activité, par exemple pour lancer une vidéo ou demander son affichage en plein écran. Le moteur achemine les actions autorisées vers le plugin ; celui-ci définit leur comportement. L’animateur peut aussi demander au moteur le passage au panneau suivant selon les règles de transition. Les modalités techniques du plein écran restent à définir.
 
