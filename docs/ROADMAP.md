@@ -18,12 +18,12 @@ Formaliser les premiers contrats sous forme d’interfaces et d’objets Python,
 - [x] Corriger les contradictions et placer chaque règle dans le contrat approprié, sans multiplier les copies ni remettre en cause les décisions déjà prises. Distinguer les points nécessitant un arbitrage des choix techniques qui peuvent être proposés directement.
 - [x] Formaliser en priorité l’identification et la configuration des plugins : déclaration, catalogue des familles, paramètres, vérification et erreurs.
 - [x] Examiner les interfaces et objets Python existants, puis formaliser les contrats de préparation en interfaces et objets Python accompagnés de tests contractuels, en réutilisant l’existant lorsqu’il convient à la refonte.
-- [ ] Identifier et harmoniser les échanges de session ; les affiner après les premiers retours d’intégration sans attendre qu’ils soient tous définitifs pour commencer la préparation.
+- [x] Identifier et harmoniser les échanges de session ; les affiner après les premiers retours d’intégration sans attendre qu’ils soient tous définitifs pour commencer la préparation.
 
 **Validation**
 
 - [ ] Les responsabilités, les données échangées et les comportements attendus sont suffisamment précis pour construire le moteur de préparation et un premier plugin.
-- [ ] Les échanges de session sont identifiés et pourront être affinés après les premiers retours d’intégration.
+- [x] Les échanges de session sont identifiés et pourront être affinés après les premiers retours d’intégration.
 
 ### 🚧 Concevoir le modèle de données avant le développement
 

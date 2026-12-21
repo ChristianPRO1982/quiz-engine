@@ -4,7 +4,7 @@ Statut : en cours de définition.
 
 ## Échange
 
-Le moteur orchestre le recalcul et fournit au plugin concerné les données autorisées, les résultats et paramètres nécessaires à son calcul. Le plugin applique ses propres règles et renvoie ses résultats. Les données nécessaires dépendent de l’activité et restent à préciser pour chaque plugin.
+Le moteur orchestre le recalcul et fournit au plugin concerné les données autorisées, les résultats et paramètres nécessaires à son calcul. Le plugin applique ses propres règles et renvoie ses résultats. Les données nécessaires dépendent de l’activité et restent à préciser pour chaque plugin. Une [étape sautée](engine-plugin_finalize.md#saut-détape) reste exclue des résultats de la session.
 
 Après un bannissement, les données de participation du joueur sont supprimées immédiatement. Les résultats et statistiques affectés doivent pouvoir être recalculés sans elles. Un total agrégé ne suffit pas nécessairement à ce calcul.
 

@@ -16,50 +16,41 @@ L'enveloppe commune doit fournir au moteur les informations nécessaires au rout
 
 Les contrats définissent le protocole entre le moteur et un plugin. Le moteur échange avec un seul plugin à la fois. Au sein d’une même session, les échanges simultanés avec plusieurs plugins et les échanges directs entre plugins sont interdits. Les sessions sont indépendantes et peuvent chacune échanger avec leur plugin simultanément. Un contenu opaque peut être transmis en deux échanges successifs : un plugin le confie au moteur, puis le moteur le transmet à un autre plugin autorisé. Les contrats doivent prévoir cette possibilité et son transport. La façon dont les plugins utilisent ce contenu relève de leur code et reste à définir. Les plugins peuvent aussi recevoir du moteur les données universelles auxquelles ils sont autorisés.
 
-## Échanges à spécifier
+## Échanges de session
 
-1. **Moteur → plugin :** contexte et données universelles autorisées ; configuration propre au plugin et informations nécessaires à l'exécution ou à la reprise.
-2. **Plugin → moteur :** données universelles produites, contenus opaques et métadonnées permettant de les gérer et de les distribuer.
-3. **Moteur → plugin en cours d'activité :** actions des joueurs dans une enveloppe définie par le moteur, avec contenu propre au plugin ; événements de session et expiration de chronomètre. L'identité de l'acteur est établie par le moteur.
-4. **Plugin → moteur en cours d'activité :** mises à jour pour les destinataires autorisés, demandes de chronomètre, signalement de conditions remplies et demandes de transition selon les règles à définir.
-
-### Organisation des contrats
-
-Les [fichiers de contrats](README.md) regroupent les échanges par mécanisme. Leur nom indique l’initiateur, le destinataire et l’objectif. Chaque fichier décrit aussi les réponses à l’échange.
+L’[inventaire des contrats](README.md#session) détaille les échanges et renvoie à leurs règles. Ce diagramme montre le parcours courant d’une étape jusqu’à sa finalisation.
 
 ```mermaid
 sequenceDiagram
-
-    actor Maitre du jeu
-    actor Joueur
-    participant Moteur@{ "type" : "control" }
+    actor Animateur
+    actor Participant
+    participant Moteur
     participant Plugin
 
-    Maitre du jeu->>Moteur: lancement d'une session
-    Moteur->>Plugin: appel
-    Moteur-->>Plugin: + données universelles
-    Moteur-->>Plugin: + payload opaque des paramètres du plugin
-    Plugin-)Moteur: retour de confirmation
-    Plugin->>Moteur: appel
-    Plugin-->>Moteur: + interfaces
-    Plugin-->>Moteur: + payload opaque ? pour les interfaces
-    Moteur-)Plugin: retour de confirmation ?
-    Moteur->>Joueur: interface
-    Joueur->>Moteur: action (réponse)
-    Joueur-->Joueur: [mise à jour de sa propre interface]
-    Maitre du jeu->>Moteur: intervention dans une étape
-    Moteur->>Plugin: actions
-    Moteur-->>Plugin: + actions du moteur (timer, etc.)
-    Moteur-->>Plugin: + actions des joueurs
-    Plugin-)Moteur: retour de confirmation
-    Plugin->>Moteur: appel
-    Plugin-->>Moteur: + données universelles, dont la liste complète des résultats si publiée
-    Plugin-->>Moteur: + contenu opaque destiné au moteur ou à un plugin via le moteur
-    Plugin-->>Moteur: + interfaces
-    Moteur-)Plugin: retour de confirmation ?
+    Animateur->>Moteur: Lancer la session
+    Moteur->>Plugin: Initialiser l’étape avec le contexte autorisé
+    Plugin-->>Moteur: Fournir les templates initiaux disponibles et les données de rendu
+    Moteur-->>Animateur: Afficher le panneau de contrôle
+    Moteur-->>Participant: Afficher le panneau joueur
+    loop Pour chaque panneau interactif
+        Participant->>Moteur: Envoyer une tentative
+        Moteur-->>Participant: Confirmer la réception ou signaler un refus
+        Moteur->>Plugin: Transmettre la tentative admissible
+        opt Le plugin publie une mise à jour
+            Plugin-->>Moteur: Fournir la mise à jour et ses destinataires
+            Moteur-->>Participant: Distribuer si autorisé
+        end
+    end
+    Moteur->>Plugin: Demander le panneau suivant
+    alt L’étape comporte un autre panneau
+        Plugin-->>Moteur: Fournir les templates disponibles et les données de rendu Jinja
+    else Le plugin a terminé
+        Plugin-->>Moteur: Retourner une réponse valide sans template, avec les derniers résultats s’ils sont fournis
+        Moteur->>Moteur: Finaliser les résultats de l’étape
+    end
 ```
 
-Ces échanges couvrent aussi les actions de l’animateur. Les joueurs d’une même session partagent le même panneau de jeu. Chaque vue joueur peut évoluer localement selon le comportement défini par le plugin, sans transition de panneau.
+Le moteur achemine également les actions autorisées de l’animateur. Les joueurs d’une même session partagent le même panneau de jeu. Une vue joueur peut évoluer localement sans déclencher de transition.
 
 ## Réponses tardives des plugins
 

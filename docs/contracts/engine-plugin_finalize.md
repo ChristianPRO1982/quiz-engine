@@ -4,9 +4,18 @@ Statut : en cours de définition.
 
 ## Responsabilités
 
-Le plugin indique au moteur lorsqu’il n’a plus de panneau. Le moteur vérifie et effectue la transition vers l’étape de session suivante. Le plugin ne modifie pas directement l’état de la session.
+Le plugin indique la fin de l’étape par une réponse valide qui ne fournit aucun template à l’[initialisation](engine-plugin_initialize.md#premiers-panneaux) ou à la [demande du panneau suivant](engine-plugin_next_panel.md#échange). Cette réponse suffit pour que le moteur finalise l’étape et effectue la transition vers l’étape de session suivante. Le plugin ne modifie pas directement l’état de la session.
 
-L’animateur peut passer à l’étape suivante ou arrêter la session à tout moment. Si l’animateur choisit de quitter directement l’étape pour passer à la suivante, la demande vise le passage à l’étape suivante. Lors du passage, le moteur enregistre les résultats de l’étape et recalcule les totaux selon le [contrat de publication](plugin-engine_publish_data.md). Les données ou résultats qui n’ont pas encore été transmis risquent d’être perdus. Une fenêtre avertit l’animateur du risque de perte de données et lui demande de confirmer avant le passage direct à l’étape suivante. Le moteur ferme la période de réception du panneau précédent selon les règles de chronomètre et de tolérance du [cadrage](CADRAGE_ECHANGES.md#ouverture-et-fermeture-des-réponses).
+L’animateur peut demander de passer directement à l’étape suivante ou d’arrêter la session à tout moment.
+
+## Saut d’étape
+
+Avant le saut, le moteur avertit l’animateur que les notes et scores de l’étape seront perdus, y compris ceux déjà reçus, et lui demande de confirmer. Une fois la commande confirmée, le moteur :
+
+1. Ferme la réception pour le panneau en cours et quitte l’étape sans dernier appel au plugin.
+2. Écarte la liste provisoire de notes et scores. Aucun résultat de l’étape sautée n’est enregistré ni ajouté aux totaux.
+3. Inscrit le saut dans le journal de l’animation.
+4. Appelle le plugin de l’étape suivante pour [initialiser son premier panneau](engine-plugin_initialize.md). Si le parcours est terminé, le moteur applique les règles de clôture.
 
 ## Déroulement normal
 
@@ -30,7 +39,7 @@ L’historique détaillé comporte les informations d’audit utiles, notamment 
 
 La transmission, l’affichage et la conservation de ces informations suivent les permissions et les règles de la session. Le format précis et les champs d’audit complémentaires restent à définir.
 
-À la fin de la session, le moteur enregistre aussi les résultats de l’étape en cours selon le [contrat de publication](plugin-engine_publish_data.md).
+Si la session se termine alors qu’une étape est encore en cours, le moteur enregistre ses résultats selon le [contrat de publication](plugin-engine_publish_data.md). Le saut d’une étape suit la règle ci-dessus, y compris si cette étape est la dernière du parcours.
 
 La fin d’une étape est distincte de la clôture de la session. À la clôture, le moteur affiche l’écran commun de fin et applique les règles de conservation et d’effacement.
 
@@ -40,4 +49,4 @@ Si le plugin ne répond pas lorsqu’il doit terminer son étape, l’animateur 
 
 ## À préciser
 
-La nécessité d’un appel de clôture distinct, son contenu, le format des résultats et de l’historique, les erreurs et la gestion d’une interruption anticipée restent à définir. Le présent document ne présuppose pas de message technique supplémentaire.
+Le format des résultats et de l’historique, ainsi que les erreurs et la gestion technique d’une interruption anticipée, restent à définir.

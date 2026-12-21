@@ -4,7 +4,7 @@ Statut : en cours de définition.
 
 ## Échange
 
-Le moteur transmet au plugin de l’étape de session les actions de l’animateur et les tentatives des participants. Il établit l’identité de la participation et rattache l’action à son contexte de session, d’étape et de panneau. Les modalités exactes de l’enveloppe restent à définir.
+Le moteur transmet au plugin de l’étape de session les actions de l’animateur et les tentatives des participants autorisées pour cette activité. Il établit l’identité de la participation et rattache l’action à son contexte de session, d’étape et de panneau. Les modalités exactes de l’enveloppe restent à définir.
 
 Le moteur reçoit les tentatives dans les délais autorisés et les transmet au plugin. L’ordre et les temps de réception nécessaires au traitement restent disponibles selon les règles de conservation de la session. Le moteur confirme la réception dans les délais ou informe le participant qu’elle est trop tardive. La confirmation de réception ne détermine pas le résultat métier.
 

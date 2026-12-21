@@ -4,15 +4,19 @@ Statut : en cours de définition.
 
 ## Échange
 
-Le plugin fournit au moteur les panneaux de son activité et leurs vues. Lors de l’initialisation, il retourne ensemble le panneau principal, le panneau de contrôle et le panneau joueur, selon le [contrat d’initialisation](engine-plugin_initialize.md). Les panneaux sont responsives et peuvent contenir des sous-panneaux. Un panneau et ses sous-panneaux constituent un ensemble complet sur une seule page HTML ; les sous-panneaux représentent des états de cette page.
+Le plugin fournit au moteur les panneaux de son activité et leurs vues. Le moteur utilise les mêmes règles de rendu pour l’[initialisation](engine-plugin_initialize.md) et les [panneaux suivants](engine-plugin_next_panel.md). Les panneaux sont responsives et peuvent contenir des sous-panneaux. Un panneau et ses sous-panneaux constituent un ensemble complet sur une seule page HTML ; les sous-panneaux représentent des états de cette page.
 
 Le plugin fournit le HTML, le CSS et le JavaScript de ses panneaux, séparément lorsque cela est possible. À chaque changement de panneau, il fournit à nouveau le HTML, le CSS et le JavaScript nécessaires au nouveau panneau. Un panneau peut utiliser le CSS et le JavaScript du site et ne pas nécessiter de CSS ou de JavaScript propre au plugin. Lors d’un changement de panneau, le moteur retire le CSS propre au panneau précédent et son JavaScript cesse de fonctionner. Les actions JavaScript encore en cours liées à ce panneau, notamment ses minuteurs et ses écoutes d’événements, sont arrêtées. Le mécanisme technique reste à définir. Le développement du plugin doit veiller à leur bon fonctionnement avec le moteur et les autres éléments de l’interface. Pour un même panneau de jeu, les participants reçoivent le rendu commun prévu par le plugin ; le moteur transmet à chaque participant uniquement les données individuelles qu’il est autorisé à recevoir. Le plugin peut calculer pour tous les joueurs des statistiques destinées à être partagées, y compris un affichage de tous les joueurs. Le moteur distribue ces informations selon les destinataires autorisés. Le plugin peut prévoir dans ses vues des emplacements pour afficher les données universelles autorisées.
 
 La vue joueur peut évoluer localement sans changement du panneau commun, par exemple après une réponse définitive. Le moteur orchestre les transitions de panneaux et d’étapes. Le plugin peut aussi fournir le HTML des éléments propres au panneau pour le suivi de l’animateur.
 
-## Panneau joueur d’attente
+## Panneaux par défaut
 
-Lors du passage au panneau suivant, un nouveau panneau est envoyé. Si le plugin ne prévoit pas de panneau joueur pour la suite, le moteur fournit un panneau d’attente par défaut. Ce panneau sert à faire patienter le participant.
+Une réponse valide associe chaque template fourni à son écran : écran principal, écran de contrôle ou écran joueur. Le plugin fournit un dictionnaire de données pour le rendu Jinja des templates qu’il transmet.
+
+- Lorsque le plugin fournit au moins un template, le moteur affiche le panneau par défaut sur chaque écran dont le template est omis. Pour l’écran joueur, ce panneau est le panneau d’attente. L’omission suffit à sélectionner le panneau par défaut.
+- Lorsque la réponse valide ne fournit aucun des trois templates, le plugin signale la fin de l’étape.
+- Une réponse mal formée ou un template invalide constitue une erreur de plugin. Le moteur signale l’erreur à l’animateur selon le contrat de l’échange concerné.
 
 ## Contestation
 

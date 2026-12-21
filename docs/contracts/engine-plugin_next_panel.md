@@ -4,7 +4,12 @@ Statut : en cours de définition.
 
 ## Échange
 
-Lorsque l’animateur demande « suivant », le moteur transmet la demande au plugin de l’étape en cours. Le plugin indique le panneau à afficher ou signale qu’il n’a plus de panneau. Le moteur vérifie et effectue la transition. Si le plugin n’a plus de panneau, le moteur passe à l’étape de session suivante.
+Le moteur transmet la demande de panneau suivant au plugin de l’étape en cours avec son motif. La réponse du plugin contient une liste de templates.
+
+- Si la réponse valide contient au moins un template, le moteur utilise les données de rendu Jinja fournies par le plugin et complète les écrans omis avec leurs [panneaux par défaut](plugin-engine_publish_panel.md#panneaux-par-défaut).
+- Si la réponse valide ne contient aucun template, le plugin indique qu’il a terminé l’étape. Le moteur [finalise l’étape](engine-plugin_finalize.md) et effectue la transition, sans envoyer d’appel de finalisation au plugin.
+
+Dans les deux cas, la réponse peut aussi contenir une [liste complète de notes et scores](plugin-engine_publish_data.md). Une réponse qui ne contient pas cette liste conserve la dernière liste de résultats reçue pour l’étape.
 
 À chaque demande de panneau suivant, le moteur transmet automatiquement au plugin toutes les données universelles actualisées que sa famille est autorisée à recevoir. Le plugin suit l’état d’avancement de son activité afin de déterminer le panneau à proposer. Les modalités de conservation et de reprise de cet état restent à définir.
 
@@ -14,9 +19,23 @@ Le plugin définit le parcours de son activité. Le moteur reste responsable de 
 
 Tous les participants d’une session partagent le même panneau de jeu. Une vue joueur peut évoluer localement sans déclencher de transition de panneau. Les panneaux et leurs vues sont décrits dans [la fourniture des panneaux](plugin-engine_publish_panel.md).
 
+## Motif de la demande
+
+Le moteur indique le déclencheur de la demande de panneau suivant.
+
+| Motif | Déclencheur |
+| --- | --- |
+| Chronomètre terminé | La procédure de [fin du chronomètre](engine-plugin_timer_expired.md) déclenche la transition, y compris si le mécanisme de secours du moteur prend le relais de l’écran principal. |
+| Toutes les réponses attendues ont été données | La condition d’avancement demandée par le plugin est remplie et le délai tampon éventuel est écoulé. |
+| Panneau suivant demandé par l’animateur | L’animateur utilise la commande « suivant ». |
+
+Si toutes les réponses attendues ont été réunies, la demande indique le moment où la condition a été satisfaite. Cette donnée reste distincte du motif de la transition. Le délai tampon n’est pas transmis au plugin. Par exemple, si toutes les réponses ont été réunies deux secondes avant l’échéance et que le délai tampon est de cinq secondes, le temps transmis pour la complétude est toujours celui correspondant à deux secondes avant l’échéance.
+
+Le [saut d’étape](engine-plugin_finalize.md#saut-détape) est une commande distincte traitée directement par le moteur. Il ne déclenche aucune demande de panneau suivant auprès du plugin de l’étape sautée.
+
 ## Commande « suivant »
 
-Après un clic, le bouton « suivant » est désactivé et grisé pendant une seconde par défaut. Cette durée est configurable dans `config.ini`. Le bouton redevient actif à l’expiration de ce délai même si le plugin n’a pas encore répondu. Une commande distincte permet de passer directement à l’étape suivante en cas de problème avec le plugin. Une fenêtre avertit l’animateur du risque de perte de données et lui demande de confirmer avant le passage direct à l’étape suivante. Le moteur finalise les résultats de l’étape selon le [contrat de finalisation](engine-plugin_finalize.md). Les données ou résultats non transmis risquent d’être perdus. Les deux commandes ne sont pas placées côte à côte.
+Après un clic, le bouton « suivant » est désactivé et grisé pendant une seconde par défaut. Cette durée est configurable dans `config.ini`. Le bouton redevient actif à l’expiration de ce délai même si le plugin n’a pas encore répondu. La commande de [saut d’étape](engine-plugin_finalize.md#saut-détape) est accessible séparément, notamment en cas de problème avec le plugin. Les deux commandes ne sont pas placées côte à côte.
 
 ## Délai de réponse
 
@@ -24,7 +43,7 @@ Si le plugin ne répond pas dans le délai prévu, le moteur affiche « délai d
 
 Une réponse du plugin reçue après que le moteur est passé à une autre étape est ignorée.
 
-Si le plugin signale une erreur au lieu de fournir le panneau suivant, le moteur laisse le panneau actuel affiché pendant que l’animateur décide quoi faire.
+Si le plugin signale une erreur ou renvoie une réponse invalide, le moteur signale l’erreur à l’animateur et laisse le panneau actuel affiché pendant que l’animateur décide quoi faire.
 
 Si le chronomètre expire au même moment que l’animateur clique sur « suivant », le moteur effectue une seule transition de panneau.
 
