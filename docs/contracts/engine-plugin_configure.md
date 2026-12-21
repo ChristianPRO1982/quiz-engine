@@ -4,7 +4,7 @@ Statut : en cours de définition.
 
 Décrire comment le moteur obtient les possibilités de configuration d’un plugin et lui soumet la configuration d’une étape de jeu pour vérification.
 
-Ce contrat spécifie la déclaration des champs, leur affichage, la vérification des valeurs et les corrections après une mise à jour. Il suit le [cadrage des échanges](CADRAGE_ECHANGES.md).
+Ce contrat spécifie la déclaration des champs, leur affichage, la vérification des valeurs et les corrections après une mise à jour. Il suit le [cadrage des échanges](CADRAGE_ECHANGES.md). Les interfaces et objets de préparation se trouvent dans [`preparation.py`](../../quiz_engine/contracts/preparation.py).
 
 ## Interface et données de configuration
 
@@ -29,7 +29,7 @@ Chaque élément de `fields` est un objet avec `id`, `label` et `type`. Le moteu
 
 Pour les champs propres au plugin, `required` est un booléen facultatif qui vaut faux par défaut. La valeur facultative `default` respecte le type et les contraintes du champ. La valeur sauvegardée est associée à l’identifiant du champ. Une clé absente représente une valeur non renseignée, ce qui est distinct de `false` ou de `0`.
 
-Le moteur impose le format et les valeurs par défaut des champs canoniques. Le plugin peut renseigner uniquement les paramètres autorisés pour chaque option. Une option canonique inconnue rend la déclaration invalide et fait échouer l’identification au démarrage.
+Le moteur impose le format et les valeurs par défaut des champs canoniques. La contestation est un booléen. La valeur du chronomètre est un objet avec `enabled` (booléen), `duration_seconds` (entier strictement positif, obligatoire lorsqu’il est activé) et `buffer_seconds` (entier positif ou nul, 0 par défaut). Le plugin peut renseigner uniquement les paramètres autorisés pour chaque option. Une option canonique inconnue rend la déclaration invalide et fait échouer l’identification au démarrage.
 
 La conservation des données relève des réglages généraux du jeu et de la session, conformément à la [vision](../VISION.md).
 
@@ -51,7 +51,7 @@ Sans borne définie par le plugin, un champ numérique accepte tout entier que l
 
 ### Champs canoniques du moteur
 
-Le moteur définit les conditions d’affichage de ses champs canoniques. Lorsque l’option du chronomètre est cochée, il affiche la durée du compte à rebours et le délai tampon, en secondes. À la création du jeu, la durée prend par défaut la valeur prévue dans `config.ini` et le délai tampon vaut 0 seconde par défaut. Lorsque l’option est décochée, ces deux champs sont masqués. Le [contrat de demande du chronomètre](plugin-engine_request_timer.md#paramètres-universels) définit la valeur initiale de la case selon la famille et le mode du jeu.
+Le moteur définit les conditions d’affichage de ses champs canoniques. Lorsque l’option du chronomètre est cochée, il affiche la durée du compte à rebours et le délai tampon, en secondes. À la création du jeu, la durée prend par défaut la valeur prévue dans `config.ini` et le délai tampon vaut 0 seconde par défaut. Lorsque l’option est décochée, ces deux champs sont masqués et leurs valeurs sont conservées. Si le créateur recoche l’option, il retrouve les durées qu’il avait saisies. Le [contrat de demande du chronomètre](plugin-engine_request_timer.md#paramètres-universels) définit la valeur initiale de la case selon la famille et le mode du jeu.
 
 ### Champs déclarés par le plugin
 
@@ -75,7 +75,7 @@ Le moteur calcule l’état du jeu dans le catalogue à partir de ses étapes.
 
 Un jeu existant peut conserver et sauvegarder une étape utilisant un plugin dévalidé après sa création. Il ne peut pas lancer de nouvelle session tant que ce plugin est dévalidé.
 
-Pour vérifier une étape, le moteur transmet au plugin toute sa configuration. Le moteur contrôle les types, les contraintes déclarées et les champs canoniques. Le plugin applique ses règles métier. Le résultat de vérification du plugin contient un tableau `errors`, vide si la configuration est acceptée. Une erreur contient un `code` technique stable en anglais et un `message` destiné au créateur. Elle peut aussi contenir un `field_id` pour identifier le champ concerné.
+Pour vérifier une étape, le moteur transmet au plugin toute sa configuration. L’objet transmis contient une propriété `values` qui associe les identifiants de champ à leurs valeurs. Le moteur contrôle les types, les contraintes déclarées et les champs canoniques. Le plugin applique ses règles métier. Le résultat de vérification du plugin contient un tableau `errors`, vide si la configuration est acceptée. Une erreur contient un `code` technique stable en anglais et un `message` destiné au créateur. Elle peut aussi contenir un `field_id` pour identifier le champ concerné.
 
 Lorsqu’une étape échoue à la vérification, le plugin renvoie toutes les erreurs détectées en une fois. Chaque erreur explique ce qu’il faut corriger. Pour une erreur liée à un champ, le plugin renvoie son identifiant technique et le moteur construit l’ancre HTML permettant d’y accéder. Le moteur affiche une liste flottante des erreurs et leur explication au-dessus du champ concerné lorsque celui-ci peut être identifié.
 
@@ -83,6 +83,6 @@ Si un plugin ne répond pas pendant la vérification, la sauvegarde du jeu reste
 
 ## Correction après mise à jour d’un plugin
 
-Lorsqu’une configuration enregistrée devient incompatible avec une nouvelle version, le moteur peut demander au plugin une version corrigée automatiquement. Le moteur lui transmet la configuration sauvegardée et la version du plugin à laquelle elle correspond. La conversion suit les règles du plugin. Le moteur vérifie la configuration proposée avec la nouvelle version avant de remplacer les données sauvegardées.
+Lorsqu’une configuration enregistrée devient incompatible avec une nouvelle version, le moteur peut demander au plugin une version corrigée automatiquement. Le moteur lui transmet un objet contenant la configuration sauvegardée dans `configuration` et la version du plugin à laquelle elle correspond dans `previous_version`. La conversion suit les règles du plugin. Le moteur vérifie la configuration proposée avec la nouvelle version avant de remplacer les données sauvegardées.
 
 Si le plugin ne propose aucune correction ou si la correction échoue à la vérification, le moteur conserve la configuration sauvegardée. Le moteur indique l’étape en orange et y affiche les erreurs disponibles pour permettre au créateur de corriger les champs manuellement. Le jeu reste bloqué au lancement tant que sa configuration est incompatible.
