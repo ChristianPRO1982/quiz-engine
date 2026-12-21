@@ -75,7 +75,7 @@ Le plugin définit le nombre et l'ordre de ses panneaux ainsi que leurs vues ani
 
 Lorsque l’animateur demande « suivant », le moteur transmet la demande au plugin. Le plugin indique le panneau à afficher ou signale qu’il n’a plus de panneau. Le moteur vérifie et effectue la transition ; lorsque le plugin n’a plus de panneau, il passe à l’étape de session suivante. Le plugin définit le parcours de son activité sans modifier directement l’état de la session.
 
-Si le plugin demande explicitement l’avancement à la réception de toutes les réponses attendues, le moteur en vérifie la complétude. Il arrête alors le chronomètre et passe au panneau de fin indiqué par le plugin, sans afficher le panneau de fin de temps. Si le plugin demande aussi un délai tampon, le moteur attend l’intervalle sans nouvelle réponse défini dans le [contrat de demande du chronomètre](plugin-engine_request_timer.md#arrêt-anticipé), sauf avancement par l’animateur ou échéance du chronomètre. Si le panneau de score intermédiaire est désactivé, le plugin peut signaler qu’il n’a plus de panneau. L’ordre, la déduplication et la concurrence des événements restent à spécifier.
+L’avancement après toutes les réponses attendues et son délai tampon éventuel sont décrits dans le [contrat de demande du chronomètre](plugin-engine_request_timer.md#arrêt-anticipé). Si le panneau de score intermédiaire est désactivé, le plugin peut signaler qu’il n’a plus de panneau. L’ordre, la déduplication et la concurrence des événements restent à spécifier.
 
 ## Paramètres universels de score
 
@@ -118,7 +118,7 @@ Un joueur reconnu comme participant existant retrouve sa participation et le pan
 
 ### Réponses attendues et déconnexion
 
-Si le plugin demande explicitement l’avancement à la réception de toutes les réponses attendues, le moteur en vérifie la complétude. Il arrête alors le chronomètre et passe au panneau indiqué par le plugin. Si le plugin demande aussi un délai tampon, le moteur attend l’intervalle sans nouvelle réponse défini dans le [contrat de demande du chronomètre](plugin-engine_request_timer.md#arrêt-anticipé), sauf avancement par l’animateur ou échéance du chronomètre. Un participant déclaré dans la session reste attendu même s'il est techniquement déconnecté : il peut revenir. En l'absence de sa réponse, le chronomètre continue jusqu'à son échéance, sauf intervention autorisée de l'animateur. L'animateur peut retirer ou bannir un joueur selon les règles ci-dessous. Sans chronomètre, si un joueur attendu ne répond pas, l'animateur fait avancer la partie.
+Une absence que le moteur ne connaît pas ne retire pas la participation des réponses attendues. Une simple déconnexion ne la retire pas non plus : le participant peut revenir. Si sa réponse manque, le chronomètre continue jusqu’à son échéance, sauf intervention autorisée de l’animateur. L'animateur peut retirer ou bannir un joueur selon les règles ci-dessous. Sans chronomètre, si un joueur attendu ne répond pas, l'animateur fait avancer la partie.
 
 ### Retrait, bannissement et retour
 

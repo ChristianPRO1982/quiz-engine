@@ -8,7 +8,7 @@ Le moteur assure le fonctionnement du chronomètre demandé par le plugin. Le ch
 
 Si l’écran principal est fermé ou déconnecté et ne transmet pas la consigne, le moteur déclenche lui-même le passage au panneau suivant après une marge de secours de 2 secondes suivant la fin de la durée effective d’affichage. Cette marge de secours est configurable. Si la consigne de l’écran principal arrive après que le moteur a déjà effectué cette transition, elle est ignorée afin d’éviter de sauter un panneau.
 
-La durée d’affichage de fin de temps et la période de réception après échéance sont configurables. La durée effective d’affichage est la plus longue des deux durées. La réception des réponses prend fin à l’expiration de la marge de réception, même si le sous-panneau reste affiché plus longtemps.
+La durée d’affichage de fin de temps et la marge de réception sont configurables. La réception se termine à l’expiration de sa propre marge, même si le sous-panneau reste affiché plus longtemps.
 
 Le moteur accepte les tentatives reçues jusqu’à la fin de la tolérance incluse. Il conserve le temps réel de réception et transmet aussi un temps retenu plafonné à la durée du chronomètre. Les détails et exemples figurent dans le [cadrage](CADRAGE_ECHANGES.md#tolérance-et-panneau-de-fin-de-temps).
 

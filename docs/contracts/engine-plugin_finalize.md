@@ -6,7 +6,7 @@ Statut : en cours de définition.
 
 Le plugin indique au moteur lorsqu’il n’a plus de panneau. Le moteur vérifie et effectue la transition vers l’étape de session suivante. Le plugin ne modifie pas directement l’état de la session.
 
-L’animateur peut passer à l’étape suivante ou arrêter la session à tout moment. Si l’animateur choisit de quitter directement l’étape pour passer à la suivante, la demande vise le passage à l’étape suivante. La dernière liste de résultats reçue pour l’étape est retenue et enregistrée lors du passage. Lorsque le moteur effectue le passage à l’étape suivante, il recalcule les notes et scores globaux à partir de cette dernière liste et des résultats des autres étapes. Les données ou résultats qui n’ont pas encore été transmis risquent d’être perdus. Une fenêtre avertit l’animateur du risque de perte de données et lui demande de confirmer avant le passage direct à l’étape suivante. Le moteur ferme la période de réception du panneau précédent selon les règles de chronomètre et de tolérance du [cadrage](CADRAGE_ECHANGES.md#ouverture-et-fermeture-des-réponses).
+L’animateur peut passer à l’étape suivante ou arrêter la session à tout moment. Si l’animateur choisit de quitter directement l’étape pour passer à la suivante, la demande vise le passage à l’étape suivante. Lors du passage, le moteur enregistre les résultats de l’étape et recalcule les totaux selon le [contrat de publication](plugin-engine_publish_data.md). Les données ou résultats qui n’ont pas encore été transmis risquent d’être perdus. Une fenêtre avertit l’animateur du risque de perte de données et lui demande de confirmer avant le passage direct à l’étape suivante. Le moteur ferme la période de réception du panneau précédent selon les règles de chronomètre et de tolérance du [cadrage](CADRAGE_ECHANGES.md#ouverture-et-fermeture-des-réponses).
 
 ## Déroulement normal
 
@@ -16,7 +16,7 @@ Au passage du panneau de jeu au panneau suivant, le moteur transmet les données
 
 Une étape peut se terminer sans note ni score. La famille du plugin définit les résultats qu’il est autorisé à produire et le développeur du plugin respecte ces règles. Par exemple, la famille présentation ne permet pas à une slide de produire une note ou un score.
 
-Le plugin choisit quand il transmet ses résultats. Il peut les transmettre dans la réponse indiquant qu’il n’a plus de panneau, selon sa programmation. Le moteur n’impose pas ce moment.
+Le [contrat de publication](plugin-engine_publish_data.md) fait référence pour le format et le traitement des résultats. Le plugin peut les transmettre dans la réponse indiquant qu’il n’a plus de panneau.
 
 Le moteur a déjà enregistré l’action du participant, sa réponse et le temps associé. Le plugin peut fournir une note sous la forme d’une valeur obtenue et d’un maximum `<n>/<m>`, ainsi qu’un score. Ces informations sont transmises comme données comprises par le moteur pour qu’il puisse les additionner aux totaux et les enregistrer dans l’historique détaillé.
 
