@@ -6,7 +6,7 @@ Pour Codex : chaque étape porte 🚧 tant que ses validations ne sont pas toute
 
 Les phases de débogage de la préparation et des sessions constituent des étapes approfondies. Elles doivent éprouver la solidité du moteur et le respect des responsabilités de chaque composant.
 
-## 🚧 1. Définir les premiers contrats
+## ✅ 1. Définir les premiers contrats
 
 Décrire les contrats déjà identifiés dans le cadrage, en commençant par les besoins de préparation d’un jeu et les échanges nécessaires à une session. Définir notamment la découverte et la configuration des plugins, les données universelles et opaques, les panneaux et leurs vues, les actions, les transitions, les chronomètres et les résultats. Préciser les points encore ouverts au fur et à mesure, sans imposer au moteur les règles propres à un plugin. Les échanges ont lieu entre le moteur et un seul plugin à la fois. Au sein d’une même session, les échanges simultanés avec plusieurs plugins et les échanges directs entre plugins sont interdits. Les sessions sont indépendantes et peuvent chacune échanger avec leur plugin simultanément. Prévoir dans les contrats le transport éventuel de contenu opaque entre deux plugins par deux échanges successifs via le moteur.
 
@@ -22,7 +22,7 @@ Formaliser les premiers contrats sous forme d’interfaces et d’objets Python,
 
 **Validation**
 
-- [ ] Les responsabilités, les données échangées et les comportements attendus sont suffisamment précis pour construire le moteur de préparation et un premier plugin.
+- [x] Les responsabilités, les données échangées et les comportements attendus sont suffisamment précis pour construire le moteur de préparation et un premier plugin.
 - [x] Les échanges de session sont identifiés et pourront être affinés après les premiers retours d’intégration.
 
 ### 🚧 Concevoir le modèle de données avant le développement
