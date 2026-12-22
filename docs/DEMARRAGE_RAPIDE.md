@@ -11,7 +11,7 @@ PostgreSQL est administré séparément, y compris en mode autonome. Les command
 - Docker et Docker Compose, avec accès au démon Docker.
 - Python 3.12 et [uv](https://docs.astral.sh/uv/) pour préparer les traductions.
 - Un serveur PostgreSQL externe accessible par le conteneur applicatif, avec une base, un utilisateur et un schéma dédiés.
-- Le réseau Docker externe permettant à l’application de joindre PostgreSQL. La configuration locale fournie utilise `pg-carthographie_backend` et le nom de conteneur `pg-carthographie`. Les adapter si l’installation PostgreSQL utilise d’autres noms.
+- Un réseau Docker externe permettant à l’application de joindre PostgreSQL. Relever son nom et celui de l’hôte PostgreSQL, puis adapter `networks.backend.name` dans `docker-compose.dev.yml` et `DB_HOST` dans `.env`.
 
 Un administrateur PostgreSQL crée le schéma indiqué dans `config.ini` et accorde à l’utilisateur applicatif les droits `USAGE` et `CREATE` sur ce schéma. Avec les valeurs retenues ici, ces opérations concernent le schéma `qe` de la base choisie. Le rôle doit aussi disposer du droit de connexion à cette base.
 
@@ -28,7 +28,7 @@ Un administrateur PostgreSQL crée le schéma indiqué dans `config.ini` et acco
    | `DB_SCHEME` | `postgresql+psycopg` |
    | `DB_USER` | Utilisateur PostgreSQL autorisé sur le schéma |
    | `DB_NAME` | Nom de la base PostgreSQL |
-   | `DB_HOST` | Nom de l’hôte PostgreSQL vu depuis le conteneur, par exemple `pg-carthographie` |
+   | `DB_HOST` | Nom de l’hôte PostgreSQL vu depuis le conteneur, par exemple `postgres` |
    | `DB_PORT` | Port PostgreSQL, généralement `5432` |
    | `DB_PASSWORD_FILE_HOST` | Chemin absolu du fichier secret sur l’hôte Docker |
    | `DB_PASSWORD_FILE` | Chemin du même secret pour les commandes exécutées directement sur l’hôte ; facultatif avec Compose |
@@ -82,7 +82,7 @@ En cas d’erreur `permission denied for schema qe`, vérifier auprès de l’ad
 
 ### Commandes sur l’hôte
 
-Pour exécuter Alembic sans Docker, charger les variables de connexion et le chemin du secret dans l’environnement du shell. `DB_HOST` doit être accessible **depuis l’hôte**, par exemple `127.0.0.1` si PostgreSQL publie son port localement. Le nom `pg-carthographie` est destiné au réseau Docker.
+Pour exécuter Alembic sans Docker, charger les variables de connexion et le chemin du secret dans l’environnement du shell. `DB_HOST` doit être accessible **depuis l’hôte**, par exemple `127.0.0.1` si PostgreSQL publie son port localement. Un nom de conteneur tel que `postgres` peut être résolu sur le réseau Docker, selon sa configuration.
 
 ```bash
 uv run alembic upgrade head
@@ -100,7 +100,7 @@ Le Dockerfile copie actuellement le contexte de construction entier dans l’ima
 Pour préparer un déploiement :
 
 1. Mettre à disposition le PostgreSQL externe, sa base, son schéma dédié et un utilisateur disposant des droits nécessaires aux migrations.
-2. Préparer sur le VPS un `.env` avec les paramètres de connexion et un fichier secret contenant le mot de passe PostgreSQL. Le chemin du secret doit être accessible au démon Docker. La configuration de production existante référence `/opt/stacks/_shared/secrets/pg-carthographie/qe_password.txt` ; l’adapter à l’installation.
+2. Préparer sur le VPS un `.env` avec les paramètres de connexion et un fichier secret contenant le mot de passe PostgreSQL. Le chemin du secret doit être accessible au démon Docker. Adapter le chemin déclaré dans la configuration de production à l’emplacement du secret sur le VPS.
 3. Définir un `config.ini` adapté à l’instance. Prévoir aussi une clé de session propre au déploiement via `SESSION_SECRET_KEY`. Le mécanisme d’identité de production et le parcours des comptes autonomes restent à finaliser.
 4. Compléter `docker-compose.prod.yml` avec le service applicatif, les réseaux et les labels Traefik correspondant au domaine et au VPS. Le flux retenu consiste ensuite à copier ce fichier complet vers `docker-compose.yml`.
 5. Compiler les catalogues `.po` avant la construction de l’image, puis construire l’image et vérifier la configuration Compose.
