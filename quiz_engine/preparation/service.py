@@ -87,7 +87,9 @@ def game_for_actor(
 def acquire_lock(
     session: Session, game: Game, actor_id: UUID, *, timeout: int = 600
 ) -> None:
-    now = session.scalar(sa.select(sa.func.now()))
+    # Serialize creation of the first lock as well as updates to existing locks.
+    session.execute(sa.select(Game.id).where(Game.id == game.id).with_for_update())
+    now = session.scalar(sa.select(sa.func.clock_timestamp()))
     lock = session.get(GameEditLock, game.id, with_for_update=True)
     if lock is not None and lock.holder_id != actor_id:
         remaining = (
@@ -105,7 +107,7 @@ def acquire_lock(
 
 
 def require_lock(session: Session, game: Game, actor_id: UUID, *, timeout: int = 600):
-    now = session.scalar(sa.select(sa.func.now()))
+    now = session.scalar(sa.select(sa.func.clock_timestamp()))
     lock = session.get(GameEditLock, game.id, with_for_update=True)
     if (
         lock is None
@@ -183,6 +185,7 @@ def save_stage(
     if stage is None and not catalog.validated:
         raise AccessDenied("Plugin has not been validated")
     configuration = StageConfiguration(values)
+    plugin_failed = False
     try:
         description = plugin.describe_configuration(configuration)
         description.validate_choice_sources({})
@@ -202,6 +205,7 @@ def save_stage(
                 result.to_transport_dict()
             )
     except Exception:
+        plugin_failed = True
         result = ConfigurationValidation(
             (ConfigurationIssue("plugin_error", "Plugin verification failed."),)
         )
@@ -216,8 +220,10 @@ def save_stage(
         session.add(stage)
     stage.configuration = configuration.to_transport_dict()
     stage.configuration_plugin_version = declaration.version
-    stage.verified_plugin_version = declaration.version
-    stage.verification_state = "invalid" if result.errors else "valid"
+    stage.verified_plugin_version = None if plugin_failed else declaration.version
+    stage.verification_state = (
+        "pending" if plugin_failed else "invalid" if result.errors else "valid"
+    )
     stage.issues = result.to_transport_dict()["errors"]
     session.flush()
     return stage
@@ -229,4 +235,14 @@ def reorder_stages(session: Session, game: Game, stage_ids: list[UUID]) -> None:
         raise ValueError("Order must contain each stage exactly once.")
     for position, stage_id in enumerate(stage_ids):
         by_id[stage_id].position = position
+    session.flush()
+
+
+def remove_stage(session: Session, game: Game, stage_id: UUID) -> None:
+    stage = next((item for item in game.stages if item.id == stage_id), None)
+    if stage is None:
+        raise LookupError("Stage not found")
+    game.stages.remove(stage)
+    for position, remaining in enumerate(sorted(game.stages, key=lambda x: x.position)):
+        remaining.position = position
     session.flush()

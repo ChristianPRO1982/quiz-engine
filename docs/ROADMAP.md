@@ -53,6 +53,8 @@ Le socle de persistance et la première migration sont en place. Les tests Postg
 
 Un premier service de préparation et une migration du statut de validation des plugins sont en cours de construction. Leur raccordement à l’application, les parcours d’identité et d’interface, la gestion complète des plugins et les traductions restent à réaliser avant de valider l’étape.
 
+Le service prépare aussi la suppression et le réordonnancement des étapes, sérialise l’acquisition des verrous et permet de réessayer la vérification après une erreur de plugin. Ces opérations doivent encore être raccordées aux parcours de l’application et éprouvées en intégration.
+
 **Validation**
 
 - [ ] Un jeu et ses étapes configurées peuvent être enregistrés puis retrouvés.

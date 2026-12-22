@@ -28,6 +28,7 @@ from quiz_engine.preparation.service import (
     Locked,
     acquire_lock,
     game_for_actor,
+    remove_stage,
     reorder_stages,
     require_lock,
     save_stage,
@@ -112,16 +113,36 @@ def test_save_permissions_order_and_lock(postgres, tmp_path):  # noqa: F811
             require_lock(session, game, owner_id)
             invalid = save_stage(session, game, registry, "example", {})
             assert invalid.verification_state == "invalid"
+            plugin = registry.plugins["example"]
+            original_validation = plugin.validate_configuration
+
+            def unavailable(configuration):
+                raise RuntimeError("Plugin unavailable")
+
+            plugin.validate_configuration = unavailable
+            pending = save_stage(session, game, registry, "example", {"title": "Retry"})
+            assert pending.verification_state == "pending"
+            assert pending.verified_plugin_version is None
+            plugin.validate_configuration = original_validation
+            save_stage(
+                session, game, registry, "example", {"title": "Retry"}, pending.id
+            )
+            assert pending.verification_state == "valid"
             first = save_stage(session, game, registry, "example", {"title": "First"})
             second = save_stage(session, game, registry, "example", {"title": "Second"})
-            ids = [second.id, first.id, invalid.id]
+            ids = [second.id, first.id, pending.id, invalid.id]
             reorder_stages(session, game, ids)
-        with Session(engine) as session:
+        with Session(engine) as session, session.begin():
             game = game_for_actor(session, game_id, contributor_id)
             assert [stage.id for stage in game.stages] == ids
             assert (
-                session.scalar(sa.select(sa.func.count()).select_from(GameStage)) == 3
+                session.scalar(sa.select(sa.func.count()).select_from(GameStage)) == 4
             )
+            remove_stage(session, game, ids[1])
+        with Session(engine) as session:
+            game = game_for_actor(session, game_id, contributor_id)
+            assert [stage.id for stage in game.stages] == [ids[0], ids[2], ids[3]]
+            assert [stage.position for stage in game.stages] == [0, 1, 2]
     finally:
         engine.dispose()
         with admin.begin() as connection:

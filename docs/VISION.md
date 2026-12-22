@@ -61,7 +61,13 @@ L’animateur est la personne qui lance et pilote une partie. Un utilisateur ou 
 
 En mode autonome, une personne peut créer son compte elle-même. Son profil comporte un pseudo unique sur le site, un nom et un prénom. Elle se connecte avec son pseudo ou son adresse e-mail si elle en a renseigné une. L’adresse e-mail est facultative et, lorsqu’elle est renseignée, unique sur le site. Elle n’est pas vérifiée par l’envoi d’un lien. Pour l’affichage dans les journaux et les sessions, la personne choisit entre son pseudo, son prénom, son prénom suivi de son nom, ou son nom suivi de son prénom. À la création, elle choisit une question secrète parmi cinq questions proposées et définit sa réponse. Au moment d’enregistrer le compte, une fenêtre de dialogue lui demande de confirmer sa question.
 
-Les cinq questions secrètes sont communes à toutes les installations. Elles sont choisies pour convenir à des contextes variés et être traduisibles. Leur formulation reste à définir.
+Les cinq questions secrètes sont communes à toutes les installations et traduisibles :
+
+- Quel est le nom du sport ou de l’activité que tu préfères ?
+- Dans quelle ville es-tu né ?
+- Quel est le prénom de ton ami d’enfance ?
+- Quel était le nom de ton école primaire ?
+- Quel est le titre de ton livre préféré ?
 
 Une personne connectée peut modifier sa question secrète et sa réponse depuis son profil. Pour enregistrer ce changement, elle confirme la nouvelle réponse secrète.
 
