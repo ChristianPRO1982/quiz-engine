@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Sessions · Quiz-Engine</title>
+  <link rel="stylesheet" href="../../../quiz_engine/static/css/charter/normal.css">
+  <link rel="stylesheet" href="maquettes.css">
+  <script src="maquettes.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+  <div class="site-shell">
+    <nav class="site-nav-rail" aria-label="Navigation principale">
+      <button class="site-nav-image-button" type="button" data-open="navigation" aria-label="Ouvrir le menu" aria-controls="navigation" aria-expanded="false"><picture><source media="(prefers-color-scheme: dark)" srcset="../../../quiz_engine/static/icons/ui/normal/64/dark/hamburger.png"><img src="../../../quiz_engine/static/icons/ui/normal/64/light/hamburger.png" width="64" height="64" alt=""></picture></button>
+      <div class="site-nav-group">
+        <a href="sessions.html" aria-label="Sessions" title="Sessions" aria-current="page"><picture><source media="(prefers-color-scheme: dark)" srcset="../../../quiz_engine/static/icons/ui/normal/64/dark/sessions.png"><img src="../../../quiz_engine/static/icons/ui/normal/64/light/sessions.png" width="64" height="64" alt=""></picture></a>
+        <a href="jeux.html" aria-label="Jeux" title="Jeux"><picture><source media="(prefers-color-scheme: dark)" srcset="../../../quiz_engine/static/icons/ui/normal/64/dark/games.png"><img src="../../../quiz_engine/static/icons/ui/normal/64/light/games.png" width="64" height="64" alt=""></picture></a>
+      </div>
+    </nav>
+    <div class="site-workspace">
+      <div class="site-frame mock-frame">
+        <main class="site-panel site-main-panel mock-page" id="contenu">
+          <header class="site-main-heading page-heading">
+            <div><h1>Sessions</h1><p>Rejoindre une partie ou lancer une session avec ton public.</p></div>
+            <picture><source media="(prefers-color-scheme: dark)" srcset="../../../quiz_engine/static/icons/ui/normal/128/dark/sessions.png"><img src="../../../quiz_engine/static/icons/ui/normal/128/light/sessions.png" width="128" height="128" alt=""></picture>
+          </header>
+          <div class="session-actions">
+            <section id="rejoindre" class="mock-section session-card" aria-labelledby="rejoindre-title">
+              <picture><source media="(prefers-color-scheme: dark)" srcset="../../../quiz_engine/static/icons/ui/normal/128/dark/login.png"><img src="../../../quiz_engine/static/icons/ui/normal/128/light/login.png" width="128" height="128" alt=""></picture>
+              <h2 id="rejoindre-title">Rejoindre une session</h2>
+              <p>Saisis le code communiqué par l’animateur.</p>
+              <form class="stack-form" id="join-form">
+                <label for="session-code">Code de session</label>
+                <input id="session-code" name="code" type="text" required maxlength="12" autocapitalize="characters" autocomplete="off" placeholder="Par ex. COSMOS">
+                <button class="site-action" type="submit">Rejoindre</button>
+              </form>
+            </section>
+            <section id="animer" class="mock-section session-card" aria-labelledby="animer-title">
+              <picture><source media="(prefers-color-scheme: dark)" srcset="../../../quiz_engine/static/icons/ui/normal/128/dark/sessions.png"><img src="../../../quiz_engine/static/icons/ui/normal/128/light/sessions.png" width="128" height="128" alt=""></picture>
+              <h2 id="animer-title">Animer une session</h2>
+              <p>Choisis un jeu prêt à lancer ou prépare-en un nouveau.</p>
+              <div class="actions">
+                <button class="site-action" type="button" data-open="choose-game">Choisir un jeu</button>
+                <a class="text-link" href="jeux.html">Voir les jeux</a>
+              </div>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+  </div>
+  <dialog id="navigation" class="mock-dialog mock-drawer" aria-labelledby="titre-navigation">
+    <div class="dialog-heading">
+      <h2 id="titre-navigation">Quiz-Engine</h2>
+      <button class="site-nav-image-button" type="button" data-close aria-label="Fermer le menu"><picture><source media="(prefers-color-scheme: dark)" srcset="../../../quiz_engine/static/icons/ui/normal/64/dark/close.png"><img src="../../../quiz_engine/static/icons/ui/normal/64/light/close.png" width="64" height="64" alt=""></picture></button>
+    </div>
+    <nav aria-label="Menu complet">
+      <div class="drawer-group">
+        <a class="drawer-main" href="sessions.html" aria-current="page"><picture><source media="(prefers-color-scheme: dark)" srcset="../../../quiz_engine/static/icons/ui/normal/64/dark/sessions.png"><img src="../../../quiz_engine/static/icons/ui/normal/64/light/sessions.png" width="64" height="64" alt=""></picture> Sessions</a>
+        <a href="sessions.html#rejoindre" data-close-menu>Rejoindre une session</a>
+        <a href="sessions.html#animer" data-close-menu>Animer une session</a>
+      </div>
+      <div class="drawer-group">
+        <a class="drawer-main" href="jeux.html"><picture><source media="(prefers-color-scheme: dark)" srcset="../../../quiz_engine/static/icons/ui/normal/64/dark/games.png"><img src="../../../quiz_engine/static/icons/ui/normal/64/light/games.png" width="64" height="64" alt=""></picture> Jeux</a>
+        <a href="jeux.html#nouveau" data-close-menu>Créer un jeu</a>
+      </div>
+    </nav>
+  </dialog>
+  <dialog id="choose-game" class="mock-dialog" aria-labelledby="choose-game-title">
+    <div class="dialog-heading">
+      <h2 id="choose-game-title">Choisir un jeu</h2>
+      <button class="site-nav-image-button" type="button" data-close aria-label="Fermer"><picture><source media="(prefers-color-scheme: dark)" srcset="../../../quiz_engine/static/icons/ui/normal/64/dark/close.png"><img src="../../../quiz_engine/static/icons/ui/normal/64/light/close.png" width="64" height="64" alt=""></picture></button>
+    </div>
+    <form class="stack-form" id="host-form">
+      <label for="ready-game">Jeu à animer</label>
+      <select id="ready-game" name="game">
+        <option>Le ciel et les planètes</option>
+        <option>À la découverte des oiseaux</option>
+      </select>
+      <div class="actions dialog-actions">
+        <button class="site-action" type="button" data-close>Annuler</button>
+        <button class="site-action" type="submit">Lancer la session</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="session-preview" class="mock-dialog" aria-labelledby="session-preview-title">
+    <div class="dialog-heading">
+      <h2 id="session-preview-title">Aperçu du parcours</h2>
+      <button class="site-nav-image-button" type="button" data-close aria-label="Fermer"><picture><source media="(prefers-color-scheme: dark)" srcset="../../../quiz_engine/static/icons/ui/normal/64/dark/close.png"><img src="../../../quiz_engine/static/icons/ui/normal/64/light/close.png" width="64" height="64" alt=""></picture></button>
+    </div>
+    <p id="session-preview-message"></p>
+    <div class="actions dialog-actions"><button class="site-action" type="button" data-close>Fermer</button></div>
+  </dialog>
+</body>
+</html>

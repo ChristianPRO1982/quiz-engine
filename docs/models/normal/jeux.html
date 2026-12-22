@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Jeux · Quiz-Engine</title>
+  <link rel="stylesheet" href="../../../quiz_engine/static/css/charter/normal.css">
+  <link rel="stylesheet" href="maquettes.css">
+  <script src="maquettes.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+  <div class="site-shell">
+    <nav class="site-nav-rail" aria-label="Navigation principale">
+      <button class="site-nav-image-button" type="button" data-open="navigation" aria-label="Ouvrir le menu" aria-controls="navigation" aria-expanded="false"><picture><source media="(prefers-color-scheme: dark)" srcset="../../../quiz_engine/static/icons/ui/normal/64/dark/hamburger.png"><img src="../../../quiz_engine/static/icons/ui/normal/64/light/hamburger.png" width="64" height="64" alt=""></picture></button>
+      <div class="site-nav-group">
+        <a href="sessions.html" aria-label="Sessions" title="Sessions"><picture><source media="(prefers-color-scheme: dark)" srcset="../../../quiz_engine/static/icons/ui/normal/64/dark/sessions.png"><img src="../../../quiz_engine/static/icons/ui/normal/64/light/sessions.png" width="64" height="64" alt=""></picture></a>
+        <a href="jeux.html" aria-label="Jeux" title="Jeux" aria-current="page"><picture><source media="(prefers-color-scheme: dark)" srcset="../../../quiz_engine/static/icons/ui/normal/64/dark/games.png"><img src="../../../quiz_engine/static/icons/ui/normal/64/light/games.png" width="64" height="64" alt=""></picture></a>
+      </div>
+    </nav>
+    <div class="site-workspace">
+      <div class="site-frame mock-frame">
+        <main class="site-panel site-main-panel mock-page" id="contenu">
+          <header class="site-main-heading page-heading">
+            <div><h1>Jeux</h1><p>Retrouve tes jeux et prépare leurs étapes.</p>
+              <button class="site-action" id="nouveau" type="button" data-open="create-game">Créer un jeu</button>
+            </div>
+            <picture><source media="(prefers-color-scheme: dark)" srcset="../../../quiz_engine/static/icons/ui/normal/128/dark/games.png"><img src="../../../quiz_engine/static/icons/ui/normal/128/light/games.png" width="128" height="128" alt=""></picture>
+          </header>
+          <section class="mock-section" aria-labelledby="liste-jeux">
+            <div class="section-heading">
+              <h2 id="liste-jeux">Mes jeux</h2>
+              <label class="search-label">Rechercher un jeu <input type="search" id="game-search" placeholder="Nom du jeu"></label>
+            </div>
+            <ul class="game-list">
+              <li data-game="Le ciel et les planètes">
+                <picture><source media="(prefers-color-scheme: dark)" srcset="../../../quiz_engine/static/icons/ui/normal/64/dark/games.png"><img src="../../../quiz_engine/static/icons/ui/normal/64/light/games.png" width="64" height="64" alt=""></picture>
+                <div><h3><a href="editeur.html">Le ciel et les planètes</a></h3><p>9 étapes</p></div>
+                <span class="game-status good">Prêt</span>
+                <a class="site-action" href="editeur.html" aria-label="Ouvrir Le ciel et les planètes">Ouvrir</a>
+              </li>
+              <li data-game="À la découverte des oiseaux">
+                <picture><source media="(prefers-color-scheme: dark)" srcset="../../../quiz_engine/static/icons/ui/normal/64/dark/games.png"><img src="../../../quiz_engine/static/icons/ui/normal/64/light/games.png" width="64" height="64" alt=""></picture>
+                <div><h3><a href="editeur.html?jeu=oiseaux">À la découverte des oiseaux</a></h3><p>4 étapes</p></div>
+                <span class="game-status good">Prêt</span>
+                <a class="site-action" href="editeur.html?jeu=oiseaux" aria-label="Ouvrir À la découverte des oiseaux">Ouvrir</a>
+              </li>
+              <li data-game="Atelier des idées">
+                <picture><source media="(prefers-color-scheme: dark)" srcset="../../../quiz_engine/static/icons/ui/normal/64/dark/games.png"><img src="../../../quiz_engine/static/icons/ui/normal/64/light/games.png" width="64" height="64" alt=""></picture>
+                <div><h3><a href="editeur.html?jeu=atelier">Atelier des idées</a></h3><p>3 étapes</p></div>
+                <span class="game-status warning">À vérifier</span>
+                <a class="site-action" href="editeur.html?jeu=atelier" aria-label="Ouvrir Atelier des idées">Ouvrir</a>
+              </li>
+            </ul>
+            <p id="no-games" role="status" hidden>Aucun jeu ne correspond à la recherche.</p>
+          </section>
+        </main>
+      </div>
+    </div>
+  </div>
+  <dialog id="navigation" class="mock-dialog mock-drawer" aria-labelledby="titre-navigation">
+    <div class="dialog-heading">
+      <h2 id="titre-navigation">Quiz-Engine</h2>
+      <button class="site-nav-image-button" type="button" data-close aria-label="Fermer le menu"><picture><source media="(prefers-color-scheme: dark)" srcset="../../../quiz_engine/static/icons/ui/normal/64/dark/close.png"><img src="../../../quiz_engine/static/icons/ui/normal/64/light/close.png" width="64" height="64" alt=""></picture></button>
+    </div>
+    <nav aria-label="Menu complet">
+      <div class="drawer-group">
+        <a class="drawer-main" href="sessions.html"><picture><source media="(prefers-color-scheme: dark)" srcset="../../../quiz_engine/static/icons/ui/normal/64/dark/sessions.png"><img src="../../../quiz_engine/static/icons/ui/normal/64/light/sessions.png" width="64" height="64" alt=""></picture> Sessions</a>
+        <a href="sessions.html#rejoindre" data-close-menu>Rejoindre une session</a>
+        <a href="sessions.html#animer" data-close-menu>Animer une session</a>
+      </div>
+      <div class="drawer-group">
+        <a class="drawer-main" href="jeux.html" aria-current="page"><picture><source media="(prefers-color-scheme: dark)" srcset="../../../quiz_engine/static/icons/ui/normal/64/dark/games.png"><img src="../../../quiz_engine/static/icons/ui/normal/64/light/games.png" width="64" height="64" alt=""></picture> Jeux</a>
+        <a href="jeux.html#nouveau" data-close-menu>Créer un jeu</a>
+      </div>
+    </nav>
+  </dialog>
+  <dialog id="create-game" class="mock-dialog" aria-labelledby="create-game-title">
+    <div class="dialog-heading">
+      <h2 id="create-game-title">Créer un jeu</h2>
+      <button class="site-nav-image-button" type="button" data-close aria-label="Fermer"><picture><source media="(prefers-color-scheme: dark)" srcset="../../../quiz_engine/static/icons/ui/normal/64/dark/close.png"><img src="../../../quiz_engine/static/icons/ui/normal/64/light/close.png" width="64" height="64" alt=""></picture></button>
+    </div>
+    <form class="stack-form" action="editeur.html" method="get">
+      <label for="new-game-name">Nom du jeu</label>
+      <input id="new-game-name" name="nom" required maxlength="100">
+      <div class="actions dialog-actions">
+        <button class="site-action" type="button" data-close>Annuler</button>
+        <button class="site-action" type="submit">Créer</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
