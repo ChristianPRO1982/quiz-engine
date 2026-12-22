@@ -11,6 +11,7 @@ COPY pyproject.toml uv.lock /app/
 RUN uv sync --frozen --no-dev
 
 COPY . /app
+RUN pybabel compile -d quiz_engine/i18n/locales -D messages
 
 EXPOSE 8000
 

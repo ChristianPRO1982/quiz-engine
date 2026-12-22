@@ -57,6 +57,8 @@ Le service prépare aussi la suppression et le réordonnancement des étapes, s�
 
 Une migration prépare le stockage des comptes autonomes, des délais et des demandes de récupération. Les parcours d’authentification, de modération et de suppression restent à développer avant leur utilisation.
 
+La construction de l’image compile les catalogues `.po` du moteur ; la couverture des interfaces de préparation et des catalogues de plugins reste à vérifier.
+
 **Validation**
 
 - [ ] Un jeu et ses étapes configurées peuvent être enregistrés puis retrouvés.

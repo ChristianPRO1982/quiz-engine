@@ -49,7 +49,7 @@ L’application historique présente dans le dépôt choisit le mode d’authent
 
 ### Compiler les traductions et construire l’image
 
-Babel appartient aux dépendances de développement. Compiler les catalogues avant la construction pour inclure les fichiers `.mo` dans le contexte Docker :
+La construction Docker compile les catalogues du moteur à partir des fichiers `.po`. Pour préparer aussi les traductions sur l’hôte :
 
 ```bash
 uv sync --locked
@@ -57,7 +57,7 @@ uv run pybabel compile -d quiz_engine/i18n/locales -D messages
 docker compose build
 ```
 
-Les sources `.po` se trouvent dans `quiz_engine/i18n/locales/<langue>/LC_MESSAGES/`. Les fichiers `.mo` générés sont ignorés par Git. Répéter la compilation et la construction après modification des traductions. Le code historique peut aussi lire les `.po`, mais la compilation reste une exigence de la refonte. Elle n’est pas encore automatisée dans le Dockerfile, et les catalogues des futurs plugins restent à préciser.
+Les sources `.po` se trouvent dans `quiz_engine/i18n/locales/<langue>/LC_MESSAGES/`. Les fichiers `.mo` générés sont ignorés par Git. Reconstruire l’image après modification des traductions. Le code historique peut aussi lire les `.po` ; les catalogues des futurs plugins restent à préciser.
 
 ### Migrations et lancement
 
@@ -95,7 +95,7 @@ uv run alembic current
 
 Le déploiement VPS est **à compléter avant utilisation en production**. La [stack technique](STACK_TECHNIQUE.md#docker-et-vps) prévoit notamment Traefik, HTTPS, une image versionnée, un utilisateur non privilégié et un endpoint de santé. Le [Dockerfile actuel](../Dockerfile) et la configuration de production ne satisfont pas encore toute cette cible. Le fichier [docker-compose.prod.yml](../docker-compose.prod.yml) ne contient actuellement que le chemin d’un secret : il ne constitue pas un Compose autonome à copier dans `docker-compose.yml`.
 
-Le Dockerfile copie actuellement le contexte de construction entier dans l’image et `.dockerignore` n’exclut pas `.env`. Avant un déploiement, il faut corriger ce point et prévoir l’injection des secrets à l’exécution afin que les identifiants sensibles ne soient pas inclus dans l’image.
+Les fichiers `.env` sont exclus du contexte de construction Docker. Les secrets doivent être fournis à l’exécution.
 
 Pour préparer un déploiement :
 
@@ -103,7 +103,7 @@ Pour préparer un déploiement :
 2. Préparer sur le VPS un `.env` avec les paramètres de connexion et un fichier secret contenant le mot de passe PostgreSQL. Le chemin du secret doit être accessible au démon Docker. Adapter le chemin déclaré dans la configuration de production à l’emplacement du secret sur le VPS.
 3. Définir un `config.ini` adapté à l’instance. Prévoir aussi une clé de session propre au déploiement via `SESSION_SECRET_KEY`. Le mécanisme d’identité de production et le parcours des comptes autonomes restent à finaliser.
 4. Compléter `docker-compose.prod.yml` avec le service applicatif, les réseaux et les labels Traefik correspondant au domaine et au VPS. Le flux retenu consiste ensuite à copier ce fichier complet vers `docker-compose.yml`.
-5. Compiler les catalogues `.po` avant la construction de l’image, puis construire l’image et vérifier la configuration Compose.
+5. Construire l’image, qui compile les catalogues `.po` du moteur, puis vérifier la configuration Compose.
 6. Appliquer les migrations Alembic sur la base de l’instance, vérifier la révision, puis contrôler le démarrage et le routage HTTPS.
 
 La procédure de publication, l’intégration de l’identité et les vérifications de déploiement restent à finaliser avec le développement de la refonte. Les commandes locales constituent une référence pour la construction et les migrations ; leur adaptation au VPS dépendra du Compose de production complet.
