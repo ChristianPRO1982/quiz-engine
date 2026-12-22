@@ -19,6 +19,7 @@ def record_failure(credentials: AccountCredentials, kind: str, now: datetime) ->
     setattr(credentials, count_name, count)
     thresholds = (5, 10, 15) if kind == "password" else (2, 3, 4)
     if count >= thresholds[2]:
+        credentials.auth_version = (credentials.auth_version or 0) + 1
         credentials.blocked_at = now
         credentials.blocked_reason = kind
         setattr(credentials, pause_name, None)
@@ -44,6 +45,7 @@ def expire_temporary_password(credentials: AccountCredentials, now: datetime) ->
     credentials.temporary_password_hash = None
     credentials.temporary_password_expires_at = None
     if credentials.temporary_was_blocked:
+        credentials.auth_version = (credentials.auth_version or 0) + 1
         credentials.blocked_at = expiry
         credentials.blocked_reason = credentials.temporary_blocked_reason
         if credentials.blocked_reason not in {"password", "answer"}:

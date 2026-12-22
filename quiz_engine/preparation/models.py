@@ -59,6 +59,7 @@ class AccountCredentials(PreparationBase):
     __tablename__ = "account_credentials"
 
     account_id: Mapped[UUID] = mapped_column(app_fk("account.id"), primary_key=True)
+    auth_version: Mapped[int] = mapped_column(server_default="0")
     password_hash: Mapped[str] = mapped_column(sa.Text)
     question_id: Mapped[int]
     answer_hash: Mapped[str] = mapped_column(sa.Text)

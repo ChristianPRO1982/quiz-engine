@@ -17,6 +17,7 @@ from quiz_engine.contracts.preparation import (
 from quiz_engine.preparation.database import DatabaseSettings, preparation_engine
 from quiz_engine.preparation.models import (
     Account,
+    AccountRole,
     Game,
     GameContributor,
     GameStage,
@@ -27,11 +28,14 @@ from quiz_engine.preparation.service import (
     AccessDenied,
     Locked,
     acquire_lock,
+    create_game,
     game_for_actor,
+    list_games,
     remove_stage,
     reorder_stages,
     require_lock,
     save_stage,
+    set_contributor,
     synchronize_catalog,
 )
 
@@ -90,9 +94,8 @@ def test_save_permissions_order_and_lock(postgres, tmp_path):  # noqa: F811
             owner, contributor, stranger = Account(), Account(), Account()
             session.add_all([owner, contributor, stranger])
             session.flush()
-            game = Game(owner_id=owner.id, title="Example")
-            session.add(game)
-            session.flush()
+            game = create_game(session, owner.id, " Example ")
+            assert game.title == "Example"
             session.add(GameContributor(game_id=game.id, account_id=contributor.id))
             synchronize_catalog(session, registry)
             session.flush()
@@ -104,6 +107,11 @@ def test_save_permissions_order_and_lock(postgres, tmp_path):  # noqa: F811
                 stranger.id,
             )
         with Session(engine) as session, session.begin():
+            assert [item.id for item in list_games(session, owner_id)] == [game_id]
+            assert [item.id for item in list_games(session, contributor_id)] == [
+                game_id
+            ]
+            assert list_games(session, stranger_id) == []
             game = game_for_actor(session, game_id, owner_id, write=True)
             acquire_lock(session, game, owner_id)
             with pytest.raises(Locked):
@@ -143,6 +151,25 @@ def test_save_permissions_order_and_lock(postgres, tmp_path):  # noqa: F811
             game = game_for_actor(session, game_id, contributor_id)
             assert [stage.id for stage in game.stages] == [ids[0], ids[2], ids[3]]
             assert [stage.position for stage in game.stages] == [0, 1, 2]
+        with Session(engine) as session, session.begin():
+            with pytest.raises(AccessDenied):
+                set_contributor(
+                    session, game_id, stranger_id, stranger_id, enabled=True
+                )
+            set_contributor(session, game_id, owner_id, stranger_id, enabled=True)
+            set_contributor(session, game_id, owner_id, stranger_id, enabled=True)
+            assert (
+                game_for_actor(session, game_id, stranger_id, write=True).id == game_id
+            )
+            set_contributor(session, game_id, owner_id, stranger_id, enabled=False)
+            with pytest.raises(AccessDenied):
+                game_for_actor(session, game_id, stranger_id, write=True)
+            session.add(AccountRole(account_id=stranger_id, role="moderator"))
+            session.flush()
+            set_contributor(session, game_id, stranger_id, stranger_id, enabled=True)
+            assert (
+                game_for_actor(session, game_id, stranger_id, write=True).id == game_id
+            )
     finally:
         engine.dispose()
         with admin.begin() as connection:
@@ -202,6 +229,9 @@ def test_shared_group_permissions(postgres, tmp_path):  # noqa: F811
             )
             game_id, member_id, group_id = game.id, member.id, group.group_id
         with Session(engine) as session, session.begin():
+            assert [
+                game.id for game in list_games(session, member_id, shared_groups=True)
+            ] == [game_id]
             assert (
                 game_for_actor(session, game_id, member_id, shared_groups=True).id
                 == game_id

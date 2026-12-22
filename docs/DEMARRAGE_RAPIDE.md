@@ -59,13 +59,20 @@ docker compose build
 
 Les sources `.po` se trouvent dans `quiz_engine/i18n/locales/<langue>/LC_MESSAGES/`. Les fichiers `.mo` générés sont ignorés par Git. Reconstruire l’image après modification des traductions. Le code historique peut aussi lire les `.po` ; les catalogues des futurs plugins restent à préciser.
 
+Pour activer les vérifications Ruff avant chaque commit et les exécuter sur tous les fichiers :
+
+```bash
+uv run pre-commit install
+uv run pre-commit run --all-files
+```
+
 ### Migrations et lancement
 
 Avec PostgreSQL et le réseau externe disponibles :
 
 ```bash
+docker compose run --rm quiz-engine alembic upgrade head
 docker compose up -d
-docker compose exec quiz-engine alembic upgrade head
 docker compose exec quiz-engine alembic current
 ```
 
