@@ -71,7 +71,7 @@ En cas d’oubli du mot de passe, la récupération par la question secrète est
 
 Pour la récupération par question secrète, deux réponses incorrectes entraînent une pause de cinq minutes. Une nouvelle réponse incorrecte entraîne ensuite une pause de quinze minutes. Une autre réponse incorrecte entraîne le blocage du compte et son signalement pour modération. Pendant ce blocage, son propriétaire ne peut pas se connecter, même avec son mot de passe habituel. Si le compte reste bloqué pendant 62 jours, il est supprimé définitivement. La prise en charge d’une demande ne suffit pas à arrêter ce délai : une action de modération consiste à débloquer le compte, avec ou sans mot de passe provisoire. Le suivi de la modération et les protections contre les abus restent à préciser avant l’implémentation.
 
-La suppression après 62 jours de blocage est effectuée automatiquement dès que possible, sans intervention d’un modérateur.
+La suppression après 62 jours de blocage est effectuée automatiquement dès que possible, sans intervention d’un modérateur. Si l’application est arrêtée à l’échéance, elle effectue la suppression à son prochain démarrage.
 
 Une connexion réussie avec le mot de passe habituel, une récupération réussie par question secrète ou un déblocage par un modérateur remet à zéro le compteur des réponses secrètes incorrectes.
 
@@ -83,7 +83,15 @@ Après vérification de l’identité du propriétaire, un modérateur peut déb
 
 Avant le déblocage, une fenêtre de dialogue demande au modérateur de confirmer son action.
 
-Le site génère le mot de passe provisoire dans un format facile à retaper, par exemple une suite de lettres majuscules comme `ADPQDMNE`. Le choix précis de sa longueur et de son alphabet reste à définir. Le modérateur le transmet par ses propres moyens, notamment par e-mail s’il dispose d’une adresse ou directement à la personne qu’il connaît.
+Le site génère le mot de passe provisoire dans un format facile à retaper, par exemple une suite de lettres majuscules comme `ADPQDMNE`. Il expire 24 heures après sa génération. Le choix précis de sa longueur et de son alphabet reste à définir. Le modérateur le transmet par ses propres moyens, notamment par e-mail s’il dispose d’une adresse ou directement à la personne qu’il connaît.
+
+À l’expiration du mot de passe provisoire, un compte qui était bloqué avant sa génération est de nouveau bloqué et le délai de 62 jours repart de zéro. Pour une demande d’aide au modérateur concernant un compte qui n’était pas bloqué, l’expiration ne bloque pas le compte et l’ancien mot de passe reste utilisable.
+
+Tant qu’un mot de passe provisoire est actif, la page de connexion indique explicitement qu’il est attendu et propose un lien pour utiliser le mot de passe actuel. Les deux parcours utilisent la même page et le même backend. Si le mot de passe provisoire est accepté, la personne doit définir un nouveau mot de passe ; après ce changement, seul le nouveau mot de passe fonctionne. Si elle choisit le lien vers le mot de passe actuel, l’interface demande l’identifiant et ce mot de passe, en expliquant la procédure en cours et en précisant qu’il ne faut saisir ni le mot de passe provisoire ni le futur mot de passe. Une connexion réussie avec le mot de passe actuel supprime le mot de passe provisoire. Après un échec avec le mot de passe actuel, la prochaine tentative présente à nouveau le parcours du mot de passe provisoire.
+
+La connexion se déroule en plusieurs temps sur la même page. Le premier demande uniquement le pseudo ou l’adresse e-mail. Les temps suivants demandent le mot de passe selon l’état du compte. Des textes explicites distinguent le parcours du mot de passe provisoire et celui du mot de passe actuel pendant qu’un mot de passe provisoire est actif.
+
+Si le pseudo ou l’adresse e-mail saisi ne correspond à aucun compte, une erreur est affichée dès cette première étape. La personne peut revenir à l’étape de l’identifiant pour changer de compte pendant la connexion.
 
 Le site conserve pendant trois mois une trace du déblocage indiquant le modérateur qui l’a effectué, le moment de l’action et si un mot de passe provisoire a été attribué.
 

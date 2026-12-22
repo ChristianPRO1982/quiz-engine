@@ -24,6 +24,12 @@ Quiz-engine lit les utilisateurs partagés par leur UUID et accepte l’absence 
 
 ## Identités, groupes et droits
 
+La suppression automatique d’un compte resté bloqué pendant 62 jours est maintenue. Un tiers connaissant son identifiant pourrait provoquer ce blocage par des tentatives incorrectes ; les protections contre cet abus restent à définir. Les effets de la suppression incluent les jeux et sessions associés selon la vision. La conformité du traitement doit être appréciée au regard de ses modalités et de sa finalité.
+
+Les limitations de tentatives retenues s’appliquent au compte. Aucune limitation distincte fondée sur l’adresse réseau n’est prévue.
+
+Les compteurs de tentatives et les échéances des pauses temporaires sont persistés en base afin de continuer à s’appliquer après un redémarrage de l’application.
+
 Le modèle métier se réfère à un identifiant interne de compte stable. Une référence d’identité externe est unique pour son fournisseur et son sujet. Le pseudo, le nom de connexion et l’adresse e-mail ne sont pas des clés de rapprochement. En autonome, les informations de profil et d’authentification restent séparées des relations métier. En intégré, le référentiel externe fait autorité sur le profil et `users.users` est consulté en lecture seule. La connexion d’un participant invité ne crée pas de compte.
 
 | Utilisateurs | Groupes | Source des appartenances |
