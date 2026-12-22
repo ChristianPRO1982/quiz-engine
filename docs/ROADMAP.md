@@ -51,6 +51,8 @@ Construire le socle technique et la préparation d’un jeu. Le moteur permet de
 
 Le socle de persistance et la première migration sont en place. Les tests PostgreSQL couvrent les trois modes de stockage, la coexistence avec un autre schéma et l’enregistrement puis le rechargement d’un jeu avec ses étapes au niveau de la base. La validation du parcours de préparation reste à faire avec les services du moteur. Voir le [modèle de données](MODELE_DONNEES.md#première-migration-de-préparation).
 
+Un premier service de préparation et une migration du statut de validation des plugins sont en cours de construction. Leur raccordement à l’application, les parcours d’identité et d’interface, la gestion complète des plugins et les traductions restent à réaliser avant de valider l’étape.
+
 **Validation**
 
 - [ ] Un jeu et ses étapes configurées peuvent être enregistrés puis retrouvés.

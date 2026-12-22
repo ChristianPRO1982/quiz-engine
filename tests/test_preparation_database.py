@@ -79,10 +79,21 @@ def postgres():
                     status varchar NOT NULL DEFAULT 'open'
                 )
             """)
+            connection.exec_driver_sql("""
+                CREATE TABLE common.g_group_user (
+                    group_id integer NOT NULL REFERENCES common.g_groups
+                        ON DELETE CASCADE,
+                    member_id uuid NOT NULL REFERENCES users.users ON DELETE CASCADE,
+                    is_group_admin boolean NOT NULL DEFAULT false,
+                    am_access boolean NOT NULL DEFAULT false,
+                    PRIMARY KEY (group_id, member_id)
+                )
+            """)
         try:
             yield url, engine
         finally:
             with engine.begin() as connection:
+                connection.exec_driver_sql("DROP TABLE common.g_group_user")
                 connection.exec_driver_sql("DROP TABLE common.g_groups")
                 connection.exec_driver_sql("DROP TABLE users.users")
                 connection.exec_driver_sql("DROP TABLE qe.qe_quiz")
@@ -116,7 +127,22 @@ def test_migration_and_game_round_trip(postgres, tmp_path, monkeypatch, users, g
     try:
         with admin.begin() as connection:
             connection.execute(sa.schema.CreateSchema(schema))
+        command.upgrade(alembic, "20261222_01")
+        with engine.begin() as connection:
+            connection.exec_driver_sql(
+                f"INSERT INTO {schema}.plugin_catalog "
+                "(plugin_id, version, family, available) "
+                "VALUES ('existing', '1', 'presentation', true)"
+            )
         command.upgrade(alembic, "head")
+        with engine.connect() as connection:
+            assert (
+                connection.exec_driver_sql(
+                    f"SELECT validated FROM {schema}.plugin_catalog "
+                    "WHERE plugin_id = 'existing'"
+                ).scalar_one()
+                is False
+            )
         tables = sa.inspect(engine).get_table_names(schema=schema)
         assert "alembic_version" in tables
         assert ("account_profile" in tables) == (users == "local")

@@ -99,6 +99,7 @@ class PluginCatalog(PreparationBase):
     version: Mapped[str]
     family: Mapped[str]
     available: Mapped[bool] = mapped_column(server_default=sa.true())
+    validated: Mapped[bool] = mapped_column(server_default=sa.false())
 
 
 class Game(PreparationBase):
