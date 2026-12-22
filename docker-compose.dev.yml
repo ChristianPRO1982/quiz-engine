@@ -19,32 +19,23 @@ services:
       - /bin/sh
       - -ec
       - |
-        export DATABASE_URL="${DB_SCHEME}://${DB_USER}:$(cat /run/secrets/qe_password.txt)@${DB_HOST}:${DB_PORT}/${DB_NAME}"
+        export DATABASE_URL="$$(/app/.venv/bin/python -c 'from quiz_engine.preparation.database import database_url_from_environment; print(database_url_from_environment().render_as_string(hide_password=False))')"
         exec /app/.venv/bin/uvicorn quiz_engine.app:app --host 0.0.0.0 --port 8000 --proxy-headers
+
+    environment:
+      DB_PASSWORD_FILE: /run/secrets/qe_password.txt
 
     secrets:
       - source: qe_password
         target: qe_password.txt
 
     networks:
-      - proxy
       - backend
 
-    labels:
-      - traefik.enable=true
-
-      # Router
-      - traefik.http.routers.quiz-engine.rule=Host(`quiz-engine.localhost`)
-      - traefik.http.routers.quiz-engine.entrypoints=websecure
-      - traefik.http.routers.quiz-engine.tls=true
-
-      # Service
-      - traefik.http.services.quiz-engine.loadbalancer.server.port=8000
 
 networks:
-  proxy:
-    external: true
   backend:
+    name: pg-carthographie_backend
     external: true
 
 secrets:

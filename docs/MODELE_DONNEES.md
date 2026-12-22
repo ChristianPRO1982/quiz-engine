@@ -84,3 +84,19 @@ La suppression d’un jeu, directe ou consécutive à la suppression du compte p
 ## Choix techniques à préciser lors de l’implémentation
 
 La configuration exacte des clés et des migrations, la manière de traiter une suppression de compte propagée depuis le référentiel externe, les formats des données de reprise et la coordination entre workers seront précisés avec le moteur. Avant de figer les migrations, vérifier les trois modes pris en charge, le refus des comptes locaux avec groupes partagés, les suppressions et cascades, l’absence d’écriture dans `users.users` et le fonctionnement avec un nom de schéma personnalisé.
+
+## Première migration de préparation
+
+La refonte utilise le schéma PostgreSQL `qe` par défaut et y tient son historique Alembic. PostgreSQL est administré en externe, y compris en autonome. Renseigner les paramètres `DB_SCHEME`, `DB_USER`, `DB_NAME`, `DB_HOST` et `DB_PORT` dans `.env`. Le mot de passe est lu dans le fichier désigné par `DB_PASSWORD_FILE` ou `DB_PASSWORD_FILE_HOST`. Docker Compose monte ce dernier comme secret. Le schéma et les modes `local` ou `shared` sont définis dans [config.ini](../config.ini). Depuis la racine du dépôt, après `uv sync --locked`, charger les variables de `.env` dans le shell puis exécuter :
+
+```sh
+uv run alembic upgrade head
+```
+
+Pour lire le SQL avant de l’appliquer, utiliser `uv run alembic upgrade head --sql`. Pour utiliser un autre fichier de configuration, ajouter `-x config=chemin/config.ini` avant `upgrade`. Aucune reprise de données historiques n’est prévue.
+
+Le schéma dédié doit être créé par l’administrateur PostgreSQL avant la migration. Le rôle de migration doit disposer des droits `USAGE` et `CREATE` sur ce schéma. En mode partagé, les tables de référence doivent exister et le rôle doit pouvoir référencer `users.users(id)` et, pour les groupes partagés, `common.g_groups(group_id)`. Les clés étrangères propagent la suppression d’un utilisateur partagé à son compte métier et à ses jeux, et la suppression d’un groupe à ses droits sur les jeux. Les modifications de mode sur un schéma installé nécessitent une migration explicite des données.
+
+La configuration d’une étape est stockée en JSONB par identifiant de champ, y compris les valeurs canoniques échangées sous `values`. La version de sa configuration et la version de sa dernière vérification sont enregistrées séparément.
+
+Les tests d’intégration se lancent avec `uv run pytest tests/test_preparation_database.py`. Fournir `QUIZ_PREPARATION_TEST_DATABASE_URL` pour une base dédiée dans laquelle le rôle de test peut créer les schémas temporaires, y compris `users`, `common` et `qe`.

@@ -49,11 +49,13 @@ Définir, avant le développement du moteur de préparation, la charte graphique
 
 Construire le socle technique et la préparation d’un jeu. Le moteur permet de créer, configurer, organiser et sauvegarder des étapes de jeu à partir de plugins conformes aux contrats. Il gère les données et les droits nécessaires à cette préparation. Les évolutions de la base sont livrées par migrations Alembic. Les textes d’interface du moteur et des plugins sont traduisibles au moyen de catalogues `.po` compilés.
 
+Le socle de persistance et la première migration sont en place. Les tests PostgreSQL couvrent les trois modes de stockage, la coexistence avec un autre schéma et l’enregistrement puis le rechargement d’un jeu avec ses étapes au niveau de la base. La validation du parcours de préparation reste à faire avec les services du moteur. Voir le [modèle de données](MODELE_DONNEES.md#première-migration-de-préparation).
+
 **Validation**
 
 - [ ] Un jeu et ses étapes configurées peuvent être enregistrés puis retrouvés.
 - [ ] Le moteur utilise les capacités déclarées par les plugins sans intégrer de règles propres à une activité.
-- [ ] Les migrations de la préparation fonctionnent sur PostgreSQL avec le schéma configuré et permettent de faire évoluer une base existante.
+- [x] Les migrations de la préparation fonctionnent sur PostgreSQL avec le schéma configuré et permettent de faire évoluer une base existante.
 - [ ] Les textes d’interface de la préparation sont traduisibles et les catalogues `.po` sont compilés pour l’exécution.
 
 ## 🚧 3. Développer le premier plugin

@@ -37,7 +37,7 @@ La stack visée fonctionne sans Node.js pour construire ou lancer l’applicatio
 
 ## Migrations et traductions
 
-Les évolutions du schéma PostgreSQL sont livrées sous forme de fichiers de migration Alembic versionnés avec le code. Les migrations permettent de faire évoluer une base existante dans l’ordre prévu et sont vérifiées sur un schéma personnalisé, y compris pour la table de suivi Alembic. La procédure de déploiement et le traitement des migrations historiques restent à définir.
+Les évolutions du schéma PostgreSQL sont livrées sous forme de fichiers de migration Alembic versionnés avec le code. Les migrations permettent de faire évoluer une base existante dans l’ordre prévu et sont vérifiées sur un schéma personnalisé, y compris pour la table de suivi Alembic. Aucune reprise des données historiques n’est prévue. PostgreSQL est administré en externe, y compris en mode autonome. Les paramètres de connexion sont configurés dans `.env` et le mot de passe est fourni par un secret fichier.
 
 Tous les textes d’interface fournis par le moteur et les plugins sont prévus pour la traduction, y compris les libellés, messages et erreurs affichés. Babel et gettext servent à extraire les messages et à maintenir des catalogues `.po`, compilés en `.mo` pour l’exécution. La sélection de langue et les paramètres de présentation sont communs aux interfaces. Les données saisies par les créateurs et les participants restent des contenus du jeu ou de la session, distincts des traductions de l’interface. Les langues initiales, les catalogues des plugins et les commandes de compilation de la refonte restent à préciser.
 
