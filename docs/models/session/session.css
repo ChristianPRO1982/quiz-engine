@@ -162,3 +162,94 @@ dialog input, dialog select { padding: 8px; width: 100%; }
     .player-answers .answer { padding: .6em; }
     .control-sidebar { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Section courante et parcours de la session. */
+.section-progress {
+    min-width: 0;
+    color: var(--session-ink);
+    font-family: system-ui, sans-serif;
+}
+.section-trail {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 8px;
+}
+.section-chip {
+    display: block;
+    padding: .55em .85em;
+    border: 1px solid var(--session-border);
+    border-radius: 4px;
+    background: var(--session-surface);
+    font-weight: 600;
+    transition: padding .22s ease, font-size .22s ease, opacity .22s ease;
+}
+.section-chip--current {
+    border-width: 2px;
+    font-weight: 750;
+}
+.section-progress--animated {
+    position: relative;
+    z-index: 1;
+    padding: 8px 12px 0;
+}
+.section-progress--animated .section-chip {
+    font-size: clamp(1.05rem, 3vw, 1.8rem);
+}
+.section-progress--animated.is-collapsing .section-chip--past {
+    opacity: 0;
+}
+.section-progress--animated.is-collapsing .section-chip--current {
+    font-size: 1rem;
+    padding: .25em .5em;
+}
+.section-progress--animated.is-collapsed .section-chip--past {
+    display: none;
+}
+.principal > .section-progress--animated {
+    position: absolute;
+    top: 0;
+    left: 0;
+    max-width: calc(100% - 115px);
+}
+.player > .section-progress--animated {
+    padding-top: 6px;
+}
+.player .section-progress--animated.is-collapsing .section-chip--current {
+    font-size: .75rem;
+    padding: .15em .4em;
+}
+.section-short-name { display: none; }
+.player .is-collapsed .section-full-name { display: none; }
+.player .is-collapsed .section-short-name { display: inline; }
+.section-progress--control {
+    margin-bottom: 12px;
+}
+.section-progress--control .section-trail {
+    gap: 6px;
+}
+.section-progress--control .section-chip {
+    background: var(--site-surface-strong);
+    color: var(--site-ink);
+    border-color: var(--site-line);
+    font-size: .95rem;
+    padding: .35em .65em;
+}
+.section-progress--control .section-chip--past {
+    background: var(--site-line);
+    color: var(--site-surface-strong);
+}
+.section-progress--control .section-chip--future {
+    opacity: .58;
+}
+@media (max-width: 600px) and (orientation: portrait) {
+    .section-progress--animated:not(.is-collapsed) .section-trail {
+        flex-direction: column;
+        align-content: flex-start;
+        max-height: 45dvh;
+        overflow-x: auto;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .section-chip { transition: none; }
+}

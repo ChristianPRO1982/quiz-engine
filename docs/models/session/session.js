@@ -1,5 +1,24 @@
 "use strict";
 
+for (const progress of document.querySelectorAll("[data-section-progress]")) {
+    const current = progress.querySelector("[data-section-name]");
+    if (document.body.classList.contains("player")) {
+        const name = current.dataset.sectionName;
+        const full = document.createElement("span");
+        const short = document.createElement("span");
+        full.className = "section-full-name";
+        full.textContent = name;
+        short.className = "section-short-name";
+        short.textContent = Array.from(name).slice(0, 5).join("");
+        short.setAttribute("aria-hidden", "true");
+        current.replaceChildren(full, short);
+    }
+    window.setTimeout(() => {
+        progress.classList.add("is-collapsing");
+        window.setTimeout(() => progress.classList.add("is-collapsed"), 220);
+    }, 1000);
+}
+
 const byId = (id) => document.getElementById(id);
 let previousOpener = null;
 

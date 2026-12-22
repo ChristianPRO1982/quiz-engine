@@ -2,6 +2,23 @@
 
 Quiz-Engine reprend les principes d’interface de Lyrics Slide Show et d’Animation Messe. Les deux projets servent de référence pour la barre verticale à gauche, le menu hamburger, la boîte de dialogue et l’organisation des thèmes. Les templates génériques de Quiz-Engine utilisent Jinja conformément à la [stack technique](STACK_TECHNIQUE.md).
 
+## Maquettes consultables
+
+Les maquettes HTML illustrent les choix de cette charte avec des données d’exemple. Ouvrir un fichier dans un navigateur permet de consulter son rendu. Le bouton **Explorer les maquettes**, placé en bas à droite, relie les six pages. Il est réservé à la démonstration et ne fait pas partie des interfaces prévues pour le site.
+
+| Maquette | Ce qu’elle illustre |
+| --- | --- |
+| [Sessions](models/normal/sessions.html) | Page d’entrée et accès pour rejoindre ou animer une session. |
+| [Jeux](models/normal/jeux.html) | Liste, recherche et dialogue de création d’un jeu. |
+| [Éditeur de jeu](models/normal/editeur.html) | Colonne d’étapes défilante, paramètres d’une étape et vue d’ensemble du jeu. |
+| [Écran principal](models/session/principal.html) | Vue partagée d’un exemple de QCM avec chronomètre et sections. |
+| [Écran de contrôle](models/session/controle.html) | Suivi de la session, sections, participants, contestations et commandes de l’animateur. |
+| [Écran joueur](models/session/joueur.html) | Panneau de QCM, barre de notifications, menu de participation et contestation. |
+
+Les pages de site et l’écran de contrôle utilisent les ressources du thème Normal. Les écrans principal et joueur appliquent le cadre simplifié décrit ci-dessous. Les exemples de sections des écrans principal et joueur se réduisent après une seconde, comme prévu pour la session. En mode portrait sur un smartphone, leur disposition initiale devient verticale.
+
+Les interactions sont locales à la maquette. La recherche, l’édition des exemples et les dialogues servent à parcourir les interfaces. Aucun jeu ni aucune session réelle ne sont créés ou modifiés. Le choix clair ou sombre de la maquette joueur est conservé par le navigateur lorsque son stockage local est disponible. Les changements apportés aux exemples de jeu ne sont pas conservés après rechargement.
+
 ## Navigation
 
 Les pages de préparation utilisent une barre verticale à gauche pour les accès directs. Le bouton hamburger de la barre ouvre le menu complet, qui affiche les libellés des entrées. Les icônes de la barre ont un libellé accessible. L’entrée active reste identifiable dans les deux présentations. Sur un écran étroit, le menu complet s’ouvre par-dessus le contenu.
@@ -57,6 +74,12 @@ Le composant suit les principes de `lyrics-slide-show/docs/popup_messagebox.md`.
 | Principal | Le template du plugin occupe presque tout l’écran. Le moteur réserve uniquement les éléments nécessaires à l’affichage partagé, dont le chronomètre lorsqu’il est prévu. |
 | De contrôle | La barre latérale et le menu hamburger du site restent disponibles. Le cadre de session permet à l’animateur de suivre le jeu et d’utiliser les commandes du moteur. |
 | Joueur | Une barre supérieure du moteur surplombe la zone réservée au template du plugin. Cette zone utilise le reste de l’espace disponible. |
+
+### Sections pendant la session
+
+Au début de l’affichage, les écrans principal et joueur montrent en grand les sections précédentes et la section courante dans des rectangles. Les rectangles s’organisent de gauche à droite et passent à la ligne si nécessaire. Sur un smartphone en portrait, ils s’organisent verticalement à gauche et passent en colonnes si nécessaire.
+
+Après une seconde, une courte animation réduit l’affichage à la section courante en haut à gauche. Sur l’écran joueur, elle est placée sous la barre du moteur et son texte est réduit aux cinq premiers caractères. Sur l’écran principal, elle reste un peu plus grande et son texte est complet. L’écran de contrôle présente en permanence une barre de toutes les sections au-dessus des informations de session, avec les sections passées plus foncées, la section courante et les suivantes grisées.
 
 ### Vue joueur
 

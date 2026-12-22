@@ -42,6 +42,7 @@ The project documentation is primarily in French:
 - [Technical stack](docs/STACK_TECHNIQUE.md) and [roadmap](docs/ROADMAP.md)
 - [Engine–plugin framing](docs/contracts/CADRAGE_ECHANGES.md) and [contracts](docs/contracts/README.md)
 - Historical plugin documentation: [slide](quiz_engine/plugins/slide/README.md) and [multiple choice](quiz_engine/plugins/mcq/README.md)
+- [Visual design and interactive mockups](docs/CHARTE_GRAPHIQUE.md#maquettes-consultables)
 - [Prototype and its instructions](rebuild/README.md)
 - [License](LICENSE)
 

@@ -6,9 +6,17 @@
   <meta name="color-scheme" content="light dark">
   <title>Écran principal · Maquette</title>
   <link rel="stylesheet" href="session.css">
+  <script src="session.js" defer></script>
   <link rel="stylesheet" href="../navigation-maquettes.css">
 </head>
 <body class="principal">
+  <div class="section-progress section-progress--animated" data-section-progress aria-label="Sections parcourues">
+    <div class="section-trail">
+      <span class="section-chip section-chip--past">Découverte</span>
+      <span class="section-chip section-chip--past">Le Système solaire</span>
+      <span class="section-chip section-chip--current" aria-current="step" data-section-name="Planètes">Planètes</span>
+    </div>
+  </div>
   <main class="principal-panel">
     <div class="timer" aria-label="Temps restant">00:18</div>
     <div class="question">
