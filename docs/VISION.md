@@ -57,6 +57,34 @@ Le moteur fournit le sas technique pour connecter un joueur à une partie en pr�
 
 L’animateur est la personne qui lance et pilote une partie. Un utilisateur ou un invité peut prendre ce rôle, dans les limites de ses droits. Les droits d’écriture sur un jeu et l’accès aux résultats d’une partie sont distincts.
 
+### Création et récupération d’un compte autonome
+
+En mode autonome, une personne peut créer son compte elle-même. Son profil comporte un pseudo unique sur le site, un nom et un prénom. Elle se connecte avec son pseudo ou son adresse e-mail si elle en a renseigné une. L’adresse e-mail est facultative et, lorsqu’elle est renseignée, unique sur le site. Elle n’est pas vérifiée par l’envoi d’un lien. Pour l’affichage dans les journaux et les sessions, la personne choisit entre son pseudo, son prénom, son prénom suivi de son nom, ou son nom suivi de son prénom. À la création, elle choisit une question secrète parmi cinq questions proposées et définit sa réponse. Au moment d’enregistrer le compte, une fenêtre de dialogue lui demande de confirmer sa question.
+
+Les cinq questions secrètes sont communes à toutes les installations. Elles sont choisies pour convenir à des contextes variés et être traduisibles. Leur formulation reste à définir.
+
+Une personne connectée peut modifier sa question secrète et sa réponse depuis son profil. Pour enregistrer ce changement, elle confirme la nouvelle réponse secrète.
+
+Une personne connectée peut supprimer elle-même son compte depuis son profil. Cette suppression entraîne celle des jeux dont elle est propriétaire, de leurs sessions et des données associées. Avant la suppression, l’interface présente ces conséquences et demande confirmation.
+
+En cas d’oubli du mot de passe, la récupération par la question secrète est privilégiée. Une réponse correcte permet de définir immédiatement un nouveau mot de passe. Sans être connectée, une personne peut aussi signaler sa demande à l’aide d’un bouton. La demande apparaît sur la page d’accueil des modérateurs, qui peuvent essayer de contacter la personne s’ils la connaissent, ou par e-mail si une adresse est renseignée. Ce recours est prévu pour les cas extrêmes. Les autres modalités de ces parcours et leur vérification restent à préciser.
+
+Pour la récupération par question secrète, deux réponses incorrectes entraînent une pause de cinq minutes. Une nouvelle réponse incorrecte entraîne ensuite une pause de quinze minutes. Une autre réponse incorrecte entraîne le blocage du compte et son signalement pour modération. Pendant ce blocage, son propriétaire ne peut pas se connecter, même avec son mot de passe habituel. Si le compte reste bloqué pendant 62 jours, il est supprimé définitivement. La prise en charge d’une demande ne suffit pas à arrêter ce délai : une action de modération consiste à débloquer le compte, avec ou sans mot de passe provisoire. Le suivi de la modération et les protections contre les abus restent à préciser avant l’implémentation.
+
+Une connexion réussie avec le mot de passe habituel, une récupération réussie par question secrète ou un déblocage par un modérateur remet à zéro le compteur des réponses secrètes incorrectes.
+
+Pour la connexion directe par pseudo ou e-mail et mot de passe, cinq mots de passe incorrects entraînent une pause de cinq minutes, puis cinq nouvelles erreurs entraînent une pause de quinze minutes. Après cinq erreurs supplémentaires, le compte est bloqué et signalé pour modération, selon les mêmes règles de déblocage et de suppression après 62 jours. La récupération par question secrète est indisponible pendant ce blocage.
+
+Une connexion réussie, une récupération réussie par question secrète ou un déblocage par un modérateur remet à zéro le compteur des mots de passe incorrects.
+
+Après vérification de l’identité du propriétaire, un modérateur peut débloquer le compte en le remettant à l’état normal ou en lui attribuant un mot de passe provisoire. Dans ce dernier cas, son remplacement est obligatoire à la prochaine connexion.
+
+En mode autonome, la récupération d’un compte est le seul cas dans lequel un modérateur peut voir l’adresse e-mail d’une autre personne. Cet accès lui permet de traiter la demande de récupération lorsque l’adresse est renseignée.
+
+Une connexion déléguée à un fournisseur comme Keycloak, avec gestion des e-mails, est préférable lorsqu’un tel service est disponible. Le mode autonome reste disponible.
+
+Le premier rôle de modérateur est attribué directement en SQL dans la base de données, aussi bien en local qu’en production. Un modérateur peut ensuite attribuer ce rôle à une autre personne disposant d’un compte connecté. Une attribution directe en base reste également possible.
+
 ### Propriété et modification des jeux
 
 Chaque jeu appartient à exactement un utilisateur. Plusieurs personnes connectées peuvent avoir le droit de modifier ce jeu. Le propriétaire modère ses propres jeux. Il peut inviter des personnes connectées à les modifier et révoquer leur accès. Le droit d’écriture laisse la propriété du jeu à son titulaire.
