@@ -50,6 +50,7 @@ Le modèle et le fonctionnement des groupes en mode autonome prennent pour réf�
 | --- | --- |
 | `plugin_catalog` | Identifiant technique stable, version déclarée, famille et état de validation. L’installation et la découverte du code relèvent du moteur et du déploiement. Une référence reste identifiable après la disparition du plugin pour signaler les jeux concernés. |
 | `game` | Un propriétaire obligatoire et les paramètres universels du jeu. Le transfert change le propriétaire. La suppression du compte propriétaire supprime ses jeux. |
+| `game_edit_lock` | Au plus un verrou de modification actif par jeu, avec son détenteur et les informations nécessaires au calcul de son expiration après inactivité. |
 | `game_stage` | Une étape appartient à un jeu. Sa position est unique dans ce jeu. Elle référence un plugin et porte sa configuration spécifique en JSONB ainsi que son état et sa version de vérification. |
 
 Un jeu peut avoir plusieurs étapes du même plugin. Le moteur gère l’ordre, les paramètres canoniques, les droits et l’état de vérification. Le plugin valide la signification de ses propres champs. Une mise à jour déclenche une nouvelle vérification selon le [contrat de configuration](contracts/engine-plugin_configure.md). La déclaration courante n’est pas recopiée dans chaque étape.

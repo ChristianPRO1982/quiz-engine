@@ -33,6 +33,18 @@ Le template de page fournit la navigation, le titre, une zone de contenu, un emp
 
 Un bouton en haut de la colonne ouvre une page d’ensemble. Cette page affiche la liste des étapes en grand et donne accès aux paramètres globaux du jeu. Le paramétrage individuel des étapes se fait dans l’éditeur.
 
+### Sauvegarde de l’éditeur
+
+L’utilisateur choisit dans ce navigateur entre la sauvegarde automatique et la sauvegarde explicite au moyen d’un interrupteur. Ce choix est une préférence propre au navigateur.
+
+Quel que soit le mode choisi, si des modifications ne sont pas encore sauvegardées, une tentative de navigation est interrompue et l’utilisateur est averti du risque de perte d’informations. Il peut revenir à l’éditeur ou confirmer son départ. En mode automatique, une sauvegarde encore en cours ou en échec ne doit pas être présentée comme achevée.
+
+### Modification simultanée d’un jeu
+
+Un verrou réserve la modification d’un jeu à un seul éditeur à la fois. Sa durée d’inactivité est configurable dans `config.ini` et vaut dix minutes par défaut. Toute activité sur les écrans de modification du jeu renouvelle le verrou, y compris la consultation, les clics, les modifications et les sauvegardes. Après cette durée sans activité, le verrou expire. Lorsque l’éditeur quitte volontairement les écrans de modification du jeu, le moteur libère immédiatement son verrou.
+
+Lorsqu’une personne demande à modifier le jeu, le moteur vérifie le verrou et peut libérer un verrou expiré à cette occasion. Aucune tâche planifiée n’est nécessaire pour cette vérification. Si un verrou actif empêche la modification, l’interface indique le temps restant avant son expiration.
+
 ## Thèmes
 
 La charte prévoit quatre thèmes, chacun en version claire et sombre, avec des styles CSS et des images dédiées. Les thèmes de référence dans les deux projets sont `normal`, `scout`, `taize` et `me†al`. Quiz-Engine reprend leurs couleurs et leurs icônes comme base. Les [feuilles CSS de référence](../quiz_engine/static/css/charter) et les [icônes](../quiz_engine/static/icons/ui) sont conservées dans le dépôt. Les icônes de navigation sont disponibles en 64 et 128 pixels dans les deux variantes. Pour **Sessions**, `animations.png` devient `sessions.png`. Pour **Jeux**, `songs.png` devient `games.png`. Ces icônes pourront être remplacées en gardant leurs noms.
