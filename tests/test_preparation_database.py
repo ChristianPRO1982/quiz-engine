@@ -147,6 +147,8 @@ def test_migration_and_game_round_trip(postgres, tmp_path, monkeypatch, users, g
         assert "alembic_version" in tables
         assert ("account_profile" in tables) == (users == "local")
         assert ("g_group_user" in tables) == (groups == "local")
+        assert ("account_credentials" in tables) == (users == "local")
+        assert ("account_moderation_event" in tables) == (users == "local")
         assert "game" not in sa.inspect(engine).get_table_names(schema="public")
 
         shared_id = uuid4() if users == "shared" else None

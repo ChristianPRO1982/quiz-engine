@@ -55,6 +55,8 @@ Un premier service de préparation et une migration du statut de validation des 
 
 Le service prépare aussi la suppression et le réordonnancement des étapes, sérialise l’acquisition des verrous et permet de réessayer la vérification après une erreur de plugin. Ces opérations doivent encore être raccordées aux parcours de l’application et éprouvées en intégration.
 
+Une migration prépare le stockage des comptes autonomes, des délais et des demandes de récupération. Les parcours d’authentification, de modération et de suppression restent à développer avant leur utilisation.
+
 **Validation**
 
 - [ ] Un jeu et ses étapes configurées peuvent être enregistrés puis retrouvés.
