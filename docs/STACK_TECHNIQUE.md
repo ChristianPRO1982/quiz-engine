@@ -9,6 +9,7 @@ L’application est conçue comme un monolithe modulaire Python, déployé sur u
 | Backend | Python, FastAPI, Uvicorn | API, sessions, permissions, orchestration et WebSockets |
 | Données persistantes | PostgreSQL, SQLAlchemy, Alembic | Comptes, jeux, droits, résultats conservés et migrations |
 | Frontend | HTML, CSS, JavaScript natif, Jinja2 | Pages du site, vues des plugins et interactions |
+| Internationalisation | gettext, fichiers PO et MO, Babel | Extraction, traduction, compilation et sélection de la langue |
 | Temps réel | WebSocket natif | Actions des participants et diffusion des changements |
 | Déploiement | Docker Compose, Traefik | Conteneurs, HTTPS et routage |
 | Dépendances et qualité | uv, pytest, coverage, Ruff | Dépendances reproductibles, tests et qualité du code |
@@ -33,6 +34,12 @@ Pour une question en direct, le moteur diffuse le panneau de réponse. Le naviga
 FastAPI prend en charge les WebSockets et Traefik les achemine en WSS avec HTTPS. [WebSockets avec FastAPI](https://fastapi.tiangolo.com/advanced/websockets/) · [WebSockets avec Traefik](https://doc.traefik.io/traefik/expose/overview/)
 
 La stack visée fonctionne sans Node.js pour construire ou lancer l’application. Playwright peut être utilisé pour les tests navigateur.
+
+## Migrations et traductions
+
+Les évolutions du schéma PostgreSQL sont livrées sous forme de fichiers de migration Alembic versionnés avec le code. Les migrations permettent de faire évoluer une base existante dans l’ordre prévu et sont vérifiées sur un schéma personnalisé, y compris pour la table de suivi Alembic. La procédure de déploiement et le traitement des migrations historiques restent à définir.
+
+Tous les textes d’interface fournis par le moteur et les plugins sont prévus pour la traduction, y compris les libellés, messages et erreurs affichés. Babel et gettext servent à extraire les messages et à maintenir des catalogues `.po`, compilés en `.mo` pour l’exécution. La sélection de langue et les paramètres de présentation sont communs aux interfaces. Les données saisies par les créateurs et les participants restent des contenus du jeu ou de la session, distincts des traductions de l’interface. Les langues initiales, les catalogues des plugins et les commandes de compilation de la refonte restent à préciser.
 
 ## Sessions en cours
 
