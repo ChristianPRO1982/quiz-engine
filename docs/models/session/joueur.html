@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Écran joueur · Maquette</title>
+  <link rel="stylesheet" href="session.css">
+  <script src="session.js" defer></script>
+  <link rel="stylesheet" href="../navigation-maquettes.css">
+</head>
+<body class="player">
+  <header class="player-bar" aria-label="Commandes de la partie">
+    <button class="bar-button menu-button" type="button" data-open="player-menu" aria-label="Ouvrir les paramètres" aria-controls="player-menu" aria-expanded="false">☰</button>
+    <button class="notification" type="button" data-open="notifications" aria-controls="notifications" aria-expanded="false"><span id="last-notification">À toi de répondre</span></button>
+    <button class="bar-button contest-button" id="contest" type="button" aria-pressed="false">Contester</button>
+  </header>
+  <main class="player-panel">
+    <section class="player-question" aria-labelledby="player-question-title">
+      <p class="question-number">Question 3</p>
+      <h1 id="player-question-title">Quelle planète est surnommée la planète rouge&nbsp;?</h1>
+      <p>Choisis une réponse.</p>
+    </section>
+    <div class="answers player-answers" aria-label="Choisir une réponse">
+      <button class="answer a" type="button" aria-pressed="false"><span>A</span> Vénus</button>
+      <button class="answer b" type="button" aria-pressed="false"><span>B</span> Mars</button>
+      <button class="answer c" type="button" aria-pressed="false"><span>C</span> Jupiter</button>
+      <button class="answer d" type="button" aria-pressed="false"><span>D</span> Neptune</button>
+    </div>
+  </main>
+  <dialog id="player-menu" aria-labelledby="player-menu-title">
+    <div class="dialog-header"><h2 id="player-menu-title">Paramètres</h2><button type="button" data-close aria-label="Fermer">×</button></div>
+    <form id="player-settings">
+      <label for="nickname">Pseudonyme</label><input id="nickname" value="Camille" maxlength="40" required>
+      <label for="appearance">Apparence du joueur</label>
+      <select id="appearance"><option value="auto">Défaut · navigateur</option><option value="light">Clair</option><option value="dark">Sombre</option></select>
+      <p>Les règles de conservation et de pseudonymisation sont accessibles à tout moment.</p>
+      <button type="button" data-open="privacy">Données de la partie</button>
+      <div class="dialog-actions"><button type="button" data-close>Annuler</button><button type="submit">Enregistrer</button></div>
+    </form>
+    <hr>
+    <button type="button" data-open="leave-first">Quitter la partie</button>
+  </dialog>
+  <dialog id="notifications" aria-labelledby="notifications-title">
+    <div class="dialog-header"><h2 id="notifications-title">Notifications</h2><button type="button" data-close aria-label="Fermer">×</button></div>
+    <ul id="notification-list"><li>À toi de répondre</li><li>La partie a commencé</li></ul>
+  </dialog>
+  <dialog id="privacy" aria-labelledby="privacy-title">
+    <div class="dialog-header"><h2 id="privacy-title">Données de la partie</h2><button type="button" data-close aria-label="Fermer">×</button></div>
+    <p>Les informations et les choix de conservation dépendent de la configuration de la session.</p>
+    <div class="dialog-actions"><button type="button" data-close>Fermer</button></div>
+  </dialog>
+  <dialog id="leave-first" aria-labelledby="leave-first-title">
+    <h2 id="leave-first-title">Quitter la partie&nbsp;?</h2>
+    <p>Tu risques de perdre ta participation en cours.</p>
+    <div class="dialog-actions"><button type="button" data-close>Rester</button><button type="button" data-open="leave-second">Continuer</button></div>
+  </dialog>
+  <dialog id="leave-second" aria-labelledby="leave-second-title">
+    <h2 id="leave-second-title">Confirmer le départ</h2>
+    <p>Veux-tu vraiment quitter cette partie et revenir au site&nbsp;?</p>
+    <div class="dialog-actions"><button type="button" data-close>Rester</button><a href="../normal/sessions.html">Quitter</a></div>
+  </dialog>
+  <details class="prototype-navigation">
+    <summary>Explorer les maquettes</summary>
+    <nav aria-label="Navigation entre les maquettes">
+      <p>Liens de démonstration propres aux maquettes.</p>
+      <ul>
+        <li><a href="../normal/sessions.html">Sessions</a></li>
+        <li><a href="../normal/jeux.html">Jeux</a></li>
+        <li><a href="../normal/editeur.html">Éditeur de jeu</a></li>
+        <li><a href="../session/principal.html">Écran principal</a></li>
+        <li><a href="../session/controle.html">Écran de contrôle</a></li>
+        <li><a href="../session/joueur.html" aria-current="page">Écran joueur</a></li>
+      </ul>
+    </nav>
+  </details>
+</body>
+</html>

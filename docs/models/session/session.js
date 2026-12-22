@@ -1,0 +1,83 @@
+"use strict";
+
+const byId = (id) => document.getElementById(id);
+let previousOpener = null;
+
+function openDialog(dialog, opener) {
+    const current = document.querySelector("dialog[open]");
+    if (current) current.close();
+    if (previousOpener?.hasAttribute("aria-expanded")) {
+        previousOpener.setAttribute("aria-expanded", "false");
+    }
+    previousOpener = opener;
+    if (opener?.hasAttribute("aria-expanded")) opener.setAttribute("aria-expanded", "true");
+    dialog.showModal();
+}
+
+for (const opener of document.querySelectorAll("[data-open]")) {
+    opener.addEventListener("click", () => openDialog(byId(opener.dataset.open), opener));
+}
+for (const dialog of document.querySelectorAll("dialog")) {
+    dialog.addEventListener("close", () => {
+        if (previousOpener?.hasAttribute("aria-expanded")) {
+            previousOpener.setAttribute("aria-expanded", "false");
+        }
+    });
+}
+for (const closer of document.querySelectorAll("[data-close]")) {
+    closer.addEventListener("click", () => closer.closest("dialog").close());
+}
+
+const lastNotification = byId("last-notification");
+function notify(message) {
+    if (!lastNotification) return;
+    lastNotification.textContent = message;
+    const item = document.createElement("li");
+    item.textContent = message;
+    byId("notification-list").prepend(item);
+}
+
+if (byId("contest")) {
+    const contest = byId("contest");
+    contest.addEventListener("click", () => {
+        const active = contest.getAttribute("aria-pressed") !== "true";
+        contest.setAttribute("aria-pressed", String(active));
+        contest.textContent = active ? "Annuler" : "Contester";
+        notify(active ? "Contestation signalée" : "Contestation annulée");
+    });
+
+    for (const answer of document.querySelectorAll(".player-answers button")) {
+        answer.addEventListener("click", () => {
+            for (const other of document.querySelectorAll(".player-answers button")) {
+                other.setAttribute("aria-pressed", String(other === answer));
+            }
+            notify("Réponse prise en compte");
+        });
+    }
+
+    const appearance = byId("appearance");
+    try {
+        appearance.value = localStorage.getItem("quiz-player-appearance") || "auto";
+    } catch { appearance.value = "auto"; }
+    function applyAppearance() {
+        document.documentElement.dataset.playerAppearance = appearance.value;
+    }
+    applyAppearance();
+    byId("player-settings").addEventListener("submit", (event) => {
+        event.preventDefault();
+        try { localStorage.setItem("quiz-player-appearance", appearance.value); } catch { /* Local preview */ }
+        applyAppearance();
+        byId("player-menu").close();
+        notify("Paramètres enregistrés pour cet aperçu");
+    });
+}
+
+if (byId("next-panel")) {
+    byId("next-panel").addEventListener("click", () => {
+        byId("control-feedback").textContent = "Dans cet aperçu, le panneau suivant n’est pas chargé.";
+    });
+    byId("confirm-skip").addEventListener("click", () => {
+        byId("skip-stage").close();
+        byId("control-feedback").textContent = "Dans cet aperçu, aucune étape n’est réellement passée.";
+    });
+}

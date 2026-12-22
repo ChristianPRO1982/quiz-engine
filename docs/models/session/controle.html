@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Contrôle de la session · Maquette</title>
+  <link rel="stylesheet" href="../../../quiz_engine/static/css/charter/normal.css">
+  <link rel="stylesheet" href="../normal/maquettes.css">
+  <link rel="stylesheet" href="session.css">
+  <script src="session.js" defer></script>
+  <link rel="stylesheet" href="../navigation-maquettes.css">
+</head>
+<body class="control">
+  <div class="site-shell">
+    <nav class="site-nav-rail" aria-label="Navigation principale">
+      <button class="site-nav-image-button" type="button" data-open="navigation" aria-label="Ouvrir le menu" aria-controls="navigation" aria-expanded="false">
+        <picture><source media="(prefers-color-scheme: dark)" srcset="../../../quiz_engine/static/icons/ui/normal/64/dark/hamburger.png"><img src="../../../quiz_engine/static/icons/ui/normal/64/light/hamburger.png" width="36" height="36" alt=""></picture>
+      </button>
+      <div class="site-nav-group">
+        <a href="../normal/sessions.html" aria-label="Sessions" title="Sessions" aria-current="page"><picture><source media="(prefers-color-scheme: dark)" srcset="../../../quiz_engine/static/icons/ui/normal/64/dark/sessions.png"><img src="../../../quiz_engine/static/icons/ui/normal/64/light/sessions.png" width="36" height="36" alt=""></picture></a>
+        <a href="../normal/jeux.html" aria-label="Jeux" title="Jeux"><picture><source media="(prefers-color-scheme: dark)" srcset="../../../quiz_engine/static/icons/ui/normal/64/dark/games.png"><img src="../../../quiz_engine/static/icons/ui/normal/64/light/games.png" width="36" height="36" alt=""></picture></a>
+      </div>
+    </nav>
+    <div class="site-workspace">
+      <main class="site-panel site-main-panel mock-page control-page">
+        <header class="site-main-heading page-heading control-heading">
+          <div><p class="control-eyebrow">Session en cours</p><h1>Le ciel et les planètes</h1><p>Code de participation&nbsp;: <strong>COSMOS</strong></p></div>
+          <div class="control-actions"><button class="site-action" type="button" data-open="skip-stage">Passer l’étape</button><button class="site-action" id="next-panel" type="button">Panneau suivant</button></div>
+        </header>
+        <div class="control-grid">
+          <section class="mock-section control-stage" aria-labelledby="stage-title">
+            <div class="control-section-heading"><div><p class="control-eyebrow">Étape 3 sur 9 · QCM</p><h2 id="stage-title">La planète rouge</h2></div><span class="live-status">En cours</span></div>
+            <h3>Quelle planète est surnommée la planète rouge&nbsp;?</h3>
+            <p>Réponses reçues</p><div class="progress-label"><strong>8 sur 12</strong><span>participants attendus</span></div>
+            <progress value="8" max="12">8 sur 12</progress>
+            <div class="control-options"><span>A · Vénus</span><span>B · Mars</span><span>C · Jupiter</span><span>D · Neptune</span></div>
+          </section>
+          <aside class="control-sidebar">
+            <section class="mock-section" aria-labelledby="players-title">
+              <h2 id="players-title">Participants <span class="count">12</span></h2>
+              <p>En jeu</p>
+              <ul class="players"><li>Camille</li><li>Alex</li><li>Sam</li><li>Léa</li></ul>
+              <details><summary>Voir les autres participants</summary><ul class="players"><li>Lou</li><li>Max</li><li>Charlie</li><li>Noa</li><li>Jules</li><li>Éli</li><li>Robin</li><li>Alix</li></ul></details>
+            </section>
+            <section class="mock-section" aria-labelledby="contests-title">
+              <h2 id="contests-title">Contestations</h2>
+              <p><strong>1</strong> contestation pour cette étape</p>
+              <details><summary>Voir les joueurs</summary><p>Camille</p></details>
+            </section>
+          </aside>
+        </div>
+        <p id="control-feedback" class="control-feedback" role="status"></p>
+      </main>
+    </div>
+  </div>
+  <dialog id="navigation" aria-labelledby="navigation-title">
+    <div class="dialog-header"><h2 id="navigation-title">Navigation</h2><button type="button" data-close aria-label="Fermer">×</button></div>
+    <nav class="dialog-links"><a href="../normal/sessions.html">Sessions</a><a href="../normal/jeux.html">Jeux</a></nav>
+  </dialog>
+  <dialog id="skip-stage" aria-labelledby="skip-title">
+    <h2 id="skip-title">Passer cette étape&nbsp;?</h2>
+    <p>Les notes et scores de cette étape seront perdus, y compris ceux déjà reçus.</p>
+    <div class="dialog-actions"><button type="button" data-close>Annuler</button><button id="confirm-skip" type="button">Passer l’étape</button></div>
+  </dialog>
+  <details class="prototype-navigation">
+    <summary>Explorer les maquettes</summary>
+    <nav aria-label="Navigation entre les maquettes">
+      <p>Liens de démonstration propres aux maquettes.</p>
+      <ul>
+        <li><a href="../normal/sessions.html">Sessions</a></li>
+        <li><a href="../normal/jeux.html">Jeux</a></li>
+        <li><a href="../normal/editeur.html">Éditeur de jeu</a></li>
+        <li><a href="../session/principal.html">Écran principal</a></li>
+        <li><a href="../session/controle.html" aria-current="page">Écran de contrôle</a></li>
+        <li><a href="../session/joueur.html">Écran joueur</a></li>
+      </ul>
+    </nav>
+  </details>
+</body>
+</html>
