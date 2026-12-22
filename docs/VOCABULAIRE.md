@@ -22,6 +22,8 @@ Ce glossaire rassemble les termes retenus pour le cadrage de quiz-engine. La [vi
 | **Étape de jeu** | Élément du parcours préparé à partir d’un plugin, avec sa propre configuration. Une question, une slide et un podium peuvent être des étapes. |
 | **Question** | Étape qui recueille une ou plusieurs réponses. Toutes les étapes ne sont pas des questions. |
 | **Sauvegarde du jeu** | Enregistrement du jeu et de ses modifications pour les futures sessions. |
+| **Export d’un jeu** | Fichier JSON versionné contenant les données nécessaires à la reconstruction du jeu, sans données de participation, résultats ni droits d’accès. |
+| **Import d’un jeu** | Création ou mise à jour d’un jeu à partir d’un fichier JSON compatible, après vérification par le moteur et les plugins concernés. |
 | **Session** | Exécution concrète d’un jeu, avec ses paramètres de lancement, ses participations et son propre état. Le jeu peut être lancé dans plusieurs sessions. |
 | **Partie** | Libellé affiché par défaut pour une session. Le créateur peut choisir un autre libellé parmi ceux configurés pour le site. |
 | **Libellé de session** | Terme choisi pour désigner la session dans l’interface. L’administrateur configure la liste et le genre grammatical des termes. La session conserve son libellé au lancement. |

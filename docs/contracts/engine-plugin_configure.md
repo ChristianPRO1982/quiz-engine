@@ -86,3 +86,37 @@ Si un plugin ne répond pas pendant la vérification, la sauvegarde du jeu reste
 Lorsqu’une configuration enregistrée devient incompatible avec une nouvelle version, le moteur peut demander au plugin une version corrigée automatiquement. Le moteur lui transmet un objet contenant la configuration sauvegardée dans `configuration` et la version du plugin à laquelle elle correspond dans `previous_version`. La conversion suit les règles du plugin. Le moteur vérifie la configuration proposée avec la nouvelle version avant de remplacer les données sauvegardées.
 
 Si le plugin ne propose aucune correction ou si la correction échoue à la vérification, le moteur conserve la configuration sauvegardée. Le moteur indique l’étape en orange et y affiche les erreurs disponibles pour permettre au créateur de corriger les champs manuellement. Le jeu reste bloqué au lancement tant que sa configuration est incompatible.
+
+
+## Portabilité des jeux et assistance à la préparation
+
+### Responsabilités et contenu
+
+Le moteur définit un format d’échange JSON commun, documenté, versionné et évolutif. Le format d’export est accepté par l’import pour une version et des plugins compatibles. Il décrit toutes les données nécessaires à la reconstruction fonctionnelle du jeu indépendamment de l’instance source : métadonnées et paramètres universels, étapes de jeu dans l’ordre, identifiants et versions des plugins utilisés, configurations et contenus propres à leurs activités. Les slides, questions, choix de réponse et règles de notation figurent dans les données du plugin concerné lorsque l’activité en a besoin. Les données propres aux plugins restent opaques pour le moteur.
+
+L’export ne comprend ni données utilisateurs ou identité du propriétaire, ni droits d’accès, historiques de sessions ou résultats des participants. Les données produites par une session ne font pas partie du jeu exporté. Les contenus nécessaires à la reconstruction qui dépendent de ressources externes ou de fichiers doivent être traités par le format ; leur représentation et leur portabilité restent à définir.
+
+Le moteur orchestre l’export et l’import, vérifie le format global et sa version, identifie les plugins requis et contrôle leur disponibilité et leur compatibilité. Chaque plugin fournit le contrat de ses données et vérifie leur validité métier. Le moteur ne déduit pas la signification d’une question ni ses règles de notation.
+
+### Import et protection du jeu
+
+L’import propose la création d’un jeu ou la mise à jour d’un jeu existant. L’utilisateur doit disposer des droits nécessaires à l’opération. La mise à jour respecte le verrou de modification du jeu. Le fichier ne transmet ni propriété ni droits : une mise à jour conserve ceux du jeu cible et les règles usuelles de propriété s’appliquent à une création.
+
+Avant toute modification durable, le moteur vérifie la structure JSON, la version du format et les plugins requis, puis demande aux plugins concernés de valider leurs données. Les erreurs sont explicites et identifient le problème et, lorsque possible, l’étape ou le champ concerné. Si la lecture, une vérification, un plugin ou l’enregistrement échoue, aucune modification partielle du jeu existant ne subsiste. Les modalités de prise en charge d’un plugin indisponible ou dévalidé et des versions incompatibles restent à définir.
+
+Cette validation préalable à l’import est distincte de la sauvegarde ordinaire d’un jeu incomplet dans l’éditeur. Un import ne remplace pas un jeu existant en cas d’échec. La façon de proposer une éventuelle correction avant une nouvelle tentative reste à définir.
+
+### Prompt pour un LLM externe
+
+Le moteur génère un prompt global à partir de la version du format, des contraintes et des plugins disponibles sur l’instance. Chaque plugin fournit les informations nécessaires à la compréhension et à la production de ses données, notamment leur structure, leurs contraintes et leurs règles métier utiles. Le mécanisme de fourniture, les versions compatibles et le contenu exact de ces informations restent à spécifier dans le contrat du plugin.
+
+Pour créer un jeu, le prompt donne au LLM les éléments nécessaires à la production d’un JSON directement importable à partir des instructions de l’utilisateur. Pour modifier un jeu, l’utilisateur exporte son JSON, transmet le fichier et le prompt au LLM de son choix, formule ses demandes puis importe le JSON obtenu. Le moteur vérifie à nouveau tout fichier importé, quelle que soit son origine. La génération du prompt ne nécessite ni intégration à une API de LLM ni clé, abonnement ou fournisseur particulier.
+
+### Décisions à préciser
+
+- Structure exacte du fichier, version initiale, politique d’évolution et de migration entre versions.
+- Représentation des ressources nécessaires au jeu, notamment fichiers et liens externes, et conditions de leur portabilité.
+- Définition de la compatibilité des versions de plugins, traitement des plugins absents ou dévalidés et conversions possibles.
+- Autorisations d’export et de création par import, ainsi que devenir des références entre étapes lors d’une mise à jour.
+- Contrat précis des informations fournies par les plugins pour le prompt, et comportement lorsqu’elles sont absentes ou incomplètes.
+- Messages d’erreur et parcours de correction, limites de taille, ainsi que coordination transactionnelle avec le verrou et les autres modifications.

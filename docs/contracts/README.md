@@ -13,7 +13,7 @@ Les échanges d’identification et de configuration disposent d’[interfaces e
 | Contrat | Moment |
 | --- | --- |
 | [Identifier un plugin](engine-plugin_identify.md) | Au démarrage, pour découvrir et vérifier la déclaration du plugin. |
-| [Configurer une étape de jeu](engine-plugin_configure.md) | À l’édition et à la vérification d’une étape de jeu. |
+| [Configurer une étape de jeu](engine-plugin_configure.md) | À l’édition et à la vérification d’une étape de jeu. Le contrat cadre aussi la [portabilité des jeux et l’assistance à la préparation](engine-plugin_configure.md#portabilité-des-jeux-et-assistance-à-la-préparation). |
 
 ## Session
 

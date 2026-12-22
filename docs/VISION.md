@@ -108,6 +108,14 @@ Pour un formulaire lancé en réel, le responsable du traitement détermine la b
 
 La **sauvegarde du jeu** enregistre sa préparation et ses modifications pour les futures sessions. La **conservation des résultats** désigne les données d’une session gardées après sa clôture, selon les choix et les règles applicables.
 
+## Portabilité et assistance à la préparation
+
+Un utilisateur autorisé pourra exporter un jeu complet dans un fichier JSON indépendant de son instance, puis l’importer pour créer un jeu ou mettre à jour un jeu existant. Le fichier contient les informations nécessaires au fonctionnement du jeu, notamment son parcours ordonné et les configurations des plugins. Il exclut les données des utilisateurs, les droits d’accès, les historiques de sessions et les résultats des participants. L’export du jeu est distinct des exports de résultats d’une session.
+
+Quiz-engine pourra fournir un prompt permettant de créer ou de modifier ce fichier avec un LLM externe. Le prompt décrit le format, les contraintes et les plugins disponibles sur l’instance. L’utilisateur choisit son outil et transmet lui-même les données nécessaires. Le JSON peut aussi être modifié manuellement. Aucun accès à une API de LLM, aucune clé API, aucun abonnement ni fournisseur particulier ne sont requis par Quiz-engine.
+
+Le moteur orchestre le format, les validations et la génération du prompt. Chaque plugin décrit et vérifie ses propres données. Les exigences d’import et d’export sont précisées dans le [contrat de configuration](contracts/engine-plugin_configure.md#portabilité-des-jeux-et-assistance-à-la-préparation).
+
 ## Vocabulaire technique et affichage
 
 Le modèle technique distingue le **jeu** et ses **étapes de jeu** de la **session** et de ses **étapes de session**. Au lancement, la session utilise une copie figée du jeu sauvegardé.

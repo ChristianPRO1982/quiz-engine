@@ -100,6 +100,16 @@ Tester et corriger en profondeur le déroulement complet, notamment les arrivée
 
 La base obtenue permet ensuite de développer d’autres plugins et d’éprouver leur autonomie. Les tests et corrections accompagnent chaque étape et les phases 4 et 6 consacrent un temps d’intégration et de débogage.
 
+## 🚧 Portabilité des jeux et assistance à la préparation
+
+Définir et implémenter le format JSON versionné, l’export et l’import de jeux, ainsi que la génération d’un prompt pour un LLM externe selon le [contrat de portabilité](contracts/engine-plugin_configure.md#portabilité-des-jeux-et-assistance-à-la-préparation). Ce chantier pourra s’appuyer sur le moteur de préparation et les contrats des plugins disponibles. Son placement précis reste à déterminer selon les retours d’intégration.
+
+**Validation**
+
+- [ ] Un jeu compatible peut être exporté puis importé sur une autre instance pour créer ou mettre à jour un jeu.
+- [ ] Une erreur d’import est signalée sans modification partielle du jeu existant.
+- [ ] Le prompt reflète le format et les plugins disponibles, sans intégration directe à un fournisseur de LLM.
+
 ## 🚧 Après la base du moteur
 
 - [ ] Développer un plugin Oui/Non après la slide afin d’éprouver les interactions et les réponses en direct.
