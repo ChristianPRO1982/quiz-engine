@@ -71,6 +71,8 @@ En cas d’oubli du mot de passe, la récupération par la question secrète est
 
 Pour la récupération par question secrète, deux réponses incorrectes entraînent une pause de cinq minutes. Une nouvelle réponse incorrecte entraîne ensuite une pause de quinze minutes. Une autre réponse incorrecte entraîne le blocage du compte et son signalement pour modération. Pendant ce blocage, son propriétaire ne peut pas se connecter, même avec son mot de passe habituel. Si le compte reste bloqué pendant 62 jours, il est supprimé définitivement. La prise en charge d’une demande ne suffit pas à arrêter ce délai : une action de modération consiste à débloquer le compte, avec ou sans mot de passe provisoire. Le suivi de la modération et les protections contre les abus restent à préciser avant l’implémentation.
 
+La suppression après 62 jours de blocage est effectuée automatiquement dès que possible, sans intervention d’un modérateur.
+
 Une connexion réussie avec le mot de passe habituel, une récupération réussie par question secrète ou un déblocage par un modérateur remet à zéro le compteur des réponses secrètes incorrectes.
 
 Pour la connexion directe par pseudo ou e-mail et mot de passe, cinq mots de passe incorrects entraînent une pause de cinq minutes, puis cinq nouvelles erreurs entraînent une pause de quinze minutes. Après cinq erreurs supplémentaires, le compte est bloqué et signalé pour modération, selon les mêmes règles de déblocage et de suppression après 62 jours. La récupération par question secrète est indisponible pendant ce blocage.
@@ -78,6 +80,18 @@ Pour la connexion directe par pseudo ou e-mail et mot de passe, cinq mots de pas
 Une connexion réussie, une récupération réussie par question secrète ou un déblocage par un modérateur remet à zéro le compteur des mots de passe incorrects.
 
 Après vérification de l’identité du propriétaire, un modérateur peut débloquer le compte en le remettant à l’état normal ou en lui attribuant un mot de passe provisoire. Dans ce dernier cas, son remplacement est obligatoire à la prochaine connexion.
+
+Avant le déblocage, une fenêtre de dialogue demande au modérateur de confirmer son action.
+
+Le site génère le mot de passe provisoire dans un format facile à retaper, par exemple une suite de lettres majuscules comme `ADPQDMNE`. Le choix précis de sa longueur et de son alphabet reste à définir. Le modérateur le transmet par ses propres moyens, notamment par e-mail s’il dispose d’une adresse ou directement à la personne qu’il connaît.
+
+Le site conserve pendant trois mois une trace du déblocage indiquant le modérateur qui l’a effectué, le moment de l’action et si un mot de passe provisoire a été attribué.
+
+En mode autonome, le modérateur doit connaître la personne pour vérifier son identité. Une adresse e-mail, si elle existe, peut faciliter les échanges. Ce mode convient principalement à une petite communauté dont les membres peuvent se reconnaître.
+
+La page d’accueil des modérateurs affiche le nombre de comptes bloqués. Leur liste est accessible sur une page dédiée. Pour chaque compte, elle présente le pseudo, le nom, le prénom et le motif du blocage, ainsi qu’un bouton permettant d’afficher l’adresse e-mail dans une fenêtre de dialogue lorsqu’elle existe.
+
+Chaque compte bloqué comporte aussi un encadré rectangulaire indiquant la date limite de suppression et le temps restant. La partie gauche de l’encadré est remplie proportionnellement au temps écoulé depuis le blocage ; le reste est transparent. Par exemple, lorsque 40 % des 62 jours se sont écoulés, 40 % de la largeur est remplie.
 
 En mode autonome, la récupération d’un compte est le seul cas dans lequel un modérateur peut voir l’adresse e-mail d’une autre personne. Cet accès lui permet de traiter la demande de récupération lorsque l’adresse est renseignée.
 

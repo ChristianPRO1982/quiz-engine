@@ -34,6 +34,8 @@ To run the current experiment, follow the [prototype instructions](rebuild/READM
 
 The proposed stack is Python, FastAPI, Uvicorn, PostgreSQL, SQLAlchemy and Alembic, with HTML, CSS, native JavaScript, Jinja2 and WebSockets. PostgreSQL is required for the target architecture. Docker Compose and Traefik are planned for deployment; uv, pytest, coverage and Ruff support dependencies and quality. See the [technical stack](docs/STACK_TECHNIQUE.md) for the architecture and remaining decisions. The repository also contains historical [SQL migration documentation](db/migrations/sql/README.md); do not apply it to the prototype database without following the relevant implementation's instructions.
 
+The planned standalone account mode is intended for small communities whose moderators know their members. For larger communities, use a dedicated identity provider such as Keycloak with email management.
+
 ## Documentation
 
 The project documentation is primarily in French:
