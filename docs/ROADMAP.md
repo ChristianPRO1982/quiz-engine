@@ -17,7 +17,7 @@ Formaliser les premiers contrats sous forme d’interfaces et d’objets Python,
 - [x] Vérifier la cohérence du cadrage et des contrats existants, notamment les familles, les panneaux, les contestations, les résultats et la reprise ; harmoniser le vocabulaire.
 - [x] Corriger les contradictions et placer chaque règle dans le contrat approprié, sans multiplier les copies ni remettre en cause les décisions déjà prises. Distinguer les points nécessitant un arbitrage des choix techniques qui peuvent être proposés directement.
 - [x] Formaliser en priorité l’identification et la configuration des plugins : déclaration, catalogue des familles, paramètres, vérification et erreurs.
-- [x] Examiner les interfaces et objets Python existants, puis formaliser les contrats de préparation en interfaces et objets Python accompagnés de tests contractuels, en réutilisant l’existant lorsqu’il convient à la refonte.
+- [x] Examiner les interfaces et objets Python existants, puis formaliser les contrats de préparation en interfaces et objets Python accompagnés de tests contractuels, en conservant les éléments autonomes qui satisfont les contrats de la refonte.
 - [x] Identifier et harmoniser les échanges de session ; les affiner après les premiers retours d’intégration sans attendre qu’ils soient tous définitifs pour commencer la préparation.
 
 **Validation**
@@ -51,21 +51,24 @@ Construire le socle technique et la préparation d’un jeu. Le moteur permet de
 
 **Travail à réaliser**
 
-Les cases cochées correspondent aux éléments indiqués et vérifiés à ce stade. Une première interface existe pour plusieurs parcours ; leur finalisation reste ouverte tant que toutes leurs règles et vérifications ne sont pas satisfaites. Le premier plugin slide reste prévu à l’étape 3.
+Cette étape construit un moteur sans plugin livré. Les tests peuvent utiliser des doublures pour vérifier les contrats. Le premier plugin slide reste prévu à l’étape 3. Les cases cochées au niveau du service signalent le code présent dans le nouveau socle. Les vérifications PostgreSQL et les parcours via la nouvelle interface sont suivis séparément.
+
+- [x] Retirer l’application historique et le prototype. Créer un point d’entrée FastAPI et un accueil Jinja2 propres à la refonte.
+- [ ] Raccorder les services de préparation et de comptes à une nouvelle API et construire leurs interfaces selon les maquettes validées.
 
 **Persistance et données**
 
 - [x] Mettre en place les modèles et les migrations Alembic du socle de préparation, avec un schéma PostgreSQL configurable et les modes de stockage prévus.
-- [x] Vérifier les migrations et leur évolution sur PostgreSQL, notamment avec un schéma personnalisé et une base contenant un autre schéma.
+- [ ] Rejouer les tests des migrations Alembic du nouveau socle sur PostgreSQL, avec un schéma personnalisé et une base contenant un autre schéma.
 - [x] Préparer le stockage des comptes autonomes, des délais de récupération et des traces de modération.
 - [ ] Compléter et vérifier les migrations supplémentaires nécessaires aux fonctionnalités restantes, y compris l’évolution d’une base existante.
 
 **Comptes et accès**
 
-- [x] Créer un compte autonome et vérifier ses identifiants avec Argon2 au niveau du service et de l’API ; conserver les compteurs d’erreurs et les pauses.
-- [x] Prévoir la récupération par question secrète, la demande d’aide, le déblocage par un modérateur et le mot de passe provisoire au niveau du service et de l’API.
+- [x] Créer un compte autonome et vérifier ses identifiants avec Argon2 au niveau du service ; conserver les compteurs d’erreurs et les pauses.
+- [x] Prévoir la récupération par question secrète, la demande d’aide, le déblocage par un modérateur et le mot de passe provisoire au niveau du service.
 - [x] Traiter en mode autonome l’expiration des mots de passe provisoires, la suppression des comptes restés bloqués et l’expiration des traces de modération, au démarrage puis périodiquement.
-- [x] Relier les points d’accès de préparation à l’identité authentifiée et refuser les comptes locaux désactivés, bloqués ou dont la session a été invalidée.
+- [ ] Relier les points d’accès de préparation à l’identité authentifiée et refuser les comptes locaux désactivés, bloqués ou dont la session a été invalidée.
 - [ ] Terminer les parcours de profil, de modification des informations et de la question secrète, et de suppression volontaire du compte avec confirmation.
 - [ ] Finaliser le parcours de connexion en plusieurs temps, les cas d’erreur et de récupération, ainsi que l’attribution du rôle de modérateur.
 - [ ] Vérifier de bout en bout les parcours de comptes, de récupération, de modération et leurs droits dans le navigateur.
@@ -73,28 +76,30 @@ Les cases cochées correspondent aux éléments indiqués et vérifiés à ce st
 
 **Jeux, droits et étapes**
 
-- [x] Créer un jeu et lister ceux accessibles à un compte dans le service et l’API, selon la propriété et les droits individuels ou de groupe.
+- [x] Créer un jeu et lister ceux accessibles à un compte dans le service, selon la propriété et les droits individuels ou de groupe.
 - [x] Attribuer et révoquer un droit individuel de contribution au niveau du service pour le propriétaire ou un modérateur.
-- [x] Enregistrer, recharger, réordonner et supprimer des étapes dans le service et l’API, avec contrôle des droits et du verrou.
+- [x] Enregistrer, recharger, réordonner et supprimer des étapes dans le service, avec contrôle des droits et du verrou.
 - [x] Calculer dans le service un état de jeu à partir de la disponibilité des plugins et de la vérification des étapes.
 - [ ] Construire la vue d’ensemble et les réglages globaux du jeu, notamment les paramètres universels et les règles de cohérence prévues par la vision.
 - [ ] Raccorder la gestion des contributeurs et des droits de groupe aux interfaces, ainsi que les parcours de propriété et de transfert prévus.
 - [ ] Finaliser l’éditeur selon la charte : navigation, affichage des états et erreurs, champs canoniques et conditionnels, verrou configurable et indication de son expiration.
 - [ ] Ajouter le choix entre sauvegarde automatique et explicite, conserver cette préférence dans le navigateur et protéger les modifications non sauvegardées.
-- [ ] Vérifier le parcours complet de préparation, sauvegarde et rechargement dans le navigateur avec un plugin conforme.
+- [ ] Vérifier le parcours complet de préparation, sauvegarde et rechargement dans le navigateur avec une doublure conforme aux contrats.
 
 **Plugins et contrats**
 
-- [x] Découvrir les plugins de préparation au démarrage, valider leurs déclarations et synchroniser le catalogue lorsque PostgreSQL est configuré.
+- [x] Découvrir les plugins de préparation au démarrage, valider leurs déclarations et raccorder la synchronisation du catalogue au démarrage avec PostgreSQL.
+- [ ] Vérifier sur PostgreSQL la synchronisation du catalogue au démarrage et le marquage des étapes après un changement de version.
 - [x] Marquer les étapes pour vérification lorsqu’une version de plugin change et préserver la configuration enregistrée si une correction proposée échoue.
-- [x] Exposer à l’éditeur les déclarations, les descriptions de configuration et les erreurs de vérification des plugins.
+- [ ] Exposer à l’éditeur les déclarations, les descriptions de configuration et les erreurs de vérification des plugins.
 - [ ] Permettre à un modérateur de valider ou dévalider un plugin et de consulter ou relancer les vérifications des jeux concernés.
 - [ ] Appliquer les délais de réponse configurables et gérer les plugins indisponibles ou dévalidés conformément aux contrats, tout en permettant la sauvegarde prévue.
 - [ ] Vérifier les options canoniques, les valeurs par défaut et les sources de choix avec les familles et modes de jeu prévus.
 
 **Interfaces et traductions**
 
-- [x] Compiler les catalogues PO du moteur lors de la construction de l’image Docker.
+- [x] Prévoir la compilation des catalogues .po dans le Dockerfile et vérifier la commande de compilation.
+- [ ] Vérifier la compilation des catalogues lors de la construction de l’image Docker du nouveau socle.
 - [ ] Rendre traduisibles tous les textes des interfaces de préparation, y compris les messages, erreurs et textes fournis par les plugins, et compiler leurs catalogues pour l’exécution.
 - [ ] Finaliser les composants et templates selon la [charte graphique](CHARTE_GRAPHIQUE.md), puis vérifier les parcours, l’accessibilité et la reconnexion dans le navigateur.
 
@@ -102,7 +107,7 @@ Les cases cochées correspondent aux éléments indiqués et vérifiés à ce st
 
 - [ ] Un jeu et ses étapes configurées peuvent être enregistrés puis retrouvés.
 - [ ] Le moteur utilise les capacités déclarées par les plugins sans intégrer de règles propres à une activité.
-- [x] Les migrations de la préparation fonctionnent sur PostgreSQL avec le schéma configuré et permettent de faire évoluer une base existante.
+- [ ] Les migrations de la préparation fonctionnent sur PostgreSQL avec le schéma configuré et permettent de faire évoluer une base existante.
 - [ ] Les textes d’interface de la préparation sont traduisibles et les catalogues `.po` sont compilés pour l’exécution.
 
 ## 🚧 3. Développer le premier plugin

@@ -19,7 +19,6 @@ class Entry:
 
 
 def test_invalid_preparation_plugin_blocks_application(monkeypatch):
-    monkeypatch.setenv("AUTH_MODE", "dev")
     monkeypatch.setattr(
         "quiz_engine.preparation.registry.entry_points", lambda **kwargs: [Entry()]
     )
@@ -28,7 +27,6 @@ def test_invalid_preparation_plugin_blocks_application(monkeypatch):
 
 
 def test_application_exposes_discovered_preparation_plugins(monkeypatch):
-    monkeypatch.setenv("AUTH_MODE", "dev")
     monkeypatch.setattr(
         "quiz_engine.preparation.registry.entry_points", lambda **kwargs: []
     )

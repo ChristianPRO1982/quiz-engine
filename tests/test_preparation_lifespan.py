@@ -30,7 +30,6 @@ def test_catalog_is_synchronized_on_startup(postgres, tmp_path, monkeypatch):  #
     config = Config("alembic.ini")
     config.cmd_opts = Namespace(x=[f"config={path}"])
     config.attributes["database_url"] = url
-    monkeypatch.setenv("AUTH_MODE", "dev")
     monkeypatch.setenv("DB_PASSWORD_FILE", "unused")
     app_module = import_module("quiz_engine.app")
     monkeypatch.setattr(app_module.DatabaseSettings, "load", lambda *args: settings)

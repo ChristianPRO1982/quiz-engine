@@ -8,8 +8,6 @@ Ce modèle conceptuel et relationnel décrit les données dont le moteur a besoi
 | --- | --- |
 | cARThographie, DDL fourni pour `users.users` | L’UUID `id` est la clé primaire et la référence des appartenances. Le DDL fourni prévaut sur la copie de `db/users/sql.sql`. |
 | cARThographie, DDL fourni pour `common` | `g_groups`, `g_group_user` et `g_group_user_ask_to_join` portent les groupes, les appartenances et les demandes d’adhésion. Le DDL fourni prévaut sur la copie de `db/common/sql.sql` pour ces trois tables. |
-| Quiz-engine, `db/migrations/sql/` | Les migrations historiques distinguent déjà utilisateurs, jeux, sessions, joueurs, réponses et résultats. Le schéma fixe et l’historique de résultats immuables ne conviennent pas directement à la refonte. |
-| Quiz-engine, `rebuild/livequiz/schema.sql` | Le prototype QCM persiste les résultats dans son propre schéma. Il ne couvre pas les relations de préparation, de collaboration ou de reprise du moteur cible. |
 
 ## Contrat des tables partagées
 

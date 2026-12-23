@@ -1,43 +1,23 @@
 services:
   quiz-engine:
-    container_name: quiz-engine
     build: .
     restart: unless-stopped
-
-    # for DEV
     ports:
-      - "8000:8000"
-
-    env_file:
-      - .env
-
-    # Required on Linux so DB_HOST=host.docker.internal resolves from container.
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
-
-    command:
-      - /bin/sh
-      - -ec
-      - |
-        export DATABASE_URL="$$(/app/.venv/bin/python -c 'from quiz_engine.preparation.database import database_url_from_environment; print(database_url_from_environment().render_as_string(hide_password=False))')"
-        exec /app/.venv/bin/uvicorn quiz_engine.app:app --host 0.0.0.0 --port 8000 --proxy-headers
-
+      - "127.0.0.1:8000:8000"
+    env_file: .env
     environment:
       DB_PASSWORD_FILE: /run/secrets/qe_password.txt
-
     secrets:
       - source: qe_password
         target: qe_password.txt
-
     networks:
       - backend
 
-
 networks:
   backend:
-    name: pg-carthographie_backend
+    name: ${DB_NETWORK:-pg-carthographie_backend}
     external: true
 
 secrets:
   qe_password:
-    file: ${DB_PASSWORD_FILE_HOST}
+    file: ${DB_PASSWORD_FILE_HOST:?Renseigner le chemin du fichier secret}
