@@ -161,3 +161,57 @@ msgstr "Choose French"
 
 msgid "Choisir l’anglais"
 msgstr "Choose English"
+
+msgid "Favoris"
+msgstr "Favorites"
+
+msgid "Tous"
+msgstr "All"
+
+msgid "Favori"
+msgstr "Favorite"
+
+msgid "Page"
+msgstr "Page"
+
+msgid "Mon compte"
+msgstr "My account"
+
+msgid "Filtrer les jeux"
+msgstr "Filter games"
+
+msgid "Propriétaire"
+msgstr "Owner"
+
+msgid "Visibilité"
+msgstr "Visibility"
+
+msgid "Public"
+msgstr "Public"
+
+msgid "Privé"
+msgstr "Private"
+
+msgid "Titre ou description"
+msgstr "Title or description"
+
+msgid "Tri"
+msgstr "Sort"
+
+msgid "Likes puis titre"
+msgstr "Likes, then title"
+
+msgid "Titre puis likes"
+msgstr "Title, then likes"
+
+msgid "Aucun jeu dans cette liste."
+msgstr "No games in this list."
+
+msgid "Pages des jeux"
+msgstr "Game pages"
+
+msgid "Précédent"
+msgstr "Previous"
+
+msgid "Suivant"
+msgstr "Next"

@@ -113,13 +113,17 @@ Une connexion déléguée à un fournisseur comme Keycloak, avec gestion des e-m
 
 Le premier rôle de modérateur est attribué directement en SQL dans la base de données, aussi bien en local qu’en production. Un modérateur peut ensuite attribuer ce rôle à une autre personne disposant d’un compte connecté. Une attribution directe en base reste également possible.
 
+### Catalogue des jeux
+
+La liste publique affiche les jeux publics des membres et des groupes ouverts. Un membre voit aussi les jeux auxquels il a accès par propriété ou partage, et un modérateur peut consulter les jeux privés. Un favori est personnel et reste enregistré si le jeu cesse d’être accessible. À la fin d’une session, le moteur pourra enregistrer un like par joueur pour cette session.
+
 ### Propriété et modification des jeux
 
-Chaque jeu appartient à exactement un utilisateur. Plusieurs personnes connectées peuvent avoir le droit de modifier ce jeu. Le propriétaire modère ses propres jeux. Il peut inviter des personnes connectées à les modifier et révoquer leur accès. Le droit d’écriture laisse la propriété du jeu à son titulaire.
+Chaque jeu appartient à un seul membre ou à un seul groupe. Les membres du groupe propriétaire peuvent modifier ses jeux, et ses responsables gèrent leurs droits et leur transfert. Plusieurs personnes connectées peuvent avoir le droit de modifier ce jeu. Le propriétaire modère ses propres jeux. Il peut inviter des personnes connectées à les modifier et révoquer leur accès. Le droit d’écriture laisse la propriété du jeu à son titulaire.
 
-Le propriétaire peut transférer son jeu à un autre utilisateur. Une fois le transfert effectué, le destinataire devient l’unique propriétaire et le transfert est irrévocable.
+Le propriétaire membre ou un responsable du groupe propriétaire peut transférer le jeu à un membre. Une fois le transfert effectué, le destinataire devient l’unique propriétaire et le transfert est irrévocable.
 
-La suppression du compte du propriétaire entraîne la suppression de tous les jeux qui lui appartiennent, y compris ceux que d’autres personnes peuvent modifier. La suppression d’un jeu entraîne celle de toutes ses sessions, de leurs résultats conservés et des données associées.
+La suppression du compte ou du groupe propriétaire entraîne la suppression de tous les jeux qui lui appartiennent, y compris ceux que d’autres personnes peuvent modifier. La suppression d’un jeu entraîne celle de toutes ses sessions, de leurs résultats conservés et des données associées.
 
 ## Participation
 

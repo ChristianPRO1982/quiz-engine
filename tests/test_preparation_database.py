@@ -18,6 +18,7 @@ from quiz_engine.preparation.database import (
 from quiz_engine.preparation.models import (
     Account,
     Game,
+    GameFavorite,
     GameGroupGrant,
     GameStage,
     Group,
@@ -134,6 +135,28 @@ def test_migration_and_game_round_trip(postgres, tmp_path, monkeypatch, users, g
                 "(plugin_id, version, family, available) "
                 "VALUES ('existing', '1', 'presentation', true)"
             )
+        shared_id = uuid4() if users == "shared" else None
+        legacy_owner_id, legacy_game_id = uuid4(), uuid4()
+        with engine.begin() as connection:
+            if shared_id:
+                connection.execute(
+                    sa.text("INSERT INTO users.users (id) VALUES (:id)"),
+                    {"id": shared_id},
+                )
+            connection.execute(
+                sa.text(
+                    f"INSERT INTO {schema}.account (id, shared_user_id) "
+                    "VALUES (:id, :shared_id)"
+                ),
+                {"id": legacy_owner_id, "shared_id": shared_id},
+            )
+            connection.execute(
+                sa.text(
+                    f"INSERT INTO {schema}.game (id, owner_id, title) "
+                    "VALUES (:id, :owner, 'Legacy')"
+                ),
+                {"id": legacy_game_id, "owner": legacy_owner_id},
+            )
         command.upgrade(alembic, "head")
         with engine.connect() as connection:
             assert (
@@ -151,15 +174,13 @@ def test_migration_and_game_round_trip(postgres, tmp_path, monkeypatch, users, g
         assert ("account_moderation_event" in tables) == (users == "local")
         assert "game" not in sa.inspect(engine).get_table_names(schema="public")
 
-        shared_id = uuid4() if users == "shared" else None
-        if shared_id:
-            with admin.begin() as connection:
-                connection.execute(
-                    sa.text("INSERT INTO users.users (id) VALUES (:id)"),
-                    {"id": shared_id},
-                )
         with Session(engine, expire_on_commit=False) as session:
-            owner = Account(shared_user_id=shared_id)
+            owner = session.get(Account, legacy_owner_id)
+            legacy = session.get(Game, legacy_game_id)
+            assert legacy.owner_id == owner.id
+            assert legacy.owner_group_id is None
+            assert legacy.is_public is False
+            assert legacy.like_count == 0
             plugin = PluginCatalog(plugin_id="sample", version="1", family="slide")
             group = Group(name=schema)
             session.add_all([owner, plugin, group])
@@ -174,6 +195,22 @@ def test_migration_and_game_round_trip(postgres, tmp_path, monkeypatch, users, g
                 session.delete(membership)
                 session.flush()
                 assert session.execute(sa.select(GroupJoinRequest)).first() is None
+
+            group_game = Game(owner_group_id=group.group_id, title="Jeu du groupe")
+            session.add(group_game)
+            session.flush()
+            session.add(GameFavorite(account_id=owner.id, game_id=group_game.id))
+            session.flush()
+            group_game_id = group_game.id
+
+            for fields in (
+                {},
+                {"owner_id": owner.id, "owner_group_id": group.group_id},
+                {"owner_id": owner.id, "like_count": -1},
+            ):
+                with pytest.raises(sa.exc.IntegrityError), session.begin_nested():
+                    session.add(Game(title="Invalid", **fields))
+                    session.flush()
 
             game = Game(
                 owner_id=owner.id,
@@ -222,6 +259,8 @@ def test_migration_and_game_round_trip(postgres, tmp_path, monkeypatch, users, g
                 "0",
             ]
             assert session.execute(sa.select(GameGroupGrant)).first() is None
+            assert session.get(Game, group_game_id) is None
+            assert session.get(GameFavorite, (owner_id, group_game_id)) is None
             if shared_id:
                 assert (
                     session.scalar(

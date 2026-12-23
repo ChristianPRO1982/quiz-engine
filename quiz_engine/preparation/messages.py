@@ -1,6 +1,11 @@
 """Translatable messages rendered by the preparation client."""
 
 PREPARATION_MESSAGES = (
+    "Favoris",
+    "Tous",
+    "Favori",
+    "Page",
+    "Mon compte",
     "Abandonner les modifications de cette étape ?",
     "Aucune étape",
     "Ce compte est bloqué. Demande de l’aide dans la rubrique Mot de passe oublié.",

@@ -58,15 +58,16 @@ uv run pre-commit run --all-files
 
 ### Migrations et lancement
 
-Avec PostgreSQL et le réseau externe disponibles :
+Lorsque PostgreSQL et le réseau externe sont disponibles, reconstruire l’image avant d’appliquer les migrations. Le Dockerfile copie les fichiers Alembic dans l’image lors de la construction.
 
 ```bash
+docker compose build quiz-engine
 docker compose run --rm quiz-engine alembic upgrade head
-docker compose up -d
+docker compose up -d quiz-engine
 docker compose exec quiz-engine alembic current
 ```
 
-`upgrade head` applique les migrations manquantes dans l’ordre. `current` indique la révision installée ; `docker compose exec quiz-engine alembic heads` affiche la révision disponible dans l’image. Elles doivent correspondre. L’historique Alembic se trouve dans le schéma configuré.
+`upgrade head` applique les migrations manquantes dans l’ordre. Démarrer le service une fois la migration réussie. La révision installée, affichée par `alembic current`, doit correspondre à la révision disponible dans l’image, affichée par `docker compose exec quiz-engine alembic heads`. L’historique Alembic se trouve dans le schéma configuré.
 
 L’application locale répond sur [http://localhost:8000](http://localhost:8000). Pour consulter les journaux ou arrêter le conteneur :
 

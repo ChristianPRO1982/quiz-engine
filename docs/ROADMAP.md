@@ -62,6 +62,7 @@ Cette étape construit un moteur sans plugin livré et valide uniquement le mode
 - [x] Rejouer les tests des migrations Alembic du nouveau socle sur PostgreSQL, avec un schéma personnalisé et une base contenant un autre schéma.
 - [x] Préparer le stockage des comptes autonomes, des délais de récupération et des traces de modération.
 - [ ] Compléter et vérifier les migrations supplémentaires nécessaires aux fonctionnalités restantes, y compris l’évolution d’une base existante.
+- [x] Ajouter la migration du catalogue pour la propriété par un membre ou un groupe, la visibilité, les favoris et le compteur de likes.
 
 **Comptes et accès**
 
@@ -82,6 +83,8 @@ Cette étape construit un moteur sans plugin livré et valide uniquement le mode
 - [x] Calculer dans le service un état de jeu à partir de la disponibilité des plugins et de la vérification des étapes.
 - [x] Construire les réglages du jeu, dont la visibilité du score, le mode de note, le libellé de session et les permissions de conservation et d’envoi. Signaler une restitution finale placée avant une autre étape.
 - [ ] Finaliser la vue d’ensemble du jeu selon la charte.
+- [x] Mettre en place le catalogue paginé avec recherche, tri mémorisé et filtres Tous, Favoris et groupes.
+- [ ] Raccorder le recueil des likes à la fin des sessions.
 - [x] Raccorder la gestion des contributeurs et des droits de groupe aux interfaces, ainsi que les parcours de propriété et de transfert prévus.
 - [ ] Finaliser l’éditeur selon la charte : navigation, affichage des états et erreurs, champs canoniques et conditionnels, verrou configurable et indication de son expiration.
 - [x] Ajouter le choix entre sauvegarde automatique et explicite, conserver cette préférence dans le navigateur et protéger les modifications non sauvegardées.

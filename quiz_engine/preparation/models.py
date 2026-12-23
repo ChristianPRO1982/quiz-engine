@@ -165,6 +165,10 @@ class Game(PreparationBase):
     __tablename__ = "game"
     __table_args__ = (
         sa.CheckConstraint(
+            "(owner_id IS NULL) <> (owner_group_id IS NULL)", name="exactly_one_owner"
+        ),
+        sa.CheckConstraint("like_count >= 0", name="like_count_nonnegative"),
+        sa.CheckConstraint(
             "score_mode IN ('score_default', 'grade_default', 'grade_only')",
             name="score_mode",
         ),
@@ -179,7 +183,13 @@ class Game(PreparationBase):
     )
 
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
-    owner_id: Mapped[UUID] = mapped_column(app_fk("account.id"), index=True)
+    owner_id: Mapped[UUID | None] = mapped_column(app_fk("account.id"), index=True)
+    owner_group_id: Mapped[int | None] = mapped_column(
+        sa.ForeignKey(f"{GROUP_SCHEMA}.g_groups.group_id", ondelete="CASCADE"),
+        index=True,
+    )
+    is_public: Mapped[bool] = mapped_column(server_default=sa.false())
+    like_count: Mapped[int] = mapped_column(server_default="0")
     title: Mapped[str]
     description: Mapped[str | None] = mapped_column(sa.Text)
     session_label: Mapped[str] = mapped_column(server_default="partie")
@@ -198,6 +208,15 @@ class Game(PreparationBase):
         cascade="all, delete-orphan",
         passive_deletes=True,
         back_populates="game",
+    )
+
+
+class GameFavorite(PreparationBase):
+    __tablename__ = "game_favorite"
+
+    account_id: Mapped[UUID] = mapped_column(app_fk("account.id"), primary_key=True)
+    game_id: Mapped[UUID] = mapped_column(
+        app_fk("game.id"), primary_key=True, index=True
     )
 
 

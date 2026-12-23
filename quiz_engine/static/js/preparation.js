@@ -78,7 +78,18 @@ function button(label, action) {
   return node;
 }
 
-let libraryGames = [];
+let libraryGroups = [];
+let libraryConnected = false;
+let libraryFilter = "all";
+let libraryPage = 1;
+let libraryRequest = 0;
+let librarySearchTimer;
+const librarySort = byId("game-sort");
+try {
+  if (localStorage.getItem("qe-catalog-sort") === "title") librarySort.value = "title";
+} catch {
+  // Browser storage is optional.
+}
 let game;
 let catalogue = [];
 let editing;
@@ -134,20 +145,105 @@ async function loadLibrary() {
   draft = false;
   show("library", true);
   show("editor", false);
-  libraryGames = await api("/games");
-  renderLibrary();
+  renderLibraryFilters();
+  await renderLibrary();
 }
 
-function renderLibrary() {
-  const query = byId("game-search").value.trim().toLocaleLowerCase();
-  byId("games").replaceChildren(...libraryGames.filter((item) => item.title.toLocaleLowerCase().includes(query)).map((item) => {
-    const li = element("li");
-    li.append(button(item.title, () => openGame(item.id)));
-    return li;
+function renderLibraryFilters() {
+  const filters = libraryConnected
+    ? [["favorites", tr("Favoris")], ...libraryGroups.map((group) => [String(group.id), group.name])]
+    : [];
+  filters.push(["all", tr("Tous")]);
+  byId("game-filters").replaceChildren(...filters.map(([filter, label]) => {
+    const control = button(label, async () => {
+      libraryFilter = filter;
+      libraryPage = 1;
+      for (const candidate of byId("game-filters").children) {
+        candidate.setAttribute("aria-pressed", String(candidate === control));
+      }
+      await renderLibrary();
+    });
+    control.setAttribute("aria-pressed", String(filter === libraryFilter));
+    return control;
   }));
 }
 
-byId("game-search").addEventListener("input", renderLibrary);
+async function renderLibrary() {
+  const request = ++libraryRequest;
+  const isGroup = !["all", "favorites"].includes(libraryFilter);
+  const params = new URLSearchParams({
+    query: byId("game-search").value.trim(),
+    scope: isGroup ? "group" : libraryFilter,
+    sort: librarySort.value,
+    page: libraryPage,
+  });
+  if (isGroup) params.set("group_id", libraryFilter);
+  let result;
+  try {
+    result = await api("/catalog?" + params);
+  } catch (error) {
+    if (request === libraryRequest) throw error;
+    return;
+  }
+  if (request !== libraryRequest || byId("library").hidden) return;
+  if (!result.items.length && libraryPage > 1) {
+    libraryPage -= 1;
+    return renderLibrary();
+  }
+  byId("games").replaceChildren(...result.items.map((item) => {
+    const row = element("li");
+    const content = element("div");
+    content.append(item.can_open ? button(item.title, () => openGame(item.id)) : element("strong", item.title));
+    if (item.description) content.append(element("p", item.description));
+    row.append(content);
+    const actions = element("div");
+    actions.classList.add("prep-actions");
+    actions.append(element("span", `♥ ${item.like_count}`));
+    if (libraryConnected) {
+      const favorite = button(item.favorite ? "★" : "☆", async () => {
+        favorite.disabled = true;
+        try {
+          await api(`/games/${item.id}/favorite?enabled=${!item.favorite}`, "PUT");
+          await renderLibrary();
+        } finally {
+          favorite.disabled = false;
+        }
+      });
+      favorite.setAttribute("aria-label", `${tr("Favori")} · ${item.title}`);
+      favorite.setAttribute("aria-pressed", String(item.favorite));
+      actions.append(favorite);
+    }
+    row.append(actions);
+    return row;
+  }));
+  show("games-empty", !result.items.length);
+  show("games-pagination", libraryPage > 1 || result.has_next);
+  byId("games-page").textContent = `${tr("Page")} ${libraryPage}`;
+  byId("games-previous").disabled = libraryPage === 1;
+  byId("games-next").disabled = !result.has_next;
+}
+
+byId("game-search").addEventListener("input", () => {
+  clearTimeout(librarySearchTimer);
+  ++libraryRequest;
+  libraryPage = 1;
+  librarySearchTimer = setTimeout(handle(renderLibrary), 200);
+});
+librarySort.addEventListener("change", handle(async () => {
+  try {
+    localStorage.setItem("qe-catalog-sort", librarySort.value);
+  } catch {
+    // The sort still applies on this page.
+  }
+  libraryPage = 1;
+  await renderLibrary();
+}));
+for (const [id, delta] of [["games-previous", -1], ["games-next", 1]]) {
+  byId(id).addEventListener("click", handle(async () => {
+    libraryPage += delta;
+    await renderLibrary();
+  }));
+}
 
 async function loadCatalogue(moderator) {
   catalogue = await api("/plugins");
@@ -173,10 +269,20 @@ async function start() {
     setConnection(false);
     show("anonymous", true);
     show("connected", false);
+    libraryConnected = false;
+    libraryGroups = [];
+    libraryFilter = "all";
+    libraryPage = 1;
+    show("create-game-open", false);
     if (error.status !== 401) throw error;
+    await loadLibrary();
     return;
   }
   setConnection(true);
+  libraryConnected = true;
+  libraryFilter = "favorites";
+  libraryPage = 1;
+  show("create-game-open", true);
   byId("account-name").textContent = profile.name;
   show("anonymous", false);
   show("connected", true);
@@ -247,7 +353,11 @@ for (const id of ["create-game-close", "create-game-cancel"]) {
 submit("creation", async (values) => {
   let created;
   try {
-    created = await api("/games", "POST", values);
+    created = await api("/games", "POST", {
+      title: values.title,
+      owner_group_id: values.owner_group_id ? Number(values.owner_group_id) : null,
+      is_public: values.is_public === "true",
+    });
   } catch (error) {
     byId("create-game-error").textContent = error.message;
     return;
@@ -581,6 +691,9 @@ submit("contributors", async ({username, action}) => {
 
 async function loadGroups() {
   const groups = await api("/groups");
+  libraryGroups = groups;
+  const ownerOptions = [{id: "", name: tr("Mon compte")}, ...groups];
+  byId("game-owner").replaceChildren(...ownerOptions.map((owner) => new Option(owner.name, owner.id)));
   byId("group-list").replaceChildren(...groups.map((group) => element("li", group.name)));
   for (const id of ["group-members", "group-access"]) {
     byId(id).elements.group.replaceChildren(...groups.map((group) => {
@@ -595,6 +708,7 @@ submit("groups", async (data) => {
   await api("/groups", "POST", data);
   byId("groups").reset();
   await loadGroups();
+  renderLibraryFilters();
   notify(tr("Groupe créé."));
 });
 submit("group-members", async ({group, username, action}) => {

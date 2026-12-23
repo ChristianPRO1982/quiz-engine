@@ -104,3 +104,13 @@ Le schéma dédié doit être créé par l’administrateur PostgreSQL avant la 
 La configuration d’une étape est stockée en JSONB par identifiant de champ, y compris les valeurs canoniques échangées sous `values`. La version de sa configuration et la version de sa dernière vérification sont enregistrées séparément.
 
 Les tests d’intégration se lancent avec `uv run pytest tests/test_preparation_database.py`. Fournir `QUIZ_PREPARATION_TEST_DATABASE_URL` pour une base dédiée dans laquelle le rôle de test peut créer les schémas temporaires, y compris `users`, `common` et `qe`.
+
+## Migration du catalogue des jeux
+
+La révision `20261223_06` impose un propriétaire unique par jeu. `game.owner_id` référence un compte et `game.owner_group_id` référence un groupe du schéma configuré. La suppression du propriétaire entraîne celle du jeu et de ses données liées.
+
+Les jeux existants conservent leur propriétaire et leurs droits. Ils sont initialisés en privé et à zéro like. La colonne `is_public` utilise une valeur privée en base pour les écritures qui omettent ce champ. Le choix public proposé à la création sera transmis explicitement par l’application.
+
+La table `game_favorite` associe un compte à un jeu. Un retrait de droit conserve le favori en base. La suppression du compte ou du jeu efface l’association. Le compteur `like_count` reste positif ou nul. Le recueil des likes sera intégré au moteur de session.
+
+Le retour à la révision précédente exige de réattribuer les jeux appartenant à des groupes à des comptes. Il supprime la visibilité enregistrée, les favoris et les compteurs de likes.

@@ -20,8 +20,10 @@ from quiz_engine.preparation.models import (
     Game,
     GameContributor,
     GameEditLock,
+    GameFavorite,
     GameGroupGrant,
     GameStage,
+    Group,
     GroupMembership,
     PluginCatalog,
 )
@@ -77,17 +79,139 @@ def misplaced_final_stages(game: Game, registry: PreparationRegistry) -> list[UU
     return result
 
 
-def create_game(session: Session, actor_id: UUID, title: str) -> Game:
-    """Create a game belonging to an existing account."""
+def create_game(
+    session: Session,
+    actor_id: UUID,
+    title: str,
+    *,
+    owner_group_id: int | None = None,
+    is_public: bool = False,
+) -> Game:
+    """Create a game owned by the account or by one of its groups."""
     title = title.strip()
     if not title:
         raise ValueError("Game title is required")
     if session.get(Account, actor_id) is None:
         raise AccessDenied("Account not found")
-    game = Game(owner_id=actor_id, title=title)
+    if (
+        owner_group_id is not None
+        and session.get(GroupMembership, (owner_group_id, actor_id)) is None
+    ):
+        raise AccessDenied("Group membership required")
+    game = Game(
+        owner_id=actor_id if owner_group_id is None else None,
+        owner_group_id=owner_group_id,
+        title=title,
+        is_public=is_public,
+    )
     session.add(game)
     session.flush()
     return game
+
+
+def manages_game(session: Session, game: Game, actor_id: UUID) -> bool:
+    if game.owner_id == actor_id:
+        return True
+    if game.owner_group_id is None:
+        return False
+    member = session.get(GroupMembership, (game.owner_group_id, actor_id))
+    return member is not None and member.is_group_admin
+
+
+def public_game():
+    open_owner = sa.exists().where(
+        Group.group_id == Game.owner_group_id, Group.status == "open"
+    )
+    return sa.and_(Game.is_public, sa.or_(Game.owner_id.is_not(None), open_owner))
+
+
+def catalog_game_access(actor_id: UUID | None, *, moderator: bool):
+    if actor_id is None:
+        return sa.false()
+    if moderator:
+        return sa.true()
+    group_ids = sa.select(GroupMembership.group_id).where(
+        GroupMembership.member_id == actor_id
+    )
+    contributor = sa.exists().where(
+        GameContributor.game_id == Game.id, GameContributor.account_id == actor_id
+    )
+    group_grant = sa.exists().where(
+        GameGroupGrant.game_id == Game.id, GameGroupGrant.group_id.in_(group_ids)
+    )
+    return sa.or_(
+        Game.owner_id == actor_id,
+        Game.owner_group_id.in_(group_ids),
+        contributor,
+        group_grant,
+    )
+
+
+def catalog_visibility(actor_id: UUID | None, *, moderator: bool):
+    return sa.or_(public_game(), catalog_game_access(actor_id, moderator=moderator))
+
+
+def catalog_page(
+    session: Session,
+    actor_id: UUID | None,
+    *,
+    moderator: bool,
+    favorites_only: bool,
+    group_id: int | None,
+    query: str,
+    sort: str,
+    page: int,
+) -> dict:
+    favorite = sa.exists().where(
+        GameFavorite.game_id == Game.id, GameFavorite.account_id == actor_id
+    )
+    statement = sa.select(
+        Game.id,
+        Game.title,
+        Game.description,
+        Game.like_count,
+        favorite.label("favorite"),
+        sa.func.coalesce(
+            catalog_game_access(actor_id, moderator=moderator), sa.false()
+        ).label("can_open"),
+    ).where(catalog_visibility(actor_id, moderator=moderator))
+    if favorites_only:
+        if actor_id is None:
+            raise AccessDenied("Authentication required")
+        statement = statement.where(favorite)
+    if group_id is not None:
+        if (
+            actor_id is None
+            or session.get(GroupMembership, (group_id, actor_id)) is None
+        ):
+            raise AccessDenied("Group membership required")
+        statement = statement.where(
+            sa.or_(
+                Game.owner_group_id == group_id,
+                sa.exists().where(
+                    GameGroupGrant.game_id == Game.id,
+                    GameGroupGrant.group_id == group_id,
+                ),
+            )
+        )
+    if query := query.strip():
+        statement = statement.where(
+            sa.or_(
+                Game.title.icontains(query, autoescape=True),
+                Game.description.icontains(query, autoescape=True),
+            )
+        )
+    title = sa.func.lower(Game.title)
+    likes = Game.like_count.desc()
+    order = (title, likes) if sort == "title" else (likes, title)
+    rows = (
+        session.execute(
+            statement.order_by(*order, Game.id).offset((page - 1) * 50).limit(51)
+        )
+        .mappings()
+        .all()
+    )
+    return {"items": [dict(row) for row in rows[:50]], "has_next": len(rows) > 50}
 
 
 def set_contributor(
@@ -103,7 +227,7 @@ def set_contributor(
     if game is None:
         raise LookupError("Game not found")
     is_moderator = session.get(AccountRole, (actor_id, "moderator")) is not None
-    if game.owner_id != actor_id and not is_moderator:
+    if not manages_game(session, game, actor_id) and not is_moderator:
         raise AccessDenied("Only the owner or a moderator may manage contributors")
     if contributor_id == game.owner_id:
         raise ValueError("The owner already has editing rights")
@@ -150,9 +274,15 @@ def list_games(
         .join(membership, membership.c.group_id == GameGroupGrant.group_id)
         .where(GameGroupGrant.game_id == Game.id, membership.c.member_id == member_id)
     )
+    group_owner = sa.exists().where(
+        membership.c.group_id == Game.owner_group_id,
+        membership.c.member_id == member_id,
+    )
     statement = (
         sa.select(Game)
-        .where(sa.or_(Game.owner_id == actor_id, contributor, group_access))
+        .where(
+            sa.or_(Game.owner_id == actor_id, contributor, group_access, group_owner)
+        )
         .options(selectinload(Game.stages))
         .order_by(Game.title, Game.id)
     )
@@ -193,6 +323,17 @@ def game_for_actor(
             sa.column("member_id"),
             schema="common",
         )
+    if game.owner_group_id is not None and session.scalar(
+        sa.select(
+            sa.exists().where(
+                membership.c.group_id == game.owner_group_id,
+                membership.c.member_id == member_id,
+            )
+        )
+    ):
+        return game
+    if not write and session.get(AccountRole, (actor_id, "moderator")) is not None:
+        return game
     grant = session.scalar(
         sa.select(GameGroupGrant.permission)
         .join(membership, membership.c.group_id == GameGroupGrant.group_id)

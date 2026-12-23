@@ -2,7 +2,7 @@
 
 {% block title %}{{ _("Jeux") }} · {{ app_name }}{% endblock %}
 {% block head %}
-  <link rel="stylesheet" href="/static/css/apps/preparation.css">
+  <link rel="stylesheet" href="/static/css/apps/preparation.css?v=game-catalog">
   <script type="application/json" id="translations">{{ messages | tojson }}</script>
 {% endblock %}
 {% block content %}
@@ -11,6 +11,53 @@
       <h1>{{ _("Jeux") }}</h1>
     </header>
     <p id="notification" role="status" aria-live="polite"></p>
+    <section id="library" class="prep-panel">
+      <div class="prep-actions">
+        <div id="game-filters" class="prep-catalog-filters" role="group" aria-label="{{ _('Filtrer les jeux') }}"></div>
+        <button type="button" class="site-action" id="create-game-open" hidden>{{ _("Créer un jeu") }}</button>
+      </div>
+      <dialog class="home-dialog" id="create-game-dialog" aria-labelledby="create-game-title">
+        <header class="dialog-heading">
+          <h2 id="create-game-title">{{ _("Créer un jeu") }}</h2>
+          <button type="button" class="site-nav-image-button" id="create-game-close" aria-label='{{ _("Fermer") }}'>
+            <picture data-icon="close"></picture>
+          </button>
+        </header>
+        <form id="creation">
+          <label>{{ _("Titre") }} <input name="title" maxlength="300" required autofocus></label>
+          <label>{{ _("Propriétaire") }}
+            <select name="owner_group_id" id="game-owner"></select>
+          </label>
+          <label>{{ _("Visibilité") }}
+            <select name="is_public">
+              <option value="true">{{ _("Public") }}</option>
+              <option value="false">{{ _("Privé") }}</option>
+            </select>
+          </label>
+          <p id="create-game-error" role="alert"></p>
+          <div class="dialog-actions">
+            <button type="button" class="site-action" id="create-game-cancel">{{ _("Annuler") }}</button>
+            <button class="site-action">{{ _("Créer") }}</button>
+          </div>
+        </form>
+      </dialog>
+      <div class="prep-catalog-controls">
+        <label>{{ _("Titre ou description") }} <input id="game-search" type="search" maxlength="300" autocomplete="off"></label>
+        <label>{{ _("Tri") }}
+          <select id="game-sort">
+            <option value="likes">{{ _("Likes puis titre") }}</option>
+            <option value="title">{{ _("Titre puis likes") }}</option>
+          </select>
+        </label>
+      </div>
+      <p id="games-empty" role="status" hidden>{{ _("Aucun jeu dans cette liste.") }}</p>
+      <ul id="games" class="prep-catalog-games"></ul>
+      <nav id="games-pagination" class="prep-actions" aria-label="{{ _('Pages des jeux') }}" hidden>
+        <button type="button" id="games-previous">{{ _("Précédent") }}</button>
+        <span id="games-page" aria-live="polite"></span>
+        <button type="button" id="games-next">{{ _("Suivant") }}</button>
+      </nav>
+    </section>
     <section id="anonymous" hidden>
       <form id="login" class="prep-panel">
         <h2>{{ _("Connexion") }}</h2>
@@ -99,30 +146,6 @@
           <button>{{ _("Supprimer mon compte") }}</button>
         </form>
       </details>
-      <section id="library" class="prep-panel">
-        <div class="prep-actions">
-          <h2>{{ _("Mes jeux") }}</h2>
-          <button type="button" class="site-action" id="create-game-open">{{ _("Créer un jeu") }}</button>
-        </div>
-        <dialog class="home-dialog" id="create-game-dialog" aria-labelledby="create-game-title">
-          <header class="dialog-heading">
-            <h2 id="create-game-title">{{ _("Créer un jeu") }}</h2>
-            <button type="button" class="site-nav-image-button" id="create-game-close" aria-label='{{ _("Fermer") }}'>
-              <picture data-icon="close"></picture>
-            </button>
-          </header>
-          <form id="creation">
-            <label>{{ _("Titre") }} <input name="title" maxlength="300" required autofocus></label>
-            <p id="create-game-error" role="alert"></p>
-            <div class="dialog-actions">
-              <button type="button" class="site-action" id="create-game-cancel">{{ _("Annuler") }}</button>
-              <button class="site-action">{{ _("Créer") }}</button>
-            </div>
-          </form>
-        </dialog>
-        <label>{{ _("Rechercher un jeu") }} <input id="game-search" type="search" autocomplete="off"></label>
-        <ul id="games"></ul>
-      </section>
       <section id="editor" class="prep-panel" hidden>
         <button type="button" id="back">{{ _("Retour aux jeux") }}</button>
         <h2 id="game-title"></h2>
@@ -221,4 +244,4 @@
     </section>
   </div>
 {% endblock %}
-{% block scripts %}<script type="module" src="/static/js/preparation.js?v=floating-help-2"></script>{% endblock %}
+{% block scripts %}<script type="module" src="/static/js/preparation.js?v=game-catalog"></script>{% endblock %}

@@ -10,6 +10,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from pydantic import BaseModel, Field
 from sqlalchemy import func, or_, select, text
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from quiz_engine.contracts.preparation import StageConfiguration, TimerConfiguration
@@ -23,6 +24,7 @@ from quiz_engine.preparation.models import (
     Game,
     GameContributor,
     GameEditLock,
+    GameFavorite,
     GameGroupGrant,
     GameStage,
     Group,
@@ -77,7 +79,7 @@ def token_digest(request: Request) -> str:
     return sha256(request.cookies.get(COOKIE, "").encode()).hexdigest()
 
 
-def authenticated_account(request: Request, db: Database) -> AccountProfile:
+def current_account(request: Request, db: Database) -> AccountProfile | None:
     access = db.get(LocalAccess, token_digest(request))
     if access is not None and access.expires_at > datetime.now(UTC):
         credentials = db.get(AccountCredentials, access.account_id)
@@ -90,9 +92,18 @@ def authenticated_account(request: Request, db: Database) -> AccountProfile:
             and access.auth_version == credentials.auth_version
         ):
             return profile
-    raise HTTPException(401, "authentication_required")
+    return None
 
 
+def authenticated_account(
+    actor: Annotated[AccountProfile | None, Depends(current_account)],
+) -> AccountProfile:
+    if actor is None:
+        raise HTTPException(401, "authentication_required")
+    return actor
+
+
+OptionalActor = Annotated[AccountProfile | None, Depends(current_account)]
 Actor = Annotated[AccountProfile, Depends(authenticated_account)]
 Text = Annotated[str, Field(min_length=1, max_length=300)]
 Secret = Annotated[str, Field(min_length=1, max_length=1024)]
@@ -118,6 +129,11 @@ class Login(BaseModel):
 
 class GameInput(BaseModel):
     title: Text
+
+
+class GameCreation(GameInput):
+    owner_group_id: Annotated[int, Field(gt=0)] | None = None
+    is_public: bool = True
 
 
 class GameSettings(GameInput):
@@ -254,6 +270,56 @@ def plugin_catalog(db: Session) -> dict[str, PluginCatalog]:
     return {entry.plugin_id: entry for entry in db.scalars(select(PluginCatalog))}
 
 
+@router.get("/catalog")
+def catalog_games(
+    actor: OptionalActor,
+    db: Database,
+    query: Annotated[str, Query(max_length=300)] = "",
+    scope: Literal["all", "favorites", "group"] = "all",
+    group_id: Annotated[int | None, Query(gt=0)] = None,
+    sort: Literal["likes", "title"] = "likes",
+    page: Annotated[int, Query(ge=1, le=1_000_000)] = 1,
+) -> dict:
+    if (scope == "group") != (group_id is not None):
+        raise HTTPException(422, "invalid_values")
+    return service.catalog_page(
+        db,
+        actor.account_id if actor else None,
+        moderator=actor is not None and is_moderator(db, actor),
+        favorites_only=scope == "favorites",
+        group_id=group_id,
+        query=query,
+        sort=sort,
+        page=page,
+    )
+
+
+@router.put("/games/{game_id}/favorite", status_code=204)
+def favorite_game(game_id: UUID, enabled: bool, actor: Actor, db: Database) -> Response:
+    visible_game = db.scalar(
+        select(Game.id).where(
+            Game.id == game_id,
+            service.catalog_visibility(
+                actor.account_id, moderator=is_moderator(db, actor)
+            ),
+        )
+    )
+    if visible_game is None:
+        raise HTTPException(404, "not_found")
+    if enabled:
+        db.execute(
+            insert(GameFavorite)
+            .values(account_id=actor.account_id, game_id=game_id)
+            .on_conflict_do_nothing()
+        )
+    else:
+        favorite = db.get(GameFavorite, (actor.account_id, game_id))
+        if favorite is not None:
+            db.delete(favorite)
+    db.commit()
+    return Response(status_code=204)
+
+
 @router.get("/games")
 def games(request: Request, actor: Actor, db: Database) -> list[dict]:
     catalog = plugin_catalog(db)
@@ -264,8 +330,14 @@ def games(request: Request, actor: Actor, db: Database) -> list[dict]:
 
 
 @router.post("/games", status_code=201)
-def new_game(data: GameInput, request: Request, actor: Actor, db: Database) -> dict:
-    game = service.create_game(db, actor.account_id, data.title)
+def new_game(data: GameCreation, request: Request, actor: Actor, db: Database) -> dict:
+    game = service.create_game(
+        db,
+        actor.account_id,
+        data.title,
+        owner_group_id=data.owner_group_id,
+        is_public=data.is_public,
+    )
     payload = game_data(game, {}, request.app.state.preparation_registry)
     db.commit()
     return payload
@@ -276,7 +348,7 @@ def read_game(game_id: UUID, request: Request, actor: Actor, db: Database) -> di
     game = service.game_for_actor(db, game_id, actor.account_id)
     return {
         **game_data(game, plugin_catalog(db), request.app.state.preparation_registry),
-        "owner": game.owner_id == actor.account_id,
+        "owner": service.manages_game(db, game, actor.account_id),
         "session_labels": list(request.app.state.session_labels),
     }
 
@@ -609,7 +681,7 @@ def game_owner(game_id: UUID, actor: AccountProfile, db: Session) -> Game:
     game = db.get(Game, game_id, with_for_update=True)
     if game is None:
         raise HTTPException(404, "not_found")
-    if game.owner_id != actor.account_id:
+    if not service.manages_game(db, game, actor.account_id):
         raise HTTPException(403, "access_denied")
     return game
 
@@ -644,6 +716,7 @@ def transfer(game_id: UUID, data: dict[str, Text], actor: Actor, db: Database) -
     if existing_lock is not None:
         db.delete(existing_lock)
     game.owner_id = target.account_id
+    game.owner_group_id = None
     db.commit()
 
 
@@ -678,6 +751,7 @@ def groups(actor: Actor, db: Database) -> list[dict]:
         select(Group)
         .join(GroupMembership)
         .where(GroupMembership.member_id == actor.account_id)
+        .order_by(func.lower(Group.name), Group.group_id)
     )
     return [{"id": group.group_id, "name": group.name} for group in rows]
 

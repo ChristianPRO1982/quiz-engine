@@ -291,6 +291,7 @@ def test_standalone_preparation_in_browser(standalone_app):
                 page.get_by_text("Étape sauvegardée.", exact=True).wait_for()
 
                 page.get_by_role("button", name="Retour aux jeux").click()
+                page.locator("#game-filters").get_by_role("button", name="Tous").click()
                 page.get_by_role("button", name="Jeu du navigateur", exact=True).click()
                 page.locator("#stage-list").get_by_role(
                     "button", name="Modifier"
@@ -305,6 +306,7 @@ def test_standalone_preparation_in_browser(standalone_app):
                     page.locator("#fields input").fill("Version automatique")
                 page.get_by_text("Étape sauvegardée.", exact=True).wait_for()
                 page.reload()
+                page.locator("#game-filters").get_by_role("button", name="Tous").click()
                 page.get_by_role("button", name="Jeu du navigateur", exact=True).click()
                 page.locator("#stage-list").get_by_role(
                     "button", name="Modifier"
