@@ -109,6 +109,17 @@ def test_standalone_preparation_with_test_plugin(standalone_app):
             assert "HttpOnly" in response.headers["set-cookie"]
             assert "Secure" in response.headers["set-cookie"]
             assert (await client.get(path + "/me")).json()["moderator"] is True
+            assert 'id="moderation"' in (await client.get("/")).text
+            assert 'id="moderation"' not in (await guest.get("/")).text
+            assert (await guest.get(path + "/moderation/indicators")).status_code == 401
+            indicators = await client.get(path + "/moderation/indicators")
+            assert indicators.status_code == 200
+            assert indicators.json() == {
+                "games": 0,
+                "pending_stages": 0,
+                "recovery_accounts": 0,
+                "pending_plugins": 1,
+            }
             response = await client.put(
                 path + "/plugins/example/validation?validated=true"
             )
@@ -258,7 +269,10 @@ def test_standalone_preparation_in_browser(standalone_app):
                 page_errors = []
                 page.on("pageerror", lambda error: page_errors.append(str(error)))
                 page.goto(f"http://127.0.0.1:{port}/preparation")
-                page.get_by_text("Créer un compte", exact=True).first.click()
+                page.locator("#menu-open").click()
+                page.locator("#navigation").get_by_role(
+                    "link", name="Inscription"
+                ).click()
                 registration = page.locator("#registration")
                 for name, value in {
                     "username": "camille",
@@ -279,9 +293,17 @@ def test_standalone_preparation_in_browser(standalone_app):
                 login.locator("[name=password]").fill("local-test-password")
                 login.get_by_role("button", name="Se connecter").click()
 
-                page.get_by_text("Modération", exact=True).click()
+                page.locator(".site-nav-rail").get_by_role(
+                    "link", name="Accueil"
+                ).click()
+                page.locator("#moderation").wait_for()
+                page.locator(
+                    '[data-moderation-indicator="pending_plugins"]'
+                ).get_by_text("1").wait_for()
+                page.locator("#moderation").get_by_text("Plugins", exact=True).click()
                 page.get_by_role("button", name="Valider", exact=True).click()
                 page.get_by_role("button", name="Dévalider").wait_for()
+                page.locator(".site-nav-rail").get_by_role("link", name="Jeux").click()
                 page.locator("#create-game-open").click()
                 page.locator("#creation [name=title]").fill("Jeu du navigateur")
                 page.locator("#creation").get_by_role("button", name="Créer").click()

@@ -10,6 +10,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import Engine
@@ -17,6 +18,7 @@ from sqlalchemy.orm import Session
 from starlette.templating import Jinja2Templates
 
 from quiz_engine.preparation.account_maintenance import maintain_local_accounts
+from quiz_engine.preparation.api import COOKIE, current_account, is_moderator
 from quiz_engine.preparation.api import router as preparation_router
 from quiz_engine.preparation.database import (
     DatabaseSettings,
@@ -153,8 +155,19 @@ def create_app() -> FastAPI:
             else WIKI_URL,
         }
 
+    def can_view_moderation(request: Request, engine: Engine) -> bool:
+        with Session(engine) as db:
+            actor = current_account(request, db)
+            return actor is not None and is_moderator(db, actor)
+
     @app.get("/", response_class=HTMLResponse)
     async def home(request: Request) -> HTMLResponse:
+        engine = getattr(app.state, "preparation_engine", None)
+        if engine is not None and request.cookies.get(COOKIE):
+            if await run_in_threadpool(can_view_moderation, request, engine):
+                return preparation_page(
+                    request, "home", "index.html", show_moderation=True
+                )
         return templates.TemplateResponse(
             request,
             "index.html",
@@ -169,9 +182,10 @@ def create_app() -> FastAPI:
             page_context(request, "sessions"),
         )
 
-    @app.get("/preparation", response_class=HTMLResponse)
-    async def preparation(request: Request) -> HTMLResponse:
-        context = page_context(request, "games")
+    def preparation_page(
+        request: Request, page: str, template: str, **extra_context: object
+    ) -> HTMLResponse:
+        context = {**page_context(request, page), **extra_context}
         # Reuse the compiled catalogue for texts created by the browser.
         catalogue = gettext.translation(
             "messages",
@@ -183,7 +197,19 @@ def create_app() -> FastAPI:
         context["messages"] = {
             message: catalogue.gettext(message) for message in PREPARATION_MESSAGES
         }
-        return templates.TemplateResponse(request, "preparation.html", context)
+        return templates.TemplateResponse(request, template, context)
+
+    @app.get("/preparation", response_class=HTMLResponse)
+    async def preparation(request: Request) -> HTMLResponse:
+        return preparation_page(request, "games", "preparation.html")
+
+    @app.get("/account", response_class=HTMLResponse)
+    async def account(request: Request) -> HTMLResponse:
+        return preparation_page(request, "account", "account.html")
+
+    @app.get("/groups", response_class=HTMLResponse)
+    async def groups(request: Request) -> HTMLResponse:
+        return preparation_page(request, "groups", "groups.html")
 
     @app.get("/themes", response_class=HTMLResponse)
     async def themes(request: Request) -> HTMLResponse:

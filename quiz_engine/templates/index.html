@@ -1,5 +1,11 @@
 {% extends "site.html" %}
 
+{% block head %}
+  {% if show_moderation %}
+    <script type="application/json" id="translations">{{ messages | tojson }}</script>
+  {% endif %}
+{% endblock %}
+
 {% block content %}
           <header class="site-main-heading home-heading">
             <img class="home-logo" src="{{ url_for('static', path='/images/' ~ site_logo) }}" alt="{{ app_name }}">
@@ -22,4 +28,45 @@
               <a class="site-action" href="/sessions">Voir les sessions</a>
             </section>
           </div>
+          {% if show_moderation %}
+          <section id="moderation" class="home-card home-moderation" aria-labelledby="moderation-heading" hidden>
+            <h2 id="moderation-heading">{{ _("Modération") }}</h2>
+            <p id="notification" role="status" aria-live="polite"></p>
+            <dl class="moderation-indicators">
+              <div><dt>{{ _("Jeux") }}</dt><dd data-moderation-indicator="games">—</dd></div>
+              <div><dt>{{ _("Étapes à revérifier") }}</dt><dd data-moderation-indicator="pending_stages">—</dd></div>
+              <div><dt>{{ _("Comptes à traiter") }}</dt><dd data-moderation-indicator="recovery_accounts">—</dd></div>
+              <div><dt>{{ _("Plugins à valider") }}</dt><dd data-moderation-indicator="pending_plugins">—</dd></div>
+            </dl>
+            <details>
+              <summary>{{ _("Plugins") }}</summary>
+              <ul id="moderation-plugins"></ul>
+            </details>
+            <details>
+              <summary>{{ _("Vérification des jeux") }}</summary>
+              <button class="site-action" id="review-games" type="button">{{ _("Consulter les états") }}</button>
+              <button class="site-action" id="recheck-games" type="button">{{ _("Relancer une vérification par lot") }}</button>
+              <ul id="moderation-games"></ul>
+            </details>
+            <details>
+              <summary>{{ _("Récupération des comptes") }}</summary>
+              <ul id="moderation-recovery"></ul>
+            </details>
+            <details>
+              <summary>{{ _("Rôles") }}</summary>
+              <form id="moderator-role">
+                <label>{{ _("Pseudo") }} <input name="username" maxlength="300" required></label>
+                <button class="site-action">{{ _("Attribuer le rôle de modérateur") }}</button>
+              </form>
+            </details>
+          </section>
+          {% endif %}
+{% endblock %}
+
+{% block scripts %}
+  {% if show_moderation %}
+    <script type="module" src="/static/js/preparation.js?v=moderation-home"></script>
+  {% else %}
+    {{ super() }}
+  {% endif %}
 {% endblock %}

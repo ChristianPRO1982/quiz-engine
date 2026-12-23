@@ -1,0 +1,101 @@
+{% extends "site.html" %}
+
+{% block title %}{{ _("Compte") }} · {{ app_name }}{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="/static/css/apps/preparation.css?v=game-catalog">
+  <script type="application/json" id="translations">{{ messages | tojson }}</script>
+{% endblock %}
+{% block content %}
+  <div class="prep-content">
+    <header class="site-main-heading home-heading prep-header">
+      <h1>{{ _("Compte") }}</h1>
+    </header>
+    <p id="notification" role="status" aria-live="polite"></p>
+    <section id="anonymous" hidden>
+      <form id="login" class="prep-panel">
+        <h2>{{ _("Connexion") }}</h2>
+        <label>{{ _("Pseudo ou e-mail") }} <input name="identifier" required maxlength="300" autocomplete="username"></label>
+        <button type="button" id="identify">{{ _("Continuer") }}</button>
+        <div id="password-step" hidden>
+        <label>{{ _("Mot de passe") }} <input name="password" type="password" required maxlength="1024" autocomplete="current-password"></label>
+        <label><input name="temporary" type="checkbox"> {{ _("Utiliser un mot de passe provisoire") }}</label>
+        <label id="replacement" hidden>{{ _("Nouveau mot de passe") }} <input name="new_password" type="password" maxlength="1024" autocomplete="new-password"></label>
+        <button>{{ _("Se connecter") }}</button>
+        <button type="button" id="change-identifier">{{ _("Changer d’identifiant") }}</button>
+        </div>
+      </form>
+      <details class="prep-panel">
+        <summary>{{ _("Mot de passe oublié") }}</summary>
+        <form id="recovery-lookup">
+          <label>{{ _("Pseudo ou e-mail") }} <input name="identifier" required maxlength="320"></label>
+          <button>{{ _("Retrouver ma question") }}</button>
+          <button type="button" id="request-help">{{ _("Demander de l’aide") }}</button>
+        </form>
+        <form id="recovery" hidden>
+          <p id="recovery-question"></p>
+          <label>{{ _("Réponse") }} <input type="password" name="answer" required maxlength="1024"></label>
+          <label>{{ _("Nouveau mot de passe") }} <input type="password" name="new_password" required maxlength="1024"></label>
+          <button>{{ _("Changer le mot de passe") }}</button>
+        </form>
+      </details>
+      <details class="prep-panel">
+        <summary>{{ _("Créer un compte") }}</summary>
+        <form id="registration">
+          <label>{{ _("Pseudo") }} <input name="username" required maxlength="300" autocomplete="username"></label>
+          <label>{{ _("Prénom") }} <input name="first_name" required maxlength="300" autocomplete="given-name"></label>
+          <label>{{ _("Nom") }} <input name="last_name" required maxlength="300" autocomplete="family-name"></label>
+          <label>{{ _("E-mail (facultatif)") }} <input name="email" type="email" maxlength="320" autocomplete="email"></label>
+          <label>{{ _("Mot de passe") }} <input name="password" required type="password" maxlength="1024" autocomplete="new-password"></label>
+          <label>{{ _("Question secrète") }}
+            <select name="question_id">
+              <option value="1">{{ _("Quel est le nom du sport ou de l’activité que tu préfères ?") }}</option>
+              <option value="2">{{ _("Dans quelle ville es-tu né ?") }}</option>
+              <option value="3">{{ _("Quel est le prénom de ton ami d’enfance ?") }}</option>
+              <option value="4">{{ _("Quel était le nom de ton école primaire ?") }}</option>
+              <option value="5">{{ _("Quel est le titre de ton livre préféré ?") }}</option>
+            </select>
+          </label>
+          <label>{{ _("Réponse secrète") }} <input name="answer" required type="password" maxlength="1024"></label>
+          <button>{{ _("Créer le compte") }}</button>
+        </form>
+      </details>
+    </section>
+    <section id="connected" hidden>
+      <details class="prep-panel" id="profile-panel">
+        <summary>{{ _("Mon profil") }}</summary>
+        <form id="profile">
+          <label>{{ _("Pseudo") }} <input name="username" maxlength="300" required></label>
+          <label>{{ _("Prénom") }} <input name="first_name" maxlength="300" required></label>
+          <label>{{ _("Nom") }} <input name="last_name" maxlength="300" required></label>
+          <label>{{ _("E-mail") }} <input name="email" type="email" maxlength="320"></label>
+          <label>{{ _("Nom affiché") }} <select name="display_format">
+            <option value="username">{{ _("Pseudo") }}</option>
+            <option value="first_name">{{ _("Prénom") }}</option>
+            <option value="first_last">{{ _("Prénom et nom") }}</option>
+            <option value="last_first">{{ _("Nom et prénom") }}</option>
+          </select></label>
+          <button>{{ _("Enregistrer le profil") }}</button>
+        </form>
+        <form id="secret-question">
+          <label>{{ _("Nouvelle question secrète") }}
+            <select name="question_id">
+              <option value="1">{{ _("Quel est le nom du sport ou de l’activité que tu préfères ?") }}</option>
+              <option value="2">{{ _("Dans quelle ville es-tu né ?") }}</option>
+              <option value="3">{{ _("Quel est le prénom de ton ami d’enfance ?") }}</option>
+              <option value="4">{{ _("Quel était le nom de ton école primaire ?") }}</option>
+              <option value="5">{{ _("Quel est le titre de ton livre préféré ?") }}</option>
+            </select>
+          </label>
+          <label>{{ _("Réponse") }} <input name="answer" type="password" required maxlength="1024"></label>
+          <label>{{ _("Confirmer la réponse") }} <input name="confirmed_answer" type="password" required maxlength="1024"></label>
+          <button>{{ _("Modifier la question") }}</button>
+        </form>
+        <form id="delete-account">
+          <label>{{ _("Mot de passe") }} <input name="password" type="password" required maxlength="1024"></label>
+          <button>{{ _("Supprimer mon compte") }}</button>
+        </form>
+      </details>
+    </section>
+  </div>
+{% endblock %}
+{% block scripts %}<script type="module" src="/static/js/preparation.js?v=moderation-home"></script>{% endblock %}

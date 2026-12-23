@@ -7,7 +7,7 @@
   <link rel="icon" type="image/png" href="{{ url_for('static', path='/images/favicon.png') }}">
   <title>{% block title %}{{ app_name }}{% endblock %}</title>
   <link id="theme" rel="stylesheet" href="/static/css/charter/{{ default_theme | urlencode }}.css">
-  <link rel="stylesheet" href="/static/css/apps/home.css">
+  <link rel="stylesheet" href="/static/css/apps/home.css?v=moderation-home">
   {% block head %}{% endblock %}
 </head>
 <body id="site-top">
@@ -19,14 +19,15 @@
         <a href="/" aria-label="{{ _('Accueil') }}" title="{{ _('Accueil') }}"{% if current_page == "home" %} aria-current="page"{% endif %}><picture data-icon="home"></picture></a>
         <a href="/sessions" aria-label="{{ _('Sessions') }}" title="{{ _('Sessions') }}"{% if current_page == "sessions" %} aria-current="page"{% endif %}><picture data-icon="sessions"></picture></a>
         <a href="/preparation" aria-label="{{ _('Jeux') }}" title="{{ _('Jeux') }}"{% if current_page == "games" %} aria-current="page"{% endif %}><picture data-icon="games"></picture></a>
+        <a href="/groups" aria-label="{{ _('Groupes') }}" title="{{ _('Groupes') }}"{% if current_page == "groups" %} aria-current="page"{% endif %}><picture data-icon="groups"></picture></a>
       </div>
       <div class="site-nav-group" id="rail-guest" hidden>
-        <a href="/preparation#login" aria-label="{{ _('Connexion') }}" title="{{ _('Connexion') }}"><picture data-icon="login"></picture></a>
-        <a href="/preparation#registration" aria-label="{{ _('Inscription') }}" title="{{ _('Inscription') }}"><picture data-icon="signup"></picture></a>
+        <a href="/account#login" aria-label="{{ _('Connexion') }}" title="{{ _('Connexion') }}"><picture data-icon="login"></picture></a>
+        <a href="/account#registration" aria-label="{{ _('Inscription') }}" title="{{ _('Inscription') }}"><picture data-icon="signup"></picture></a>
       </div>
       <div class="site-nav-group" id="rail-account" hidden>
         <a href="#deconnexion" data-logout aria-label="{{ _('Déconnexion') }}" title="{{ _('Déconnexion') }}"><picture data-icon="logout"></picture></a>
-        <a href="/preparation#profile-panel" aria-label="{{ _('Profil') }}" title="{{ _('Profil') }}"><picture data-icon="account"></picture></a>
+        <a href="/account#profile-panel" aria-label="{{ _('Profil') }}" title="{{ _('Profil') }}"><picture data-icon="account"></picture></a>
       </div>
     </nav>
     <div class="site-workspace">
@@ -60,17 +61,18 @@
         <a href="/"{% if current_page == "home" %} aria-current="page"{% endif %}><picture data-icon="home"></picture> <span>{{ _('Accueil') }}</span></a>
         <a href="/sessions"{% if current_page == "sessions" %} aria-current="page"{% endif %}><picture data-icon="sessions"></picture> <span>{{ _('Sessions') }}</span></a>
         <a href="/preparation"{% if current_page == "games" %} aria-current="page"{% endif %}><picture data-icon="games"></picture> <span>{{ _('Jeux') }}</span></a>
+        <a href="/groups"{% if current_page == "groups" %} aria-current="page"{% endif %}><picture data-icon="groups"></picture> <span>{{ _('Groupes') }}</span></a>
       </section>
       <hr>
       <section class="site-nav-group" id="account-links" hidden>
         <h2>{{ _('Compte') }}</h2>
         <a href="#deconnexion" data-logout><picture data-icon="logout"></picture> <span>{{ _('Déconnexion') }}</span></a>
-        <a href="/preparation#profile-panel"><picture data-icon="account"></picture> <span>{{ _('Profil') }}</span></a>
+        <a href="/account#profile-panel"><picture data-icon="account"></picture> <span>{{ _('Profil') }}</span></a>
       </section>
       <section class="site-nav-group" id="guest-links" hidden>
         <h2>{{ _('Compte') }}</h2>
-        <a href="/preparation#login"><picture data-icon="login"></picture> <span>{{ _('Connexion') }}</span></a>
-        <a href="/preparation#registration"><picture data-icon="signup"></picture> <span>{{ _('Inscription') }}</span></a>
+        <a href="/account#login"><picture data-icon="login"></picture> <span>{{ _('Connexion') }}</span></a>
+        <a href="/account#registration"><picture data-icon="signup"></picture> <span>{{ _('Inscription') }}</span></a>
       </section>
       <section class="site-nav-group">
         <a href="{{ url_for('themes') }}"{% if current_page == "themes" %} aria-current="page"{% endif %}><picture data-icon="theme"></picture> <span>{{ _("Thèmes") }}</span></a>

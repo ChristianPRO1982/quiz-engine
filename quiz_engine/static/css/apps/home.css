@@ -77,3 +77,36 @@
   line-height: 1;
   pointer-events: none;
 }
+
+.home-moderation {
+  margin-block-start: 1rem;
+}
+
+.moderation-indicators {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: .75rem;
+  margin-block: 1rem;
+}
+
+.moderation-indicators > div {
+  padding: .75rem;
+  border: 1px solid var(--site-line);
+  border-radius: var(--site-radius-md);
+}
+
+.moderation-indicators dd {
+  margin: .25rem 0 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.home-moderation details {
+  padding-block: .75rem;
+  border-top: 1px solid var(--site-line);
+}
+
+.home-moderation summary {
+  cursor: pointer;
+  font-weight: 700;
+}

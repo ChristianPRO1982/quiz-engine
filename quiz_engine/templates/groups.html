@@ -1,0 +1,33 @@
+{% extends "site.html" %}
+
+{% block title %}{{ _("Groupes") }} · {{ app_name }}{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="/static/css/apps/preparation.css?v=game-catalog">
+  <script type="application/json" id="translations">{{ messages | tojson }}</script>
+{% endblock %}
+{% block content %}
+  <div class="prep-content">
+    <header class="site-main-heading home-heading prep-header">
+      <h1>{{ _("Groupes") }}</h1>
+    </header>
+    <p id="notification" role="status" aria-live="polite"></p>
+    <p id="groups-sign-in" hidden><a class="site-action" href="/account#login">{{ _("Connexion") }}</a></p>
+    <section id="connected" hidden>
+      <details class="prep-panel">
+        <summary>{{ _("Mes groupes") }}</summary>
+        <form id="groups">
+          <label>{{ _("Nom du groupe") }} <input name="name" maxlength="300" required></label>
+          <button>{{ _("Créer le groupe") }}</button>
+        </form>
+        <ul id="group-list"></ul>
+        <form id="group-members">
+          <label>{{ _("Groupe") }} <select name="group"></select></label>
+          <label>{{ _("Pseudo") }} <input name="username" maxlength="300" required></label>
+          <label>{{ _("Action") }} <select name="action"><option value="grant">{{ _("Ajouter") }}</option><option value="revoke">{{ _("Retirer") }}</option></select></label>
+          <button>{{ _("Appliquer") }}</button>
+        </form>
+      </details>
+    </section>
+  </div>
+{% endblock %}
+{% block scripts %}<script type="module" src="/static/js/preparation.js?v=account-pages"></script>{% endblock %}

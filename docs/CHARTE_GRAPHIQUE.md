@@ -25,7 +25,7 @@ La page d’accueil `/` est distincte de la page Jeux. Elle présente un mot de 
 
 Les pages de préparation utilisent une barre verticale à gauche pour les accès directs. Le bouton hamburger de la barre ouvre le menu complet, qui affiche les libellés des entrées. Les icônes de la barre ont un libellé accessible. L’entrée active reste identifiable dans les deux présentations. Sur un écran étroit, le menu complet s’ouvre par-dessus le contenu.
 
-Sur les pages du site, le menu hamburger présente les entrées Accueil, Sessions et Jeux, puis un séparateur horizontal `<hr>` et les éléments de connexion et de compte selon l’état de connexion, comme dans LSS : connexion et inscription pour un invité, compte et déconnexion pour un utilisateur connecté.
+Sur les pages du site, le menu hamburger présente les entrées Accueil, Sessions, Jeux et Groupes, puis un séparateur horizontal `<hr>` et les éléments de connexion et de compte selon l’état de connexion, comme dans LSS : connexion et inscription pour un invité, déconnexion puis profil pour un utilisateur connecté.
 
 **Sessions** précède **Jeux** dans la navigation. L’accès direct de la barre verticale ouvre la page **Sessions**, qui propose les actions **Rejoindre une session** et **Animer une session**. Le menu hamburger propose aussi ces deux accès directs dans la section **Sessions**. L’entrée **Jeux** donne accès à la création et à la préparation des jeux. Les noms des icônes suivent ces usages dans Quiz-Engine.
 
@@ -117,10 +117,12 @@ Le moteur fournit les éléments communs et les panneaux par défaut. Les plugin
 
 ### Navigation commune
 
-La barre latérale place le lien Profil après Déconnexion pour les comptes connectés. Le menu hamburger présente les pages principales, les liens de compte, puis les liens Thèmes, Langues et Cookies et politique de confidentialité. En pied de menu, le logo cARThographie mène au site de l’association et le badge de version mène au journal des versions de quiz-engine. Dans `config.ini`, `[site] show_carthographie_link = false` masque le logo et son lien.
+La barre latérale place le lien Profil après Déconnexion pour les comptes connectés. Le menu hamburger présente Accueil, Sessions, Jeux et Groupes, les liens de compte, puis les liens Thèmes, Langues et Cookies et politique de confidentialité. En pied de menu, le logo cARThographie mène au site de l’association et le badge de version mène au journal des versions de quiz-engine. Dans `config.ini`, `[site] show_carthographie_link = false` masque le logo et son lien.
 
-En bas à droite, le bouton flottant ❓ laisse place aux liens vers la confidentialité et le Wiki, puis réapparaît après trois secondes. Le délai est suspendu lorsque le pointeur survole les liens et reprend lorsqu’il les quitte. Le panneau se referme aussi avec Échap ou un clic à l’extérieur. Le bouton ⬆️ ramène en haut de la page. Les boutons et leurs espacements s’adaptent aux écrans mobiles. La section facultative `[wiki]` de `config.ini` associe une clé de page (`home`, `sessions`, `games`, `themes`, `language`, `privacy`) au nom de sa page Wiki. Sans association, le bouton d’aide ouvre le lien vers l’accueil du Wiki.
+En bas à droite, le bouton flottant ❓ laisse place aux liens vers la confidentialité et le Wiki, puis réapparaît après trois secondes. Le délai est suspendu lorsque le pointeur survole les liens et reprend lorsqu’il les quitte. Le panneau se referme aussi avec Échap ou un clic à l’extérieur. Le bouton ⬆️ ramène en haut de la page. Les boutons et leurs espacements s’adaptent aux écrans mobiles. La section facultative `[wiki]` de `config.ini` associe une clé de page (`home`, `sessions`, `games`, `groups`, `account`, `themes`, `language`, `privacy`) au nom de sa page Wiki. Sans association, le bouton d’aide ouvre le lien vers l’accueil du Wiki.
 
 Le thème initial est défini par `[site] default_theme` dans `config.ini` et vaut `normal` si le paramètre est absent ou invalide. Le choix enregistré dans le navigateur reste prioritaire.
 
 La page Jeux affiche 50 résultats au maximum par page. Le champ de recherche couvre le titre et la description. Le tri mémorisé par le navigateur propose les likes décroissants puis le titre alphabétique, ou le titre alphabétique puis les likes décroissants. Les filtres passent sur plusieurs lignes si nécessaire. Un visiteur ouvre Tous. Un membre arrive sur Favoris et peut choisir Tous ou un groupe dont il fait partie.
+
+La page Jeux regroupe le catalogue et l’éditeur. Les formulaires de connexion, d’inscription et de profil se trouvent sur la page Compte. L’accueil des modérateurs affiche un encadré sur toute la largeur avec les indicateurs et les actions de modération. La page Groupes réunit les groupes du membre et leurs actions de gestion.

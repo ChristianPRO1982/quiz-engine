@@ -3,7 +3,10 @@ import { bindLogout, confirmAction, setConnection, showMessage } from "./site.js
 const translations = JSON.parse(document.getElementById("translations").textContent);
 const tr = (message) => translations[message] || message;
 const byId = (id) => document.getElementById(id);
-const show = (id, visible) => { byId(id).hidden = !visible; };
+const show = (id, visible) => {
+  const section = byId(id);
+  if (section) section.hidden = !visible;
+};
 const notify = (message) => { byId("notification").textContent = message; };
 const engine = "/api/preparation";
 
@@ -54,6 +57,7 @@ function handle(action) {
 
 function submit(id, action) {
   const form = byId(id);
+  if (!form) return;
   form.addEventListener("submit", handle(async () => {
     const button = form.querySelector('button:not([type]), button[type="submit"]');
     button.disabled = true;
@@ -78,6 +82,7 @@ function button(label, action) {
   return node;
 }
 
+const hasLibrary = Boolean(byId("library"));
 let libraryGroups = [];
 let libraryConnected = false;
 let libraryFilter = "all";
@@ -86,7 +91,7 @@ let libraryRequest = 0;
 let librarySearchTimer;
 const librarySort = byId("game-sort");
 try {
-  if (localStorage.getItem("qe-catalog-sort") === "title") librarySort.value = "title";
+  if (librarySort && localStorage.getItem("qe-catalog-sort") === "title") librarySort.value = "title";
 } catch {
   // Browser storage is optional.
 }
@@ -121,9 +126,9 @@ function reportLock() {
     ? `Verrou d’édition : ${remaining} s avant expiration si tu restes inactif.`
     : "";
 }
-setInterval(reportLock, 1000);
+if (hasLibrary) setInterval(reportLock, 1000);
 for (const event of ["click", "input", "keydown", "scroll"]) {
-  byId("editor").addEventListener(event, async () => {
+  byId("editor")?.addEventListener(event, async () => {
     if (!game || !writeAccess || acquiring || Date.now() - lastRenew < 1000) return;
     acquiring = true;
     try {
@@ -223,13 +228,13 @@ async function renderLibrary() {
   byId("games-next").disabled = !result.has_next;
 }
 
-byId("game-search").addEventListener("input", () => {
+byId("game-search")?.addEventListener("input", () => {
   clearTimeout(librarySearchTimer);
   ++libraryRequest;
   libraryPage = 1;
   librarySearchTimer = setTimeout(handle(renderLibrary), 200);
 });
-librarySort.addEventListener("change", handle(async () => {
+librarySort?.addEventListener("change", handle(async () => {
   try {
     localStorage.setItem("qe-catalog-sort", librarySort.value);
   } catch {
@@ -239,7 +244,7 @@ librarySort.addEventListener("change", handle(async () => {
   await renderLibrary();
 }));
 for (const [id, delta] of [["games-previous", -1], ["games-next", 1]]) {
-  byId(id).addEventListener("click", handle(async () => {
+  byId(id)?.addEventListener("click", handle(async () => {
     libraryPage += delta;
     await renderLibrary();
   }));
@@ -248,12 +253,13 @@ for (const [id, delta] of [["games-previous", -1], ["games-next", 1]]) {
 async function loadCatalogue(moderator) {
   catalogue = await api("/plugins");
   show("moderation", moderator);
-  if (moderator) {
+  if (moderator && byId("moderation-plugins")) {
     byId("moderation-plugins").replaceChildren(...catalogue.map((plugin) => {
       const row = element("li", `${plugin.name} `);
       if (plugin.available) row.append(button(plugin.validated ? tr("Dévalider") : tr("Valider"), async () => {
         await api(`/plugins/${plugin.id}/validation?validated=${!plugin.validated}`, "PUT");
         await loadCatalogue(true);
+        await loadModerationIndicators();
         if (game) await renderGame();
       }));
       return row;
@@ -268,14 +274,16 @@ async function start() {
   } catch (error) {
     setConnection(false);
     show("anonymous", true);
+    show("groups-sign-in", true);
     show("connected", false);
+    show("moderation", false);
     libraryConnected = false;
     libraryGroups = [];
     libraryFilter = "all";
     libraryPage = 1;
     show("create-game-open", false);
     if (error.status !== 401) throw error;
-    await loadLibrary();
+    if (hasLibrary) await loadLibrary();
     return;
   }
   setConnection(true);
@@ -283,13 +291,18 @@ async function start() {
   libraryFilter = "favorites";
   libraryPage = 1;
   show("create-game-open", true);
-  byId("account-name").textContent = profile.name;
   show("anonymous", false);
   show("connected", true);
-  await loadCatalogue(profile.moderator);
-  await loadGroups();
-  if (profile.moderator) await loadRecoveryQueue();
-  await loadLibrary();
+  show("groups-sign-in", false);
+  if (hasLibrary) {
+    await loadCatalogue(false);
+    await loadGroups();
+    await loadLibrary();
+  } else if (byId("group-list")) {
+    await loadGroups();
+  } else if (profile.moderator && byId("moderation")) {
+    await Promise.all([loadCatalogue(true), loadRecoveryQueue(), loadModerationIndicators()]);
+  }
 }
 
 const login = byId("login");
@@ -300,7 +313,7 @@ function resetLogin() {
   show("identify", true);
   show("replacement", false);
 }
-byId("identify").addEventListener("click", handle(async () => {
+byId("identify")?.addEventListener("click", handle(async () => {
   if (!login.elements.identifier.reportValidity()) return;
   const state = await api("/account-lookup", "POST", {identifier: login.elements.identifier.value});
   if (state.blocked) {
@@ -315,8 +328,8 @@ byId("identify").addEventListener("click", handle(async () => {
   login.elements.password.focus();
   if (state.temporary) notify(tr("Un mot de passe provisoire est attendu. Décoche cette option pour utiliser ton mot de passe actuel."));
 }));
-byId("change-identifier").addEventListener("click", resetLogin);
-login.elements.temporary.addEventListener("change", () => {
+byId("change-identifier")?.addEventListener("click", resetLogin);
+login?.elements.temporary.addEventListener("change", () => {
   show("replacement", login.elements.temporary.checked);
 });
 submit("login", async (values) => {
@@ -343,12 +356,12 @@ bindLogout(handle(async () => {
   await start();
 }));
 const createGameDialog = byId("create-game-dialog");
-byId("create-game-open").addEventListener("click", () => {
+byId("create-game-open")?.addEventListener("click", () => {
   byId("create-game-error").textContent = "";
   createGameDialog.showModal();
 });
 for (const id of ["create-game-close", "create-game-cancel"]) {
-  byId(id).addEventListener("click", () => createGameDialog.close());
+  byId(id)?.addEventListener("click", () => createGameDialog.close());
 }
 submit("creation", async (values) => {
   let created;
@@ -462,7 +475,7 @@ async function leaveGame() {
   draft = settingsDraft = false;
   return true;
 }
-byId("back").addEventListener("click", handle(async () => {
+byId("back")?.addEventListener("click", handle(async () => {
   if (await leaveGame()) await loadLibrary();
 }));
 window.addEventListener("beforeunload", (event) => {
@@ -595,8 +608,8 @@ function renderFieldErrors() {
 
 let autoTimer;
 let saving = false;
-byId("autosave").checked = localStorage.getItem("qe-autosave") === "true";
-byId("autosave").addEventListener("change", () => {
+if (hasLibrary) byId("autosave").checked = localStorage.getItem("qe-autosave") === "true";
+byId("autosave")?.addEventListener("change", () => {
   localStorage.setItem("qe-autosave", byId("autosave").checked);
   if (draft) markDraft();
 });
@@ -620,7 +633,7 @@ submit("recovery-lookup", async ({identifier}) => {
   byId("recovery-question").textContent = questions.options[state.question_id - 1].textContent;
   show("recovery", true);
 });
-byId("request-help").addEventListener("click", handle(async () => {
+byId("request-help")?.addEventListener("click", handle(async () => {
   const {identifier} = byId("recovery-lookup").elements;
   if (!identifier.reportValidity()) return;
   await api("/recovery-request", "POST", {identifier: identifier.value});
@@ -643,12 +656,11 @@ function populateForm(id, values) {
   }
 }
 
-byId("profile-panel").addEventListener("toggle", handle(async () => {
+byId("profile-panel")?.addEventListener("toggle", handle(async () => {
   if (byId("profile-panel").open) populateForm("profile", await api("/profile"));
 }));
 submit("profile", async (data) => {
   await api("/profile", "PUT", data);
-  byId("account-name").textContent = (await api("/me")).name;
   notify(tr("Profil enregistré."));
 });
 submit("secret-question", async (data) => {
@@ -664,7 +676,7 @@ submit("delete-account", async (data) => {
   await start();
 });
 
-byId("settings").addEventListener("input", () => { settingsDraft = true; });
+byId("settings")?.addEventListener("input", () => { settingsDraft = true; });
 submit("settings", async (data) => {
   await api(gamePath(), "PATCH", {
     ...data, allow_result_retention: data.allow_result_retention === "on",
@@ -693,10 +705,10 @@ async function loadGroups() {
   const groups = await api("/groups");
   libraryGroups = groups;
   const ownerOptions = [{id: "", name: tr("Mon compte")}, ...groups];
-  byId("game-owner").replaceChildren(...ownerOptions.map((owner) => new Option(owner.name, owner.id)));
-  byId("group-list").replaceChildren(...groups.map((group) => element("li", group.name)));
+  byId("game-owner")?.replaceChildren(...ownerOptions.map((owner) => new Option(owner.name, owner.id)));
+  byId("group-list")?.replaceChildren(...groups.map((group) => element("li", group.name)));
   for (const id of ["group-members", "group-access"]) {
-    byId(id).elements.group.replaceChildren(...groups.map((group) => {
+    byId(id)?.elements.group.replaceChildren(...groups.map((group) => {
       const option = element("option", group.name);
       option.value = group.id;
       return option;
@@ -708,7 +720,6 @@ submit("groups", async (data) => {
   await api("/groups", "POST", data);
   byId("groups").reset();
   await loadGroups();
-  renderLibraryFilters();
   notify(tr("Groupe créé."));
 });
 submit("group-members", async ({group, username, action}) => {
@@ -719,6 +730,14 @@ submit("group-access", async ({group, permission}) => {
   await api(gamePath() + `/groups/${group}?permission=${permission}`, "PUT");
   notify(tr("Droit du groupe mis à jour."));
 });
+
+async function loadModerationIndicators() {
+  const values = await api("/moderation/indicators");
+  const numberFormat = new Intl.NumberFormat(document.documentElement.lang);
+  for (const indicator of document.querySelectorAll("[data-moderation-indicator]")) {
+    indicator.textContent = numberFormat.format(values[indicator.dataset.moderationIndicator]);
+  }
+}
 
 async function loadRecoveryQueue() {
   const queue = await api("/moderation/recovery");
@@ -741,7 +760,7 @@ async function loadRecoveryQueue() {
         if (!await confirmAction(`Confirmer l’action pour ${account.username} ?`)) return;
         const result = await api(`/moderation/recovery/${account.id}?temporary=${temporary}`, "POST");
         if (result.temporary_password) await showMessage("Mot de passe provisoire", result.temporary_password);
-        await loadRecoveryQueue();
+        await Promise.all([loadRecoveryQueue(), loadModerationIndicators()]);
       }));
     }
     return row;
@@ -753,17 +772,22 @@ submit("moderator-role", async (data) => {
   notify(tr("Rôle attribué."));
 });
 let verificationCursor;
-byId("recheck-games").addEventListener("click", handle(async () => {
+byId("recheck-games")?.addEventListener("click", handle(async () => {
   const result = await api(`/moderation/verify${verificationCursor ? "?after=" + verificationCursor : ""}`, "POST");
   verificationCursor = result.after;
+  await loadModerationIndicators();
   notify(result.after ? `Étapes vérifiées : ${result.processed}. Un autre lot est disponible.` : `Étapes vérifiées : ${result.processed}. Fin de la vérification.`);
 }));
-byId("review-games").addEventListener("click", handle(async () => {
+byId("review-games")?.addEventListener("click", handle(async () => {
   const games = await api("/moderation/games");
   byId("moderation-games").replaceChildren(...games.map((item) => element("li", `${item.title} — ${statuses[item.state]}`)));
 }));
 function revealAccountSection() {
   if (!["#login", "#registration", "#profile-panel"].includes(location.hash)) return;
+  if (hasLibrary) {
+    location.replace("/account" + location.hash);
+    return;
+  }
   const target = document.querySelector(location.hash);
   if (!target || target.closest("[hidden]")) return;
   const details = target.closest("details");

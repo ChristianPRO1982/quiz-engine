@@ -621,10 +621,8 @@ def require_moderator(db: Session, actor: AccountProfile) -> None:
         raise HTTPException(403, "access_denied")
 
 
-@router.get("/moderation/recovery")
-def recovery_queue(actor: Actor, db: Database) -> list[dict]:
-    require_moderator(db, actor)
-    rows = db.execute(
+def recovery_accounts():
+    return (
         select(AccountProfile, AccountCredentials)
         .join(
             AccountCredentials,
@@ -642,6 +640,39 @@ def recovery_queue(actor: Actor, db: Database) -> list[dict]:
             ),
         )
     )
+
+
+@router.get("/moderation/indicators")
+def moderation_indicators(actor: Actor, db: Database) -> dict[str, int]:
+    require_moderator(db, actor)
+    return dict(
+        db.execute(
+            select(
+                select(func.count()).select_from(Game).scalar_subquery().label("games"),
+                select(func.count())
+                .select_from(pending_verification().subquery())
+                .scalar_subquery()
+                .label("pending_stages"),
+                select(func.count())
+                .select_from(recovery_accounts().subquery())
+                .scalar_subquery()
+                .label("recovery_accounts"),
+                select(func.count())
+                .select_from(PluginCatalog)
+                .where(PluginCatalog.available, PluginCatalog.validated.is_(False))
+                .scalar_subquery()
+                .label("pending_plugins"),
+            )
+        )
+        .mappings()
+        .one()
+    )
+
+
+@router.get("/moderation/recovery")
+def recovery_queue(actor: Actor, db: Database) -> list[dict]:
+    require_moderator(db, actor)
+    rows = db.execute(recovery_accounts())
     return [
         {
             "id": profile.account_id,
@@ -849,6 +880,18 @@ def moderation_games(
     ]
 
 
+def pending_verification():
+    return (
+        select(GameStage.id, GameStage.game_id)
+        .join(PluginCatalog)
+        .where(
+            GameStage.verification_state == "pending",
+            PluginCatalog.available,
+            PluginCatalog.validated,
+        )
+    )
+
+
 @router.post("/moderation/verify")
 def recheck_games(
     request: Request,
@@ -859,17 +902,7 @@ def recheck_games(
 ) -> dict:
     require_moderator(db, actor)
     catalog = plugin_catalog(db)
-    query = (
-        select(GameStage.id, GameStage.game_id)
-        .join(PluginCatalog)
-        .where(
-            GameStage.verification_state == "pending",
-            PluginCatalog.available,
-            PluginCatalog.validated,
-        )
-        .order_by(GameStage.id)
-        .limit(limit)
-    )
+    query = pending_verification().order_by(GameStage.id).limit(limit)
     if after is not None:
         query = query.where(GameStage.id > after)
     candidates = list(db.execute(query))

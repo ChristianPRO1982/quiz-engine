@@ -54,7 +54,23 @@ def test_navigation_order_and_preferences():
                 < drawer.index("/privacy")
             )
             assert (await client.get("/themes")).text.count("data-theme-select=") == 4
-            assert "data-theme-select=" not in (await client.get("/preparation")).text
+            games = (await client.get("/preparation")).text
+            assert "data-theme-select=" not in games
+            for control in (
+                "login",
+                "profile-panel",
+                "account-name",
+                "moderation",
+                "group-list",
+            ):
+                assert f'id="{control}"' not in games
+            assert rail.index('href="/preparation"') < rail.index('href="/groups"')
+            assert drawer.index('href="/preparation"') < drawer.index('href="/groups"')
+            account = (await client.get("/account")).text
+            assert 'id="login"' in account and 'id="moderation"' not in account
+            assert 'id="moderation"' not in home
+            assert 'id="profile-panel"' in account
+            assert 'id="group-list"' in (await client.get("/groups")).text
             assert (
                 'lang="en"'
                 in (await client.get("/", headers={"Accept-Language": "en"})).text

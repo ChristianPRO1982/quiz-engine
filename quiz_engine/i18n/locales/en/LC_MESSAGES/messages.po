@@ -215,3 +215,39 @@ msgstr "Previous"
 
 msgid "Suivant"
 msgstr "Next"
+
+msgid "Groupes"
+msgstr "Groups"
+
+msgid "Modération"
+msgstr "Moderation"
+
+msgid "Étapes à revérifier"
+msgstr "Stages to recheck"
+
+msgid "Comptes à traiter"
+msgstr "Accounts to review"
+
+msgid "Plugins à valider"
+msgstr "Plugins awaiting approval"
+
+msgid "Plugins"
+msgstr "Plugins"
+
+msgid "Vérification des jeux"
+msgstr "Game verification"
+
+msgid "Consulter les états"
+msgstr "View game statuses"
+
+msgid "Relancer une vérification par lot"
+msgstr "Recheck a batch"
+
+msgid "Récupération des comptes"
+msgstr "Account recovery"
+
+msgid "Rôles"
+msgstr "Roles"
+
+msgid "Attribuer le rôle de modérateur"
+msgstr "Grant moderator role"
