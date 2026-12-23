@@ -23,3 +23,12 @@
 .site-nav-drawer nav { display: contents; }
 .site-nav-drawer hr { width: 100%; border: 0; border-top: 1px solid var(--site-line); margin: 14px 0; }
 .site-nav-rail [aria-current="page"] { background: rgb(255 255 255 / 27%); outline: 1px solid rgb(255 255 255 / 68%); border-radius: 10px; }
+
+.site-nav-drawer [aria-current="page"] { font-weight: bold; text-decoration: underline; }
+.home-dialog { max-height: calc(100dvh - 2rem); overflow: auto; }
+.home-dialog p { white-space: pre-line; }
+.session-availability { margin: 1rem 0 0; }
+#site-message:empty { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .site-nav-drawer, .site-nav-backdrop { transition: none; }
+}

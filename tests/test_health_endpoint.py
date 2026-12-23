@@ -1,6 +1,7 @@
 """Vérification du point d’entrée de la refonte."""
 
 import asyncio
+from html import escape
 
 from httpx import ASGITransport, AsyncClient
 
@@ -19,7 +20,11 @@ def test_engine_http_entrypoint() -> None:
 
             home = await client.get("/", headers={"Accept-Language": "en"})
             assert home.status_code == 200
-            assert "Bienvenue sur Quiz Engine" in home.text
-            assert (await client.get("/preparation")).status_code == 200
+            assert f"Bienvenue sur {escape(app.state.app_name)}" in home.text
+            for path, current in (("/preparation", "Jeux"), ("/sessions", "Sessions")):
+                page = await client.get(path)
+                assert page.status_code == 200
+                assert 'id="menu-open"' in page.text
+                assert f"<h1>{current}</h1>" in page.text
 
     asyncio.run(verify())

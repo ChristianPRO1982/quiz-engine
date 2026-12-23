@@ -1,3 +1,5 @@
+import { bindLogout, confirmAction, setConnection, showMessage } from "./site.js";
+
 const translations = JSON.parse(document.getElementById("translations").textContent);
 const tr = (message) => translations[message] || message;
 const byId = (id) => document.getElementById(id);
@@ -75,29 +77,6 @@ function button(label, action) {
   node.addEventListener("click", handle(action));
   return node;
 }
-
-function applyTheme(theme) {
-  if (!["normal", "scout", "taize", "me†al"].includes(theme)) theme = "normal";
-  byId("theme-choice").value = theme;
-  byId("theme").href = `/static/css/charter/${encodeURIComponent(theme)}.css`;
-  for (const picture of document.querySelectorAll("picture[data-icon]")) {
-    const root = `/static/icons/ui/${encodeURIComponent(theme)}/64`;
-    const source = element("source");
-    source.media = "(prefers-color-scheme: dark)";
-    source.srcset = `${root}/dark/${picture.dataset.icon}.png`;
-    const image = element("img");
-    image.src = `${root}/light/${picture.dataset.icon}.png`;
-    image.width = image.height = 36;
-    image.alt = "";
-    picture.replaceChildren(source, image);
-  }
-}
-
-applyTheme(localStorage.getItem("qe-theme"));
-byId("theme-choice").addEventListener("change", (event) => {
-  localStorage.setItem("qe-theme", event.target.value);
-  applyTheme(event.target.value);
-});
 
 let libraryGames = [];
 let game;
@@ -191,11 +170,13 @@ async function start() {
   try {
     profile = await api("/me");
   } catch (error) {
+    setConnection(false);
     show("anonymous", true);
     show("connected", false);
     if (error.status !== 401) throw error;
     return;
   }
+  setConnection(true);
   byId("account-name").textContent = profile.name;
   show("anonymous", false);
   show("connected", true);
@@ -242,7 +223,7 @@ submit("login", async (values) => {
 });
 submit("registration", async (values) => {
   const question = byId("registration").elements.question_id;
-  if (!window.confirm(`Confirmer cette question secrète ?\n${question.selectedOptions[0].textContent}`)) return;
+  if (!await confirmAction(`Confirmer cette question secrète ?\n${question.selectedOptions[0].textContent}`)) return;
   await api("/accounts", "POST", {
     ...values, question_id: Number(values.question_id),
     confirmed_question_id: Number(values.question_id),
@@ -250,14 +231,29 @@ submit("registration", async (values) => {
   byId("registration").reset();
   notify(tr("Compte créé. Tu peux te connecter."));
 });
-byId("logout").addEventListener("click", handle(async () => {
+bindLogout(handle(async () => {
   if (!(await leaveGame())) return;
   await api("/logout", "POST");
   await start();
 }));
+const createGameDialog = byId("create-game-dialog");
+byId("create-game-open").addEventListener("click", () => {
+  byId("create-game-error").textContent = "";
+  createGameDialog.showModal();
+});
+for (const id of ["create-game-close", "create-game-cancel"]) {
+  byId(id).addEventListener("click", () => createGameDialog.close());
+}
 submit("creation", async (values) => {
-  const created = await api("/games", "POST", values);
+  let created;
+  try {
+    created = await api("/games", "POST", values);
+  } catch (error) {
+    byId("create-game-error").textContent = error.message;
+    return;
+  }
   byId("creation").reset();
+  createGameDialog.close();
   await openGame(created.id);
 });
 
@@ -328,7 +324,7 @@ async function renderGame() {
       if (index > 0) actions.append(button(tr("Monter"), () => moveStage(index, -1)));
       if (index + 1 < game.stages.length) actions.append(button(tr("Descendre"), () => moveStage(index, 1)));
       actions.append(button(tr("Supprimer"), async () => {
-        if (!window.confirm(tr("Supprimer cette étape ?"))) return;
+        if (!await confirmAction(tr("Supprimer cette étape ?"))) return;
         await api(`${gamePath()}/stages/${stage.id}`, "DELETE");
         if (editing?.id === stage.id) {
           show("stage-form", false);
@@ -350,7 +346,7 @@ async function moveStage(index, by) {
 }
 async function leaveGame() {
   if (saving) return false;
-  if ((draft || settingsDraft) && !window.confirm(tr("Quitter cette étape sans sauvegarder les modifications ?"))) return false;
+  if ((draft || settingsDraft) && !await confirmAction(tr("Quitter cette étape sans sauvegarder les modifications ?"))) return false;
   if (game && writeAccess) await api(gamePath() + "/lock", "DELETE");
   clearTimeout(autoTimer);
   draft = settingsDraft = false;
@@ -439,7 +435,7 @@ async function refreshFields() {
 
 async function editStage(stage) {
   if (saving || defining) return;
-  if (draft && !window.confirm(tr("Abandonner les modifications de cette étape ?"))) return;
+  if (draft && !await confirmAction(tr("Abandonner les modifications de cette étape ?"))) return;
   editing = stage;
   working = { ...stage.values };
   draft = false;
@@ -551,7 +547,7 @@ submit("secret-question", async (data) => {
   notify(tr("Question secrète modifiée."));
 });
 submit("delete-account", async (data) => {
-  if (!window.confirm(tr("Supprimer définitivement ton compte et tous les jeux qui t’appartiennent ?"))) return;
+  if (!await confirmAction(tr("Supprimer définitivement ton compte et tous les jeux qui t’appartiennent ?"))) return;
   if (!(await leaveGame())) return;
   await api("/profile", "DELETE", data);
   byId("delete-account").reset();
@@ -574,7 +570,7 @@ submit("contributors", async ({username, action}) => {
       notify(tr("Sauvegarde l’étape en cours avant de transférer ce jeu."));
       return;
     }
-    if (!window.confirm(`Transférer définitivement ce jeu à ${username} ?`)) return;
+    if (!await confirmAction(`Transférer définitivement ce jeu à ${username} ?`)) return;
     await api(gamePath() + "/transfer", "POST", {username});
     await loadLibrary();
   } else {
@@ -625,12 +621,12 @@ async function loadRecoveryQueue() {
       progress.setAttribute("aria-label", tr("Temps écoulé depuis le blocage"));
       row.append(element("p", `${account.reason || tr("Compte bloqué")} · échéance ${new Date(deadline).toLocaleDateString()} · ${remaining} j`), progress);
     }
-    if (account.email) row.append(button(tr("Voir l’e-mail"), () => window.alert(account.email)));
+    if (account.email) row.append(button(tr("Voir l’e-mail"), () => showMessage("Adresse e-mail", account.email)));
     for (const temporary of [false, true]) {
       row.append(button(temporary ? tr("Créer un mot de passe provisoire") : tr("Débloquer"), async () => {
-        if (!window.confirm(`Confirmer l’action pour ${account.username} ?`)) return;
+        if (!await confirmAction(`Confirmer l’action pour ${account.username} ?`)) return;
         const result = await api(`/moderation/recovery/${account.id}?temporary=${temporary}`, "POST");
-        if (result.temporary_password) window.alert(`Mot de passe provisoire : ${result.temporary_password}`);
+        if (result.temporary_password) await showMessage("Mot de passe provisoire", result.temporary_password);
         await loadRecoveryQueue();
       }));
     }
@@ -638,7 +634,7 @@ async function loadRecoveryQueue() {
   }));
 }
 submit("moderator-role", async (data) => {
-  if (!window.confirm(`Attribuer le rôle de modérateur à ${data.username} ?`)) return;
+  if (!await confirmAction(`Attribuer le rôle de modérateur à ${data.username} ?`)) return;
   await api("/moderation/role", "POST", data);
   notify(tr("Rôle attribué."));
 });
@@ -652,23 +648,14 @@ byId("review-games").addEventListener("click", handle(async () => {
   const games = await api("/moderation/games");
   byId("moderation-games").replaceChildren(...games.map((item) => element("li", `${item.title} — ${statuses[item.state]}`)));
 }));
-function menu(open) {
-  show("site-menu", open);
-  byId("menu-button").setAttribute("aria-expanded", String(open));
-}
-byId("menu-button").addEventListener("click", () => menu(byId("site-menu").hidden));
-document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && !byId("site-menu").hidden) {
-    menu(false);
-    byId("menu-button").focus();
-  }
-});
-await handle(start)();
-if (["#login", "#registration", "#profile-panel"].includes(location.hash)) {
+function revealAccountSection() {
+  if (!["#login", "#registration", "#profile-panel"].includes(location.hash)) return;
   const target = document.querySelector(location.hash);
-  if (target && !target.closest("[hidden]")) {
-    const details = target.closest("details");
-    if (details) details.open = true;
-    target.scrollIntoView();
-  }
+  if (!target || target.closest("[hidden]")) return;
+  const details = target.closest("details");
+  if (details) details.open = true;
+  target.scrollIntoView();
 }
+await handle(start)();
+revealAccountSection();
+window.addEventListener("hashchange", revealAccountSection);

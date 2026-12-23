@@ -257,7 +257,6 @@ def test_standalone_preparation_in_browser(standalone_app):
                 page = browser.new_page(locale="fr-FR")
                 page_errors = []
                 page.on("pageerror", lambda error: page_errors.append(str(error)))
-                page.on("dialog", lambda dialog: dialog.accept())
                 page.goto(f"http://127.0.0.1:{port}/preparation")
                 page.get_by_text("Créer un compte", exact=True).first.click()
                 registration = page.locator("#registration")
@@ -270,6 +269,7 @@ def test_standalone_preparation_in_browser(standalone_app):
                 }.items():
                     registration.locator(f'[name="{name}"]').fill(value)
                 registration.get_by_role("button", name="Créer le compte").click()
+                page.locator("#message-confirm").click()
                 page.get_by_text("Compte créé. Tu peux te connecter.").wait_for()
                 moderator(engine)
 
@@ -282,6 +282,7 @@ def test_standalone_preparation_in_browser(standalone_app):
                 page.get_by_text("Modération", exact=True).click()
                 page.get_by_role("button", name="Valider", exact=True).click()
                 page.get_by_role("button", name="Dévalider").wait_for()
+                page.locator("#create-game-open").click()
                 page.locator("#creation [name=title]").fill("Jeu du navigateur")
                 page.locator("#creation").get_by_role("button", name="Créer").click()
                 page.get_by_role("button", name="Configurer une étape").click()
@@ -313,6 +314,29 @@ def test_standalone_preparation_in_browser(standalone_app):
                 ).is_checked()
                 assert (
                     page.locator("#fields input").input_value() == "Version automatique"
+                )
+                page.get_by_role("button", name="Retour aux jeux").click()
+                page.set_viewport_size({"width": 390, "height": 844})
+                page.locator("#menu-open").click()
+                page.locator("#navigation").get_by_role("link", name="Sessions").click()
+                page.wait_for_url("**/sessions")
+                assert (
+                    page.locator(".site-nav-rail [aria-current]").get_attribute(
+                        "aria-label"
+                    )
+                    == "Sessions"
+                )
+                page.locator("#menu-open").click()
+                page.locator("#navigation").get_by_role(
+                    "link", name="Déconnexion"
+                ).click()
+                page.locator("#message-cancel").click()
+                assert page.locator("#rail-account").is_visible()
+                page.locator("#rail-account [data-logout]").click()
+                page.locator("#message-confirm").click()
+                page.locator("#rail-guest").wait_for()
+                assert page.evaluate(
+                    "document.documentElement.scrollWidth === innerWidth"
                 )
                 assert not page_errors
                 browser.close()

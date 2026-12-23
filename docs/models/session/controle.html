@@ -14,7 +14,7 @@
 <body class="control">
   <div class="site-shell">
     <nav class="site-nav-rail" aria-label="Navigation principale">
-      <button class="site-nav-image-button" type="button" data-open="navigation" aria-label="Ouvrir le menu" aria-controls="navigation" aria-expanded="false">
+      <button class="site-nav-image-button" type="button" id="preview-menu-open" aria-label="Ouvrir le menu" aria-controls="navigation" aria-expanded="false">
         <picture><source media="(prefers-color-scheme: dark)" srcset="../../../quiz_engine/static/icons/ui/normal/64/dark/hamburger.png"><img src="../../../quiz_engine/static/icons/ui/normal/64/light/hamburger.png" width="36" height="36" alt=""></picture>
       </button>
       <div class="site-nav-group">
@@ -63,10 +63,22 @@
       </main>
     </div>
   </div>
-  <dialog id="navigation" aria-labelledby="navigation-title">
-    <div class="dialog-header"><h2 id="navigation-title">Navigation</h2><button type="button" data-close aria-label="Fermer">×</button></div>
-    <nav class="dialog-links"><a href="../normal/sessions.html">Sessions</a><a href="../normal/jeux.html">Jeux</a></nav>
-  </dialog>
+  <div class="site-nav-backdrop" id="preview-menu-backdrop" hidden></div>
+  <aside class="site-nav-drawer" id="navigation" aria-labelledby="navigation-title" aria-hidden="true" inert>
+    <header class="site-nav-drawer-header">
+      <strong id="navigation-title">Quiz Engine</strong>
+      <button class="site-nav-image-button" type="button" id="preview-menu-close" aria-label="Fermer le menu">
+        <picture><source media="(prefers-color-scheme: dark)" srcset="../../../quiz_engine/static/icons/ui/normal/64/dark/close.png"><img class="site-nav-button-icon" src="../../../quiz_engine/static/icons/ui/normal/64/light/close.png" width="64" height="64" alt=""></picture>
+      </button>
+    </header>
+    <nav class="site-nav-group" aria-label="Menu complet">
+      <h2>Sessions</h2>
+      <a href="../normal/sessions.html">Retour aux sessions</a>
+      <a href="../normal/jeux.html">Jeux</a>
+      <a href="principal.html">Écran d’animation</a>
+      <a href="joueur.html">Écran joueur</a>
+    </nav>
+  </aside>
   <dialog id="skip-stage" aria-labelledby="skip-title">
     <h2 id="skip-title">Passer cette étape&nbsp;?</h2>
     <p>Les notes et scores de cette étape seront perdus, y compris ceux déjà reçus.</p>

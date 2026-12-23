@@ -33,14 +33,13 @@
 .principal-panel {
     min-height: 100dvh;
     display: grid;
-    grid-template-rows: auto 1fr auto;
+    grid-template-rows: auto minmax(0, 1fr) auto;
     gap: clamp(12px, 2vw, 24px);
     padding: clamp(12px, 2vw, 28px);
 }
 .timer {
     justify-self: end;
-    border: 2px solid var(--session-border);
-    border-radius: 4px;
+    border-bottom: 1px solid var(--session-border);
     font-size: clamp(1.2rem, 3vw, 2.4rem);
     font-variant-numeric: tabular-nums;
     font-weight: 700;
@@ -55,9 +54,10 @@
     display: flex;
     align-items: center;
     gap: .65em;
-    border: 2px solid transparent;
-    border-radius: 4px;
-    color: white;
+    border: 1px solid var(--session-border);
+    border-radius: 2px;
+    background: transparent;
+    color: inherit;
     font: inherit;
     font-weight: 700;
     text-align: left;
@@ -69,13 +69,8 @@
     place-items: center;
     flex: 0 0 1.8em;
     height: 1.8em;
-    border: 1px solid currentColor;
-    border-radius: 4px;
+    border-inline-end: 1px solid var(--session-border);
 }
-.answer.a { background: #a42525; }
-.answer.b { background: #1762a1; }
-.answer.c { background: #76520c; }
-.answer.d { background: #286748; }
 .principal-answers .answer { font-size: clamp(1.2rem, 2.5vw, 2.4rem); min-height: 2.8em; }
 .player { display: flex; flex-direction: column; }
 .player-bar {
@@ -87,11 +82,11 @@
     top: 0;
     z-index: 1;
     padding: 6px;
-    background: var(--session-surface);
+    background: var(--session-bg);
     border-bottom: 1px solid var(--session-border);
 }
 .bar-button, .notification {
-    min-height: 40px;
+    min-height: 44px;
     border: 1px solid var(--session-border);
     border-radius: 4px;
     background: transparent;
@@ -108,7 +103,8 @@
 .player-question h1 { font-size: clamp(1.45rem, 5vw, 2.5rem); line-height: 1.2; margin: .5em auto; max-width: 27ch; }
 .player-question p:last-child { margin: 0; }
 .player-answers .answer { min-height: 76px; cursor: pointer; font-size: clamp(1rem, 3vw, 1.25rem); }
-.player-answers .answer[aria-pressed="true"] { border-color: white; outline: 3px solid var(--session-border); outline-offset: 1px; }
+.player-answers .answer[aria-pressed="true"] { background: var(--session-ink); color: var(--session-bg); border-color: var(--session-ink); }
+.player-answers .answer[aria-pressed="true"] span { border-color: currentColor; }
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #d39222; outline-offset: 2px; }
 dialog {
     width: min(460px, calc(100vw - 24px));
@@ -158,8 +154,8 @@ dialog input, dialog select { padding: 8px; width: 100%; }
 @media (max-width: 480px) {
     .principal-answers { grid-template-columns: minmax(0, 1fr); }
     .principal-answers .answer { min-height: 0; }
-    .player-answers { gap: 8px; }
-    .player-answers .answer { padding: .6em; }
+    .player-answers { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .player-answers .answer { min-height: 3rem; padding: .6em; }
     .control-sidebar { grid-template-columns: minmax(0, 1fr); }
 }
 
@@ -252,4 +248,18 @@ dialog input, dialog select { padding: 8px; width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
     .section-chip { transition: none; }
+}
+
+/* L’accès aux autres maquettes reste hors du panneau projeté ou joué. */
+.principal > .prototype-navigation, .player > .prototype-navigation {
+    position: static;
+    align-self: end;
+    margin: 0 12px 12px auto;
+}
+.principal > .principal-panel { min-height: calc(100dvh - 52px); }
+.player > .player-panel { min-height: calc(100dvh - 160px); }
+.principal .is-collapsed .section-chip--current,
+.player .is-collapsed .section-chip--current {
+    border-width: 1px;
+    background: transparent;
 }

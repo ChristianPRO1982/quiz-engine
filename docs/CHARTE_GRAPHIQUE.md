@@ -11,7 +11,7 @@ Les maquettes HTML illustrent les choix de cette charte avec des données d’ex
 | [Sessions](models/normal/sessions.html) | Page d’entrée et accès pour rejoindre ou animer une session. |
 | [Jeux](models/normal/jeux.html) | Liste, recherche et dialogue de création d’un jeu. |
 | [Éditeur de jeu](models/normal/editeur.html) | Colonne d’étapes défilante, paramètres d’une étape et vue d’ensemble du jeu. |
-| [Écran principal](models/session/principal.html) | Vue partagée d’un exemple de QCM avec chronomètre et sections. |
+| [Écran d’animation](models/session/principal.html) | Écran principal projeté, avec la question, les réponses, le chronomètre et la section courante. |
 | [Écran de contrôle](models/session/controle.html) | Suivi de la session, sections, participants, contestations et commandes de l’animateur. |
 | [Écran joueur](models/session/joueur.html) | Panneau de QCM, barre de notifications, menu de participation et contestation. |
 
@@ -25,7 +25,7 @@ La page d’accueil `/` est distincte de la page Jeux. Elle présente un mot de 
 
 Les pages de préparation utilisent une barre verticale à gauche pour les accès directs. Le bouton hamburger de la barre ouvre le menu complet, qui affiche les libellés des entrées. Les icônes de la barre ont un libellé accessible. L’entrée active reste identifiable dans les deux présentations. Sur un écran étroit, le menu complet s’ouvre par-dessus le contenu.
 
-Sur la page d’accueil, le menu hamburger présente les entrées Accueil, Sessions et Jeux, puis un séparateur horizontal `<hr>` et les éléments de connexion et de compte selon l’état de connexion, comme dans LSS : connexion et inscription pour un invité, compte et déconnexion pour un utilisateur connecté.
+Sur les pages du site, le menu hamburger présente les entrées Accueil, Sessions et Jeux, puis un séparateur horizontal `<hr>` et les éléments de connexion et de compte selon l’état de connexion, comme dans LSS : connexion et inscription pour un invité, compte et déconnexion pour un utilisateur connecté.
 
 **Sessions** précède **Jeux** dans la navigation. L’accès direct de la barre verticale ouvre la page **Sessions**, qui propose les actions **Rejoindre une session** et **Animer une session**. Le menu hamburger propose aussi ces deux accès directs dans la section **Sessions**. L’entrée **Jeux** donne accès à la création et à la préparation des jeux. Les noms des icônes suivent ces usages dans Quiz-Engine.
 
@@ -70,7 +70,7 @@ Le thème fournit les couleurs par défaut. Un plugin peut les surcharger dans s
 
 Une boîte de dialogue commune sert aux situations qui demandent une réponse, une confirmation ou une saisie courte. Les erreurs associées à un champ apparaissent près du champ, y compris dans une boîte de dialogue. Les messages qui permettent de poursuivre la tâche peuvent être affichés dans la page.
 
-Sur la page d’accueil, la déconnexion demande une confirmation dans cette boîte de dialogue, comme dans LSS.
+Sur les pages du site, la déconnexion demande une confirmation dans cette boîte de dialogue, comme dans LSS.
 
 Le composant suit les principes de `lyrics-slide-show/docs/popup_messagebox.md`. Une seule boîte est visible à la fois. Elle utilise les couleurs et l’icône de fermeture de l’interface qui l’ouvre, possède un titre accessible et garde le focus jusqu’à la fermeture. Le clavier permet de parcourir les commandes et de fermer une boîte annulable avec Échap. À la fermeture, le focus retourne à l’élément d’origine lorsqu’il est encore disponible.
 
@@ -92,6 +92,8 @@ Le composant suit les principes de `lyrics-slide-show/docs/popup_messagebox.md`.
 | Principal | Le template du plugin occupe presque tout l’écran. Le moteur réserve uniquement les éléments nécessaires à l’affichage partagé, dont le chronomètre lorsqu’il est prévu. |
 | De contrôle | La barre latérale et le menu hamburger du site restent disponibles. Le cadre de session permet à l’animateur de suivre le jeu et d’utiliser les commandes du moteur. |
 | Joueur | Une barre supérieure du moteur surplombe la zone réservée au template du plugin. Cette zone utilise le reste de l’espace disponible. |
+
+Les propositions d’animation et de joueur utilisent des aplats unis, des bordures fines et une typographie lisible. Dans l’exemple de QCM, les lettres distinguent les réponses et le joueur voit sa sélection par inversion des couleurs. L’écran de contrôle reprend le menu coulissant du site et conserve ses commandes et panneaux de suivi.
 
 ### Sections pendant la session
 

@@ -1,26 +1,13 @@
-<!doctype html>
-<html lang="{{ locale }}">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ _("Jeux · Quiz Engine") }}</title>
-  <link id="theme" rel="stylesheet" href="/static/css/charter/normal.css">
+{% extends "site.html" %}
+
+{% block title %}{{ _("Jeux") }} · {{ app_name }}{% endblock %}
+{% block head %}
   <link rel="stylesheet" href="/static/css/apps/preparation.css">
   <script type="application/json" id="translations">{{ messages | tojson }}</script>
-  <script type="module" src="/static/js/preparation.js"></script>
-</head>
-<body>
-  <aside class="prep-rail" aria-label='{{ _("Navigation") }}'>
-    <button id="menu-button" aria-label='{{ _("Ouvrir le menu") }}' aria-controls="site-menu" aria-expanded="false"><picture data-icon="hamburger"></picture></button>
-    <a href="/" title='{{ _("Accueil") }}' aria-label='{{ _("Accueil") }}'><picture data-icon="home"></picture></a>
-    <a href="/preparation" title='{{ _("Jeux") }}' aria-label='{{ _("Jeux") }}' aria-current="page"><picture data-icon="games"></picture></a>
-  </aside>
-  <nav id="site-menu" class="prep-panel prep-menu" aria-label='{{ _("Menu") }}' hidden>
-    <a href="/">{{ _("Accueil") }}</a>
-    <a href="/preparation" aria-current="page">{{ _("Jeux") }}</a>
-  </nav>
-  <main class="prep-main">
-    <header class="prep-header">
+{% endblock %}
+{% block content %}
+  <div class="prep-content">
+    <header class="site-main-heading home-heading prep-header">
       <h1>{{ _("Jeux") }}</h1>
       <label>{{ _("Thème") }}
         <select id="theme-choice">
@@ -84,7 +71,7 @@
     <section id="connected" hidden>
       <div class="prep-actions">
         <span id="account-name"></span>
-        <button type="button" id="logout">{{ _("Se déconnecter") }}</button>
+        <button type="button" data-logout>{{ _("Se déconnecter") }}</button>
       </div>
       <details class="prep-panel" id="profile-panel">
         <summary>{{ _("Mon profil") }}</summary>
@@ -120,13 +107,27 @@
           <button>{{ _("Supprimer mon compte") }}</button>
         </form>
       </details>
-      <section id="library">
-        <form id="creation" class="prep-panel">
-          <h2>{{ _("Créer un jeu") }}</h2>
-          <label>{{ _("Titre") }} <input name="title" maxlength="300" required></label>
-          <button>{{ _("Créer") }}</button>
-        </form>
-        <h2>{{ _("Mes jeux") }}</h2>
+      <section id="library" class="prep-panel">
+        <div class="prep-actions">
+          <h2>{{ _("Mes jeux") }}</h2>
+          <button type="button" class="site-action" id="create-game-open">{{ _("Créer un jeu") }}</button>
+        </div>
+        <dialog class="home-dialog" id="create-game-dialog" aria-labelledby="create-game-title">
+          <header class="dialog-heading">
+            <h2 id="create-game-title">{{ _("Créer un jeu") }}</h2>
+            <button type="button" class="site-nav-image-button" id="create-game-close" aria-label='{{ _("Fermer") }}'>
+              <picture data-icon="close"></picture>
+            </button>
+          </header>
+          <form id="creation">
+            <label>{{ _("Titre") }} <input name="title" maxlength="300" required autofocus></label>
+            <p id="create-game-error" role="alert"></p>
+            <div class="dialog-actions">
+              <button type="button" class="site-action" id="create-game-cancel">{{ _("Annuler") }}</button>
+              <button class="site-action">{{ _("Créer") }}</button>
+            </div>
+          </form>
+        </dialog>
         <label>{{ _("Rechercher un jeu") }} <input id="game-search" type="search" autocomplete="off"></label>
         <ul id="games"></ul>
       </section>
@@ -226,6 +227,6 @@
         </form>
       </details>
     </section>
-  </main>
-</body>
-</html>
+  </div>
+{% endblock %}
+{% block scripts %}<script type="module" src="/static/js/preparation.js"></script>{% endblock %}

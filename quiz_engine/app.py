@@ -124,19 +124,27 @@ def create_app() -> FastAPI:
         translate = gettext.translation(
             "messages", PACKAGE / "i18n" / "locales", [locale], fallback=True
         ).gettext
-        return {"locale": locale, "_": translate}
+        return {"locale": locale, "_": translate, "app_name": app.state.app_name}
 
     @app.get("/", response_class=HTMLResponse)
     async def home(request: Request) -> HTMLResponse:
         return templates.TemplateResponse(
             request,
             "index.html",
-            {**page_context(request), "app_name": app.state.app_name},
+            {**page_context(request), "current_page": "home"},
+        )
+
+    @app.get("/sessions", response_class=HTMLResponse)
+    async def sessions(request: Request) -> HTMLResponse:
+        return templates.TemplateResponse(
+            request,
+            "sessions.html",
+            {**page_context(request), "current_page": "sessions"},
         )
 
     @app.get("/preparation", response_class=HTMLResponse)
     async def preparation(request: Request) -> HTMLResponse:
-        context = page_context(request)
+        context = {**page_context(request), "current_page": "games"}
         # Reuse the compiled catalogue for texts created by the browser.
         catalogue = gettext.translation(
             "messages",

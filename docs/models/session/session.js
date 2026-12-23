@@ -100,3 +100,26 @@ if (byId("next-panel")) {
         byId("control-feedback").textContent = "Dans cet aperçu, aucune étape n’est réellement passée.";
     });
 }
+
+if (byId("preview-menu-open")) {
+    const opener = byId("preview-menu-open");
+    const drawer = byId("navigation");
+    const close = byId("preview-menu-close");
+    const backdrop = byId("preview-menu-backdrop");
+    const shell = document.querySelector(".site-shell");
+    function toggleMenu(open) {
+        document.documentElement.classList.toggle("site-nav-open", open);
+        opener.setAttribute("aria-expanded", String(open));
+        drawer.setAttribute("aria-hidden", String(!open));
+        drawer.inert = !open;
+        backdrop.hidden = !open;
+        shell.inert = open;
+        (open ? close : opener).focus();
+    }
+    opener.addEventListener("click", () => toggleMenu(true));
+    close.addEventListener("click", () => toggleMenu(false));
+    backdrop.addEventListener("click", () => toggleMenu(false));
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && !drawer.inert) toggleMenu(false);
+    });
+}
