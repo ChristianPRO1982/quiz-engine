@@ -1,0 +1,658 @@
+const translations = JSON.parse(document.getElementById("translations").textContent);
+const tr = (message) => translations[message] || message;
+const byId = (id) => document.getElementById(id);
+const show = (id, visible) => { byId(id).hidden = !visible; };
+const notify = (message) => { byId("notification").textContent = message; };
+const engine = "/api/preparation";
+
+const messages = {
+  authentication_required: tr("Connecte-toi pour continuer."),
+  database_unavailable: tr("La base de préparation est indisponible."),
+  login_failed: tr("Connexion refusée. Vérifie ton identifiant et ton mot de passe."),
+  password_change_required: tr("Indique le nouveau mot de passe à utiliser."),
+  access_denied: tr("Cette action est indisponible ou le verrou a expiré."),
+  not_found: tr("Cet élément est indisponible."),
+  invalid_values: tr("Vérifie les informations du formulaire."),
+  plugin_error: tr("Le plugin n’a pas pu décrire cette configuration."),
+  recovery_failed: tr("La réponse est incorrecte ou le compte est indisponible."),
+};
+
+async function api(path, method = "GET", data) {
+  const response = await fetch(engine + path, {
+    method,
+    headers: { "Content-Type": "application/json", "X-Quiz-Request": "1" },
+    body: data === undefined ? undefined : JSON.stringify(data),
+  });
+  const result = response.status === 204 ? null : await response.json();
+  if (!response.ok) {
+    const detail = result.detail;
+    if (detail?.code === "locked") {
+      const error = new Error(`Ce jeu est verrouillé. Réessaie dans ${detail.remaining} s.`);
+      error.status = 409;
+      throw error;
+    }
+    const error = new Error(messages[detail] || tr("L’action a échoué."));
+    error.status = response.status;
+    throw error;
+  }
+  return result;
+}
+
+function handle(action) {
+  return async (event) => {
+    event?.preventDefault();
+    notify("");
+    try {
+      await action();
+    } catch (error) {
+      notify(error.message);
+    }
+  };
+}
+
+function submit(id, action) {
+  const form = byId(id);
+  form.addEventListener("submit", handle(async () => {
+    const button = form.querySelector('button:not([type]), button[type="submit"]');
+    button.disabled = true;
+    try {
+      await action(Object.fromEntries(new FormData(form)));
+    } finally {
+      button.disabled = false;
+    }
+  }));
+}
+
+function element(tag, label) {
+  const node = document.createElement(tag);
+  if (label !== undefined) node.textContent = label;
+  return node;
+}
+
+function button(label, action) {
+  const node = element("button", label);
+  node.type = "button";
+  node.addEventListener("click", handle(action));
+  return node;
+}
+
+function applyTheme(theme) {
+  if (!["normal", "scout", "taize", "me†al"].includes(theme)) theme = "normal";
+  byId("theme-choice").value = theme;
+  byId("theme").href = `/static/css/charter/${encodeURIComponent(theme)}.css`;
+  for (const picture of document.querySelectorAll("picture[data-icon]")) {
+    const root = `/static/icons/ui/${encodeURIComponent(theme)}/64`;
+    const source = element("source");
+    source.media = "(prefers-color-scheme: dark)";
+    source.srcset = `${root}/dark/${picture.dataset.icon}.png`;
+    const image = element("img");
+    image.src = `${root}/light/${picture.dataset.icon}.png`;
+    image.width = image.height = 36;
+    image.alt = "";
+    picture.replaceChildren(source, image);
+  }
+}
+
+applyTheme(localStorage.getItem("qe-theme"));
+byId("theme-choice").addEventListener("change", (event) => {
+  localStorage.setItem("qe-theme", event.target.value);
+  applyTheme(event.target.value);
+});
+
+let game;
+let catalogue = [];
+let editing;
+let defining = false;
+let fields = [];
+let working = {};
+let draft = false;
+let settingsDraft = false;
+let writeAccess = false;
+
+const statuses = {
+  valid: tr("✔️ Vérifié"), unavailable: tr("❌ Plugin indisponible ou dévalidé"),
+  needs_attention: tr("⚠️ À vérifier"), pending: tr("⚠️ À vérifier"), invalid: tr("⚠️ À corriger"),
+};
+const gamePath = () => `/games/${game.id}`;
+let lockUntil = 0;
+let lastRenew = 0;
+let acquiring = false;
+
+function expectLock(seconds) {
+  lockUntil = Date.now() + seconds * 1000;
+  lastRenew = Date.now();
+  reportLock();
+}
+
+function reportLock() {
+  const remaining = Math.max(0, Math.ceil((lockUntil - Date.now()) / 1000));
+  byId("edit-lock").textContent = remaining && writeAccess
+    ? `Verrou d’édition : ${remaining} s avant expiration si tu restes inactif.`
+    : "";
+}
+setInterval(reportLock, 1000);
+for (const event of ["click", "input", "keydown", "scroll"]) {
+  byId("editor").addEventListener(event, async () => {
+    if (!game || !writeAccess || acquiring || Date.now() - lastRenew < 1000) return;
+    acquiring = true;
+    try {
+      const result = await api(gamePath() + "/lock", "PATCH");
+      expectLock(result.remaining);
+    } catch (error) {
+      notify(error.message);
+    } finally {
+      acquiring = false;
+    }
+  }, {capture: true, passive: true});
+}
+function pluginName(id) {
+  return catalogue.find((plugin) => plugin.id === id)?.name || id;
+}
+
+async function loadLibrary() {
+  game = null;
+  draft = false;
+  show("library", true);
+  show("editor", false);
+  const games = await api("/games");
+  byId("games").replaceChildren(...games.map((item) => {
+    const li = element("li");
+    li.append(button(item.title, () => openGame(item.id)));
+    return li;
+  }));
+}
+
+async function loadCatalogue(moderator) {
+  catalogue = await api("/plugins");
+  show("moderation", moderator);
+  if (moderator) {
+    byId("moderation-plugins").replaceChildren(...catalogue.map((plugin) => {
+      const row = element("li", `${plugin.name} `);
+      if (plugin.available) row.append(button(plugin.validated ? tr("Dévalider") : tr("Valider"), async () => {
+        await api(`/plugins/${plugin.id}/validation?validated=${!plugin.validated}`, "PUT");
+        await loadCatalogue(true);
+        if (game) await renderGame();
+      }));
+      return row;
+    }));
+  }
+}
+
+async function start() {
+  let profile;
+  try {
+    profile = await api("/me");
+  } catch (error) {
+    show("anonymous", true);
+    show("connected", false);
+    if (error.status !== 401) throw error;
+    return;
+  }
+  byId("account-name").textContent = profile.name;
+  show("anonymous", false);
+  show("connected", true);
+  await loadCatalogue(profile.moderator);
+  await loadGroups();
+  if (profile.moderator) await loadRecoveryQueue();
+  await loadLibrary();
+}
+
+const login = byId("login");
+function resetLogin() {
+  login.reset();
+  login.elements.identifier.readOnly = false;
+  show("password-step", false);
+  show("identify", true);
+  show("replacement", false);
+}
+byId("identify").addEventListener("click", handle(async () => {
+  if (!login.elements.identifier.reportValidity()) return;
+  const state = await api("/account-lookup", "POST", {identifier: login.elements.identifier.value});
+  if (state.blocked) {
+    notify(tr("Ce compte est bloqué. Demande de l’aide dans la rubrique Mot de passe oublié."));
+    return;
+  }
+  login.elements.identifier.readOnly = true;
+  login.elements.temporary.checked = state.temporary;
+  show("replacement", state.temporary);
+  show("password-step", true);
+  show("identify", false);
+  login.elements.password.focus();
+  if (state.temporary) notify(tr("Un mot de passe provisoire est attendu. Décoche cette option pour utiliser ton mot de passe actuel."));
+}));
+byId("change-identifier").addEventListener("click", resetLogin);
+login.elements.temporary.addEventListener("change", () => {
+  show("replacement", login.elements.temporary.checked);
+});
+submit("login", async (values) => {
+  await api("/login", "POST", {
+    ...values, temporary: login.elements.temporary.checked,
+    new_password: values.new_password || null,
+  });
+  resetLogin();
+  await start();
+});
+submit("registration", async (values) => {
+  const question = byId("registration").elements.question_id;
+  if (!window.confirm(`Confirmer cette question secrète ?\n${question.selectedOptions[0].textContent}`)) return;
+  await api("/accounts", "POST", {
+    ...values, question_id: Number(values.question_id),
+    confirmed_question_id: Number(values.question_id),
+  });
+  byId("registration").reset();
+  notify(tr("Compte créé. Tu peux te connecter."));
+});
+byId("logout").addEventListener("click", handle(async () => {
+  if (!(await leaveGame())) return;
+  await api("/logout", "POST");
+  await start();
+}));
+submit("creation", async (values) => {
+  const created = await api("/games", "POST", values);
+  byId("creation").reset();
+  await openGame(created.id);
+});
+
+async function openGame(id) {
+  game = await api(`/games/${id}`);
+  writeAccess = true;
+  try {
+    const lock = await api(gamePath() + "/lock", "POST");
+    expectLock(lock.remaining);
+  } catch (error) {
+    if (![403, 409].includes(error.status) && !error.message.includes(tr("verrouillé"))) throw error;
+    writeAccess = false;
+    notify(error.message);
+  }
+  show("library", false);
+  show("editor", true);
+  show("stage-form", false);
+  draft = false;
+  await renderGame();
+}
+
+async function renderGame() {
+  game = await api(gamePath());
+  byId("game-title").textContent = game.title;
+  show("settings-panel", writeAccess);
+  show("contributors-panel", game.owner);
+  if (!settingsDraft) {
+    const labels = new Set([...game.session_labels, game.settings.session_label]);
+    byId("settings").elements.session_label.replaceChildren(...Array.from(labels, (label) => {
+      const option = element("option", label);
+      option.value = label;
+      return option;
+    }));
+    populateForm("settings", game.settings);
+  }
+  byId("game-status").textContent = game.stages.length ? statuses[game.state] : tr("Aucune étape");
+  const available = catalogue.filter((plugin) => plugin.validated && plugin.available);
+  const inactive = catalogue.filter((plugin) => !plugin.validated || !plugin.available);
+  byId("add-stage").elements.plugin_id.replaceChildren(
+    ...[...available, ...inactive].map((plugin) => {
+      const enabled = plugin.validated && plugin.available;
+      const option = element("option", enabled ? plugin.name : `❌ ${plugin.name}`);
+      option.value = plugin.id;
+      option.disabled = !enabled;
+      return option;
+    }),
+  );
+  byId("add-stage").querySelector("button").disabled = available.length === 0;
+  show("add-stage", writeAccess && catalogue.length > 0);
+  show("empty-catalog", !available.length);
+  const list = byId("stage-list");
+  list.replaceChildren(...game.stages.map((stage, index) => {
+    const plugin = catalogue.find((entry) => entry.id === stage.plugin_id);
+    const misplacedFinal = game.misplaced_final_stages.includes(stage.id);
+    const status = plugin?.available && plugin.validated
+      ? misplacedFinal ? "invalid" : stage.state
+      : "unavailable";
+    const row = element("li", `${pluginName(stage.plugin_id)} — ${statuses[status]}`);
+    row.dataset.state = status;
+    const errors = element("ul");
+    if (misplacedFinal) errors.append(element("li", tr("La restitution finale doit être la dernière étape.")));
+    for (const issue of stage.issues) errors.append(element("li", issue.message));
+    row.append(errors);
+    if (writeAccess) {
+      const actions = element("div");
+      actions.className = "stage-actions";
+      if (plugin?.available) actions.append(button(tr("Modifier"), () => editStage(stage)));
+      if (index > 0) actions.append(button(tr("Monter"), () => moveStage(index, -1)));
+      if (index + 1 < game.stages.length) actions.append(button(tr("Descendre"), () => moveStage(index, 1)));
+      actions.append(button(tr("Supprimer"), async () => {
+        if (!window.confirm(tr("Supprimer cette étape ?"))) return;
+        await api(`${gamePath()}/stages/${stage.id}`, "DELETE");
+        if (editing?.id === stage.id) {
+          show("stage-form", false);
+          draft = false;
+        }
+        await renderGame();
+      }));
+      row.append(actions);
+    }
+    return row;
+  }));
+}
+
+async function moveStage(index, by) {
+  const order = game.stages.map((stage) => stage.id);
+  [order[index], order[index + by]] = [order[index + by], order[index]];
+  await api(gamePath() + "/stage-order", "PUT", order);
+  await renderGame();
+}
+async function leaveGame() {
+  if (saving) return false;
+  if ((draft || settingsDraft) && !window.confirm(tr("Quitter cette étape sans sauvegarder les modifications ?"))) return false;
+  if (game && writeAccess) await api(gamePath() + "/lock", "DELETE");
+  clearTimeout(autoTimer);
+  draft = settingsDraft = false;
+  return true;
+}
+byId("back").addEventListener("click", handle(async () => {
+  if (await leaveGame()) await loadLibrary();
+}));
+window.addEventListener("beforeunload", (event) => {
+  if (draft || settingsDraft || saving) event.preventDefault();
+});
+
+async function refreshFields() {
+  if (defining) return;
+  defining = true;
+  try {
+    const description = await api(gamePath() + "/plugins/describe", "POST", {
+      plugin_id: editing.plugin_id, values: working,
+    });
+    fields = description.fields;
+    working = description.values;
+    byId("fields").replaceChildren(...fields.map((field) => {
+      const label = element("label", field.label + (field.required ? " *" : ""));
+      label.hidden = description.hidden.includes(field.id);
+      if (field.type === "canonical" && field.option === "timer") {
+        const timer = working[field.id] || { enabled: false, buffer_seconds: 0 };
+        const toggle = element("input");
+        toggle.type = "checkbox";
+        toggle.id = `stage-field-${field.id}`;
+        toggle.checked = timer.enabled;
+        const duration = element("input");
+        duration.type = "number";
+        duration.min = "1";
+        duration.value = timer.duration_seconds ?? "";
+        duration.setAttribute("aria-label", tr("Durée du chronomètre en secondes"));
+        const buffer = element("input");
+        buffer.type = "number";
+        buffer.min = "0";
+        buffer.value = timer.buffer_seconds ?? 0;
+        buffer.setAttribute("aria-label", tr("Délai tampon en secondes"));
+        duration.hidden = buffer.hidden = !toggle.checked;
+        const update = () => {
+          duration.hidden = buffer.hidden = !toggle.checked;
+          working[field.id] = {
+            enabled: toggle.checked, buffer_seconds: Number(buffer.value),
+            duration_seconds: duration.value ? Number(duration.value) : null,
+          };
+          markDraft();
+        };
+        toggle.addEventListener("change", update);
+        duration.addEventListener("input", update);
+        buffer.addEventListener("input", update);
+        label.append(toggle, duration, buffer);
+        return label;
+      }
+      const input = element(field.type === "markdown" ? "textarea" : field.type === "select" ? "select" : "input");
+      if (input.tagName === "SELECT") {
+        for (const value of ["", ...(field.choices || [])]) {
+          const option = element("option", value);
+          option.value = value;
+          input.append(option);
+        }
+      } else if (input.tagName === "INPUT") {
+        input.type = field.type === "checkbox" || ["contest", "final_results"].includes(field.option) ? "checkbox" : field.type === "integer" ? "number" : "text";
+        if (field.type === "text") input.maxLength = 300;
+      }
+      input.id = `stage-field-${field.id}`;
+      input.value = working[field.id] ?? "";
+      input.checked = working[field.id] === true;
+      if (field.placeholder) input.placeholder = field.placeholder;
+      input.addEventListener("input", () => {
+        if (input.type === "number" && input.value === "") delete working[field.id];
+        else working[field.id] = input.type === "number" ? Number(input.value) : input.type === "checkbox" ? input.checked : input.value;
+        markDraft();
+      });
+      if (fields.some((candidate) => candidate.visible_if?.field_id === field.id)) {
+        input.addEventListener("change", handle(refreshFields));
+      }
+      label.append(input);
+      return label;
+    }));
+  } finally {
+    defining = false;
+  }
+}
+
+async function editStage(stage) {
+  if (saving || defining) return;
+  if (draft && !window.confirm(tr("Abandonner les modifications de cette étape ?"))) return;
+  editing = stage;
+  working = { ...stage.values };
+  draft = false;
+  await refreshFields();
+  show("stage-form", true);
+  renderFieldErrors();
+}
+submit("add-stage", ({plugin_id}) => editStage({ plugin_id, values: {} }));
+async function saveEditedStage() {
+  if (defining || saving) return;
+  clearTimeout(autoTimer);
+  saving = true;
+  const inputs = byId("fields");
+  inputs.inert = true;
+  try {
+    const path = gamePath() + "/stages" + (editing.id ? `/${editing.id}` : "");
+    const saved = await api(path, editing.id ? "PUT" : "POST", {
+      plugin_id: editing.plugin_id, values: working,
+    });
+    editing = saved;
+    working = saved.values;
+    draft = false;
+    renderFieldErrors();
+    await renderGame();
+    notify(saved.issues.length ? tr("Étape sauvegardée. Consulte les erreurs de l’étape.") : tr("Étape sauvegardée."));
+  } finally {
+    saving = false;
+    inputs.inert = false;
+  }
+}
+submit("stage-form", saveEditedStage);
+
+function renderFieldErrors() {
+  const issues = editing?.issues || [];
+  byId("field-errors").replaceChildren(...issues.map((issue) => {
+    const row = element("li");
+    const id = `stage-field-${issue.field_id}`;
+    if (issue.field_id && byId(id)) {
+      const anchor = element("a", issue.message);
+      anchor.href = `#${id}`;
+      row.append(anchor);
+    } else row.textContent = issue.message;
+    return row;
+  }));
+  show("field-errors", issues.length > 0);
+}
+
+let autoTimer;
+let saving = false;
+byId("autosave").checked = localStorage.getItem("qe-autosave") === "true";
+byId("autosave").addEventListener("change", () => {
+  localStorage.setItem("qe-autosave", byId("autosave").checked);
+  if (draft) markDraft();
+});
+function markDraft() {
+  draft = true;
+  notify(tr("Modifications non sauvegardées."));
+  clearTimeout(autoTimer);
+  if (byId("autosave").checked) autoTimer = setTimeout(handle(saveEditedStage), 800);
+}
+
+let recoveryIdentifier;
+submit("recovery-lookup", async ({identifier}) => {
+  show("recovery", false);
+  const state = await api("/account-lookup", "POST", {identifier});
+  if (!state.question_id) {
+    notify(tr("La récupération par question secrète est indisponible. Tu peux demander de l’aide."));
+    return;
+  }
+  recoveryIdentifier = identifier;
+  const questions = byId("registration").elements.question_id;
+  byId("recovery-question").textContent = questions.options[state.question_id - 1].textContent;
+  show("recovery", true);
+});
+byId("request-help").addEventListener("click", handle(async () => {
+  const {identifier} = byId("recovery-lookup").elements;
+  if (!identifier.reportValidity()) return;
+  await api("/recovery-request", "POST", {identifier: identifier.value});
+  notify(tr("La demande a été transmise si ce compte est disponible."));
+}));
+submit("recovery", async (values) => {
+  await api("/recover", "POST", {...values, identifier: recoveryIdentifier});
+  byId("recovery").reset();
+  show("recovery", false);
+  notify(tr("Mot de passe modifié. Tu peux te connecter."));
+});
+
+function populateForm(id, values) {
+  const form = byId(id);
+  for (const [key, value] of Object.entries(values)) {
+    const field = form.elements.namedItem(key);
+    if (!field) continue;
+    if (field.type === "checkbox") field.checked = Boolean(value);
+    else field.value = value ?? "";
+  }
+}
+
+byId("profile-panel").addEventListener("toggle", handle(async () => {
+  if (byId("profile-panel").open) populateForm("profile", await api("/profile"));
+}));
+submit("profile", async (data) => {
+  await api("/profile", "PUT", data);
+  byId("account-name").textContent = (await api("/me")).name;
+  notify(tr("Profil enregistré."));
+});
+submit("secret-question", async (data) => {
+  await api("/profile/secret", "PUT", {...data, question_id: Number(data.question_id)});
+  byId("secret-question").reset();
+  notify(tr("Question secrète modifiée."));
+});
+submit("delete-account", async (data) => {
+  if (!window.confirm(tr("Supprimer définitivement ton compte et tous les jeux qui t’appartiennent ?"))) return;
+  if (!(await leaveGame())) return;
+  await api("/profile", "DELETE", data);
+  byId("delete-account").reset();
+  await start();
+});
+
+byId("settings").addEventListener("input", () => { settingsDraft = true; });
+submit("settings", async (data) => {
+  await api(gamePath(), "PATCH", {
+    ...data, allow_result_retention: data.allow_result_retention === "on",
+    allow_result_email: data.allow_result_email === "on",
+  });
+  settingsDraft = false;
+  await renderGame();
+  notify(tr("Réglages enregistrés."));
+});
+submit("contributors", async ({username, action}) => {
+  if (action === "transfer") {
+    if (draft || settingsDraft || saving) {
+      notify(tr("Sauvegarde l’étape en cours avant de transférer ce jeu."));
+      return;
+    }
+    if (!window.confirm(`Transférer définitivement ce jeu à ${username} ?`)) return;
+    await api(gamePath() + "/transfer", "POST", {username});
+    await loadLibrary();
+  } else {
+    await api(gamePath() + `/contributors?enabled=${action === "grant"}`, "PUT", {username});
+  }
+  notify(tr("Droits mis à jour."));
+});
+
+async function loadGroups() {
+  const groups = await api("/groups");
+  byId("group-list").replaceChildren(...groups.map((group) => element("li", group.name)));
+  for (const id of ["group-members", "group-access"]) {
+    byId(id).elements.group.replaceChildren(...groups.map((group) => {
+      const option = element("option", group.name);
+      option.value = group.id;
+      return option;
+    }));
+    show(id, groups.length > 0);
+  }
+}
+submit("groups", async (data) => {
+  await api("/groups", "POST", data);
+  byId("groups").reset();
+  await loadGroups();
+  notify(tr("Groupe créé."));
+});
+submit("group-members", async ({group, username, action}) => {
+  await api(`/groups/${group}/members?enabled=${action === "grant"}`, "PUT", {username});
+  notify(tr("Membres du groupe mis à jour."));
+});
+submit("group-access", async ({group, permission}) => {
+  await api(gamePath() + `/groups/${group}?permission=${permission}`, "PUT");
+  notify(tr("Droit du groupe mis à jour."));
+});
+
+async function loadRecoveryQueue() {
+  const queue = await api("/moderation/recovery");
+  byId("moderation-recovery").replaceChildren(...queue.map((account) => {
+    const row = element("li", `${account.username} — ${account.first_name} ${account.last_name} `);
+    if (account.blocked_at) {
+      const start = Date.parse(account.blocked_at);
+      const duration = 62 * 86400000;
+      const deadline = start + duration;
+      const progress = element("progress");
+      progress.max = duration;
+      progress.value = Math.max(0, Math.min(duration, Date.now() - start));
+      const remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 86400000));
+      progress.setAttribute("aria-label", tr("Temps écoulé depuis le blocage"));
+      row.append(element("p", `${account.reason || tr("Compte bloqué")} · échéance ${new Date(deadline).toLocaleDateString()} · ${remaining} j`), progress);
+    }
+    if (account.email) row.append(button(tr("Voir l’e-mail"), () => window.alert(account.email)));
+    for (const temporary of [false, true]) {
+      row.append(button(temporary ? tr("Créer un mot de passe provisoire") : tr("Débloquer"), async () => {
+        if (!window.confirm(`Confirmer l’action pour ${account.username} ?`)) return;
+        const result = await api(`/moderation/recovery/${account.id}?temporary=${temporary}`, "POST");
+        if (result.temporary_password) window.alert(`Mot de passe provisoire : ${result.temporary_password}`);
+        await loadRecoveryQueue();
+      }));
+    }
+    return row;
+  }));
+}
+submit("moderator-role", async (data) => {
+  if (!window.confirm(`Attribuer le rôle de modérateur à ${data.username} ?`)) return;
+  await api("/moderation/role", "POST", data);
+  notify(tr("Rôle attribué."));
+});
+let verificationCursor;
+byId("recheck-games").addEventListener("click", handle(async () => {
+  const result = await api(`/moderation/verify${verificationCursor ? "?after=" + verificationCursor : ""}`, "POST");
+  verificationCursor = result.after;
+  notify(result.after ? `Étapes vérifiées : ${result.processed}. Un autre lot est disponible.` : `Étapes vérifiées : ${result.processed}. Fin de la vérification.`);
+}));
+byId("review-games").addEventListener("click", handle(async () => {
+  const games = await api("/moderation/games");
+  byId("moderation-games").replaceChildren(...games.map((item) => element("li", `${item.title} — ${statuses[item.state]}`)));
+}));
+function menu(open) {
+  show("site-menu", open);
+  byId("menu-button").setAttribute("aria-expanded", String(open));
+}
+byId("menu-button").addEventListener("click", () => menu(byId("site-menu").hidden));
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !byId("site-menu").hidden) {
+    menu(false);
+    byId("menu-button").focus();
+  }
+});
+await handle(start)();

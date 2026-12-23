@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="{{ locale }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ _("Jeux · Quiz Engine") }}</title>
+  <link id="theme" rel="stylesheet" href="/static/css/charter/normal.css">
+  <link rel="stylesheet" href="/static/css/apps/preparation.css">
+  <script type="application/json" id="translations">{{ messages | tojson }}</script>
+  <script type="module" src="/static/js/preparation.js"></script>
+</head>
+<body>
+  <aside class="prep-rail" aria-label='{{ _("Navigation") }}'>
+    <button id="menu-button" aria-label='{{ _("Ouvrir le menu") }}' aria-controls="site-menu" aria-expanded="false"><picture data-icon="hamburger"></picture></button>
+    <a href="/" title='{{ _("Accueil") }}' aria-label='{{ _("Accueil") }}'><picture data-icon="home"></picture></a>
+    <a href="/preparation" title='{{ _("Jeux") }}' aria-label='{{ _("Jeux") }}' aria-current="page"><picture data-icon="games"></picture></a>
+  </aside>
+  <nav id="site-menu" class="prep-panel prep-menu" aria-label='{{ _("Menu") }}' hidden>
+    <a href="/">{{ _("Accueil") }}</a>
+    <a href="/preparation" aria-current="page">{{ _("Jeux") }}</a>
+  </nav>
+  <main class="prep-main">
+    <header class="prep-header">
+      <h1>{{ _("Jeux") }}</h1>
+      <label>{{ _("Thème") }}
+        <select id="theme-choice">
+          <option value="normal">{{ _("Normal") }}</option>
+          <option value="scout">{{ _("Scout") }}</option>
+          <option value="taize">{{ _("Taizé") }}</option>
+          <option value="me†al">{{ _("Me†al") }}</option>
+        </select>
+      </label>
+    </header>
+    <p id="notification" role="status" aria-live="polite"></p>
+    <section id="anonymous" hidden>
+      <form id="login" class="prep-panel">
+        <h2>{{ _("Connexion") }}</h2>
+        <label>{{ _("Pseudo ou e-mail") }} <input name="identifier" required maxlength="300" autocomplete="username"></label>
+        <button type="button" id="identify">{{ _("Continuer") }}</button>
+        <div id="password-step" hidden>
+        <label>{{ _("Mot de passe") }} <input name="password" type="password" required maxlength="1024" autocomplete="current-password"></label>
+        <label><input name="temporary" type="checkbox"> {{ _("Utiliser un mot de passe provisoire") }}</label>
+        <label id="replacement" hidden>{{ _("Nouveau mot de passe") }} <input name="new_password" type="password" maxlength="1024" autocomplete="new-password"></label>
+        <button>{{ _("Se connecter") }}</button>
+        <button type="button" id="change-identifier">{{ _("Changer d’identifiant") }}</button>
+        </div>
+      </form>
+      <details class="prep-panel">
+        <summary>{{ _("Mot de passe oublié") }}</summary>
+        <form id="recovery-lookup">
+          <label>{{ _("Pseudo ou e-mail") }} <input name="identifier" required maxlength="320"></label>
+          <button>{{ _("Retrouver ma question") }}</button>
+          <button type="button" id="request-help">{{ _("Demander de l’aide") }}</button>
+        </form>
+        <form id="recovery" hidden>
+          <p id="recovery-question"></p>
+          <label>{{ _("Réponse") }} <input type="password" name="answer" required maxlength="1024"></label>
+          <label>{{ _("Nouveau mot de passe") }} <input type="password" name="new_password" required maxlength="1024"></label>
+          <button>{{ _("Changer le mot de passe") }}</button>
+        </form>
+      </details>
+      <details class="prep-panel">
+        <summary>{{ _("Créer un compte") }}</summary>
+        <form id="registration">
+          <label>{{ _("Pseudo") }} <input name="username" required maxlength="300" autocomplete="username"></label>
+          <label>{{ _("Prénom") }} <input name="first_name" required maxlength="300" autocomplete="given-name"></label>
+          <label>{{ _("Nom") }} <input name="last_name" required maxlength="300" autocomplete="family-name"></label>
+          <label>{{ _("E-mail (facultatif)") }} <input name="email" type="email" maxlength="320" autocomplete="email"></label>
+          <label>{{ _("Mot de passe") }} <input name="password" required type="password" maxlength="1024" autocomplete="new-password"></label>
+          <label>{{ _("Question secrète") }}
+            <select name="question_id">
+              <option value="1">{{ _("Quel est le nom du sport ou de l’activité que tu préfères ?") }}</option>
+              <option value="2">{{ _("Dans quelle ville es-tu né ?") }}</option>
+              <option value="3">{{ _("Quel est le prénom de ton ami d’enfance ?") }}</option>
+              <option value="4">{{ _("Quel était le nom de ton école primaire ?") }}</option>
+              <option value="5">{{ _("Quel est le titre de ton livre préféré ?") }}</option>
+            </select>
+          </label>
+          <label>{{ _("Réponse secrète") }} <input name="answer" required type="password" maxlength="1024"></label>
+          <button>{{ _("Créer le compte") }}</button>
+        </form>
+      </details>
+    </section>
+    <section id="connected" hidden>
+      <div class="prep-actions">
+        <span id="account-name"></span>
+        <button type="button" id="logout">{{ _("Se déconnecter") }}</button>
+      </div>
+      <details class="prep-panel" id="profile-panel">
+        <summary>{{ _("Mon profil") }}</summary>
+        <form id="profile">
+          <label>{{ _("Pseudo") }} <input name="username" maxlength="300" required></label>
+          <label>{{ _("Prénom") }} <input name="first_name" maxlength="300" required></label>
+          <label>{{ _("Nom") }} <input name="last_name" maxlength="300" required></label>
+          <label>{{ _("E-mail") }} <input name="email" type="email" maxlength="320"></label>
+          <label>{{ _("Nom affiché") }} <select name="display_format">
+            <option value="username">{{ _("Pseudo") }}</option>
+            <option value="first_name">{{ _("Prénom") }}</option>
+            <option value="first_last">{{ _("Prénom et nom") }}</option>
+            <option value="last_first">{{ _("Nom et prénom") }}</option>
+          </select></label>
+          <button>{{ _("Enregistrer le profil") }}</button>
+        </form>
+        <form id="secret-question">
+          <label>{{ _("Nouvelle question secrète") }}
+            <select name="question_id">
+              <option value="1">{{ _("Quel est le nom du sport ou de l’activité que tu préfères ?") }}</option>
+              <option value="2">{{ _("Dans quelle ville es-tu né ?") }}</option>
+              <option value="3">{{ _("Quel est le prénom de ton ami d’enfance ?") }}</option>
+              <option value="4">{{ _("Quel était le nom de ton école primaire ?") }}</option>
+              <option value="5">{{ _("Quel est le titre de ton livre préféré ?") }}</option>
+            </select>
+          </label>
+          <label>{{ _("Réponse") }} <input name="answer" type="password" required maxlength="1024"></label>
+          <label>{{ _("Confirmer la réponse") }} <input name="confirmed_answer" type="password" required maxlength="1024"></label>
+          <button>{{ _("Modifier la question") }}</button>
+        </form>
+        <form id="delete-account">
+          <label>{{ _("Mot de passe") }} <input name="password" type="password" required maxlength="1024"></label>
+          <button>{{ _("Supprimer mon compte") }}</button>
+        </form>
+      </details>
+      <section id="library">
+        <form id="creation" class="prep-panel">
+          <h2>{{ _("Créer un jeu") }}</h2>
+          <label>{{ _("Titre") }} <input name="title" maxlength="300" required></label>
+          <button>{{ _("Créer") }}</button>
+        </form>
+        <h2>{{ _("Mes jeux") }}</h2>
+        <ul id="games"></ul>
+      </section>
+      <section id="editor" class="prep-panel" hidden>
+        <button type="button" id="back">{{ _("Retour aux jeux") }}</button>
+        <h2 id="game-title"></h2>
+        <p id="game-status"></p>
+        <p id="edit-lock" role="status"></p>
+        <details id="settings-panel">
+          <summary>{{ _("Réglages du jeu") }}</summary>
+          <form id="settings">
+            <label>{{ _("Titre") }} <input name="title" maxlength="300" required></label>
+            <label>{{ _("Description") }} <textarea name="description"></textarea></label>
+            <label>{{ _("Libellé de la session") }} <select name="session_label"></select></label>
+            <label>{{ _("Score ou note") }} <select name="score_mode">
+              <option value="score_default">{{ _("Score par défaut") }}</option>
+              <option value="grade_default">{{ _("Note seule par défaut") }}</option>
+              <option value="grade_only">{{ _("Note seule obligatoire") }}</option>
+            </select></label>
+            <label>{{ _("Affichage du score") }} <select name="score_visibility">
+              <option value="live_and_final">{{ _("Pendant la session et à la fin") }}</option>
+              <option value="final_only">{{ _("À la fin seulement") }}</option>
+              <option value="hidden">{{ _("Masqué par défaut") }}</option>
+              <option value="forbidden">{{ _("Masquage obligatoire") }}</option>
+            </select></label>
+            <label><input type="checkbox" name="allow_result_retention"> {{ _("Autoriser la conservation") }}</label>
+            <label><input type="checkbox" name="allow_result_email"> {{ _("Autoriser l’envoi des résultats par e-mail") }}</label>
+            <button>{{ _("Enregistrer les réglages") }}</button>
+          </form>
+        </details>
+        <details id="contributors-panel" hidden>
+          <summary>{{ _("Droits et propriété") }}</summary>
+          <form id="contributors">
+            <label>{{ _("Pseudo") }} <input name="username" maxlength="300" required></label>
+            <label>{{ _("Action") }} <select name="action">
+              <option value="grant">{{ _("Donner le droit de modifier") }}</option>
+              <option value="revoke">{{ _("Révoquer le droit de modifier") }}</option>
+              <option value="transfer">{{ _("Transférer la propriété") }}</option>
+            </select></label>
+            <button>{{ _("Appliquer") }}</button>
+          </form>
+          <form id="group-access">
+            <label>{{ _("Groupe") }} <select name="group"></select></label>
+            <label>{{ _("Droit") }} <select name="permission">
+              <option value="read">{{ _("Lecture") }}</option>
+              <option value="contribute">{{ _("Contribution") }}</option>
+              <option value="none">{{ _("Retirer le droit") }}</option>
+            </select></label>
+            <button>{{ _("Appliquer le droit du groupe") }}</button>
+          </form>
+        </details>
+        <label><input type="checkbox" id="autosave"> {{ _("Sauvegarde automatique des étapes") }}</label>
+        <div class="prep-editor">
+        <ol id="stage-list"></ol>
+        <div>
+
+        <form id="add-stage" hidden>
+          <label>{{ _("Plugin") }} <select name="plugin_id"></select></label>
+          <button>{{ _("Configurer une étape") }}</button>
+        </form>
+        <p id="empty-catalog" hidden>{{ _("Aucun plugin validé n’est disponible.") }}</p>
+        <form id="stage-form" hidden novalidate>
+          <ul id="field-errors" class="field-errors" hidden></ul>
+          <div id="fields"></div>
+          <button>{{ _("Sauvegarder l’étape") }}</button>
+        </form>
+        </div>
+        </div>
+      </section>
+      <details class="prep-panel">
+        <summary>{{ _("Mes groupes") }}</summary>
+        <form id="groups">
+          <label>{{ _("Nom du groupe") }} <input name="name" maxlength="300" required></label>
+          <button>{{ _("Créer le groupe") }}</button>
+        </form>
+        <ul id="group-list"></ul>
+        <form id="group-members">
+          <label>{{ _("Groupe") }} <select name="group"></select></label>
+          <label>{{ _("Pseudo") }} <input name="username" maxlength="300" required></label>
+          <label>{{ _("Action") }} <select name="action"><option value="grant">{{ _("Ajouter") }}</option><option value="revoke">{{ _("Retirer") }}</option></select></label>
+          <button>{{ _("Appliquer") }}</button>
+        </form>
+      </details>
+      <details id="moderation" class="prep-panel" hidden>
+        <summary>{{ _("Modération") }}</summary>
+        <h2>{{ _("Plugins") }}</h2>
+        <ul id="moderation-plugins"></ul>
+        <h2>{{ _("Vérification des jeux") }}</h2>
+        <button id="review-games" type="button">{{ _("Consulter les états") }}</button>
+        <button id="recheck-games" type="button">{{ _("Relancer une vérification par lot") }}</button>
+        <ul id="moderation-games"></ul>
+        <h2>{{ _("Récupération des comptes") }}</h2>
+        <ul id="moderation-recovery"></ul>
+        <form id="moderator-role">
+          <label>{{ _("Pseudo") }} <input name="username" maxlength="300" required></label>
+          <button>{{ _("Attribuer le rôle de modérateur") }}</button>
+        </form>
+      </details>
+    </section>
+  </main>
+</body>
+</html>

@@ -10,7 +10,9 @@ RUN pip install --no-cache-dir uv
 COPY pyproject.toml uv.lock /app/
 RUN uv sync --frozen --no-dev
 
-COPY . /app
+COPY quiz_engine /app/quiz_engine
+COPY alembic /app/alembic
+COPY alembic.ini config.ini /app/
 RUN pybabel compile -d quiz_engine/i18n/locales -D messages
 
 EXPOSE 8000

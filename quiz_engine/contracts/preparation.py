@@ -22,7 +22,7 @@ FAMILY_CATALOG = {
 }
 _FIELD_ID = re.compile(r"[A-Za-z0-9]{1,40}")
 _PLUGIN_ID = re.compile(r"(?=.*[a-z0-9])[a-z0-9_]{1,40}")
-_CANONICAL_OPTIONS = {"timer", "contest"}
+_CANONICAL_OPTIONS = {"timer", "contest", "final_results"}
 _FIELD_TYPES = {"text", "integer", "checkbox", "markdown", "select", "canonical"}
 
 type ChoiceSources = Mapping[str, tuple[str, ...]]
@@ -128,7 +128,7 @@ class ConfigurationField:
                 and (self.min is None or value >= self.min)
                 and (self.max is None or value <= self.max)
             )
-        if self.type == "checkbox" or self.option == "contest":
+        if self.type == "checkbox" or self.option in {"contest", "final_results"}:
             return type(value) is bool
         if self.type == "select":
             choices = self.choices

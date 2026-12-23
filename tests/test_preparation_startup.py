@@ -33,3 +33,25 @@ def test_application_exposes_discovered_preparation_plugins(monkeypatch):
     app = create_app()
     assert isinstance(app.state.preparation_registry, PreparationRegistry)
     assert app.state.preparation_registry.plugins == {}
+
+
+def test_stalled_plugin_does_not_queue_another_exchange():
+    from threading import Event
+
+    registry = PreparationRegistry([])
+    registry.timeout_seconds = 0.02
+    release = Event()
+    called = Event()
+
+    def stall() -> None:
+        release.wait(timeout=2)
+
+    try:
+        with pytest.raises(TimeoutError):
+            registry.call("example", stall)
+        with pytest.raises(TimeoutError):
+            registry.call("example", called.set)
+        assert not called.is_set()
+        assert registry.call("other", lambda: "available") == "available"
+    finally:
+        release.set()

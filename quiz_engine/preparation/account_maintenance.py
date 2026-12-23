@@ -10,12 +10,14 @@ from quiz_engine.preparation.models import (
     Account,
     AccountCredentials,
     AccountModerationEvent,
+    LocalAccess,
 )
 
 
 def maintain_local_accounts(session: Session) -> None:
     """Apply expired temporary credentials and retention rules atomically."""
     now = session.scalar(select(func.clock_timestamp()))
+    session.execute(delete(LocalAccess).where(LocalAccess.expires_at <= now))
     expired = session.scalars(
         select(AccountCredentials)
         .where(

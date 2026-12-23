@@ -268,3 +268,12 @@ class GameEditLock(PreparationBase):
     last_activity_at: Mapped[datetime] = mapped_column(
         sa.DateTime(timezone=True), server_default=sa.func.now()
     )
+
+
+class LocalAccess(PreparationBase):
+    __tablename__ = "local_access"
+
+    token_digest: Mapped[str] = mapped_column(sa.String(64), primary_key=True)
+    account_id: Mapped[UUID] = mapped_column(app_fk("account.id"), index=True)
+    auth_version: Mapped[int]
+    expires_at: Mapped[datetime] = mapped_column(sa.DateTime(timezone=True))

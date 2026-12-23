@@ -4,21 +4,25 @@ import asyncio
 import gettext
 import logging
 import os
+from configparser import ConfigParser
 from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy import Engine
 from sqlalchemy.orm import Session
 from starlette.templating import Jinja2Templates
 
 from quiz_engine.preparation.account_maintenance import maintain_local_accounts
+from quiz_engine.preparation.api import router as preparation_router
 from quiz_engine.preparation.database import (
     DatabaseSettings,
     database_url_from_environment,
     preparation_engine,
 )
+from quiz_engine.preparation.messages import PREPARATION_MESSAGES
 from quiz_engine.preparation.registry import PreparationRegistry
 from quiz_engine.preparation.service import synchronize_catalog
 
@@ -49,7 +53,10 @@ async def _lifespan(app: FastAPI):
         return
 
     settings = DatabaseSettings.load()
+    if settings.users != "local" or settings.groups != "local":
+        raise RuntimeError("The preparation interface requires standalone mode.")
     engine = preparation_engine(database_url_from_environment(), settings)
+    app.state.preparation_engine = engine
     stop = asyncio.Event()
     task = None
     try:
@@ -63,16 +70,49 @@ async def _lifespan(app: FastAPI):
         if task is not None:
             stop.set()
             await task
+        app.state.preparation_engine = None
         engine.dispose()
 
 
 def create_app() -> FastAPI:
     app = FastAPI(title="Quiz Engine", lifespan=_lifespan)
-    app.state.preparation_registry = PreparationRegistry.discover()
+    config = ConfigParser(interpolation=None)
+    config.read("config.ini", encoding="utf-8")
+    app.state.session_labels = (
+        dict(config["session_labels"])
+        if config.has_section("session_labels")
+        else {"partie": "f"}
+    )
+    if "partie" not in app.state.session_labels or any(
+        gender not in {"f", "m"} for gender in app.state.session_labels.values()
+    ):
+        raise ValueError(
+            "Session labels require a valid gender and the default partie."
+        )
+    app.state.preparation_registry = PreparationRegistry.discover(
+        choice_sources={"session_labels": tuple(app.state.session_labels)}
+    )
+    app.state.timer_default_seconds = config.getint(
+        "preparation", "timer_default_seconds", fallback=30
+    )
+    if app.state.timer_default_seconds < 1:
+        raise ValueError("The default timer duration must be positive.")
+    app.state.edit_lock_seconds = config.getint(
+        "preparation", "edit_lock_seconds", fallback=600
+    )
+    app.state.preparation_registry.timeout_seconds = config.getfloat(
+        "preparation", "plugin_response_seconds", fallback=5.0
+    )
+    if app.state.preparation_registry.timeout_seconds <= 0:
+        raise ValueError("The plugin response deadline must be positive.")
+    if app.state.edit_lock_seconds < 1:
+        raise ValueError("The preparation edit lock duration must be positive.")
     templates = Jinja2Templates(directory=PACKAGE / "templates")
 
-    @app.get("/", response_class=HTMLResponse)
-    async def home(request: Request) -> HTMLResponse:
+    app.mount("/static", StaticFiles(directory=PACKAGE / "static"), name="static")
+    app.include_router(preparation_router)
+
+    def page_context(request: Request) -> dict:
         offered = request.headers.get("accept-language", "fr").split(",")
         locales = (
             value.split(";")[0].strip().lower().split("-")[0] for value in offered
@@ -81,9 +121,27 @@ def create_app() -> FastAPI:
         translate = gettext.translation(
             "messages", PACKAGE / "i18n" / "locales", [locale], fallback=True
         ).gettext
-        return templates.TemplateResponse(
-            request, "index.html", {"locale": locale, "_": translate}
+        return {"locale": locale, "_": translate}
+
+    @app.get("/", response_class=HTMLResponse)
+    async def home(request: Request) -> HTMLResponse:
+        return templates.TemplateResponse(request, "index.html", page_context(request))
+
+    @app.get("/preparation", response_class=HTMLResponse)
+    async def preparation(request: Request) -> HTMLResponse:
+        context = page_context(request)
+        # Reuse the compiled catalogue for texts created by the browser.
+        catalogue = gettext.translation(
+            "messages",
+            PACKAGE / "i18n" / "locales",
+            [context["locale"]],
+            fallback=True,
         )
+        context["_"] = catalogue.gettext
+        context["messages"] = {
+            message: catalogue.gettext(message) for message in PREPARATION_MESSAGES
+        }
+        return templates.TemplateResponse(request, "preparation.html", context)
 
     @app.get("/health")
     async def health() -> dict[str, str]:

@@ -24,12 +24,12 @@ Chaque élément de `fields` est un objet avec `id`, `label` et `type`. Le moteu
 | `integer` | Entier JSON | Bornes inclusives `min` et `max` facultatives. |
 | `checkbox` | Booléen JSON | Aucune. |
 | `markdown` | Chaîne en [Markdown léger](../MARKDOWN_LEGER.md) | `placeholder` facultatif. Pas de limite de longueur propre à ce type. |
-| `select` | Chaîne parmi les choix déclarés | `choices` est un tableau ordonné de chaînes distinctes. Si le moteur fournit une liste prédéfinie, `choice_source` la désigne à la place de `choices`. |
-| `canonical` | Valeur dont le format est défini par le moteur | `option` identifie une option du catalogue. La première version reconnaît le chronomètre (`timer`) et la contestation (`contest`). |
+| `select` | Chaîne parmi les choix déclarés | `choices` est un tableau ordonné de chaînes distinctes. Si le moteur fournit une liste prédéfinie, `choice_source` la désigne à la place de `choices`. La source `session_labels` reprend les libellés de session configurés sur le site. |
+| `canonical` | Valeur dont le format est défini par le moteur | `option` identifie une option du catalogue. Le catalogue comprend le chronomètre (`timer`), la contestation (`contest`) et le résultat final (`final_results`). |
 
 Pour les champs propres au plugin, `required` est un booléen facultatif qui vaut faux par défaut. La valeur facultative `default` respecte le type et les contraintes du champ. La valeur sauvegardée est associée à l’identifiant du champ. Une clé absente représente une valeur non renseignée, ce qui est distinct de `false` ou de `0`.
 
-Le moteur impose le format et les valeurs par défaut des champs canoniques. La contestation est un booléen. La valeur du chronomètre est un objet avec `enabled` (booléen), `duration_seconds` (entier strictement positif, obligatoire lorsqu’il est activé) et `buffer_seconds` (entier positif ou nul, 0 par défaut). Le plugin peut renseigner uniquement les paramètres autorisés pour chaque option. Une option canonique inconnue rend la déclaration invalide et fait échouer l’identification au démarrage.
+Le moteur impose le format et les valeurs par défaut des champs canoniques. La contestation et le résultat final sont des booléens. Le champ `final_results` est déclaré dans le schéma du plugin et vaut `false` par défaut. Quand il est activé, le moteur signale une incohérence si une étape suit la restitution finale. Le jeu reste sauvegardable. La valeur du chronomètre est un objet avec `enabled` (booléen), `duration_seconds` (entier strictement positif, obligatoire lorsqu’il est activé) et `buffer_seconds` (entier positif ou nul, 0 par défaut). Le plugin peut renseigner uniquement les paramètres autorisés pour chaque option. Une option canonique inconnue rend la déclaration invalide et fait échouer l’identification au démarrage.
 
 La conservation des données relève des réglages généraux du jeu et de la session, conformément à la [vision](../VISION.md).
 

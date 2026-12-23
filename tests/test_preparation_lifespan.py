@@ -37,7 +37,7 @@ def test_catalog_is_synchronized_on_startup(postgres, tmp_path, monkeypatch):  #
     monkeypatch.setattr(
         app_module.PreparationRegistry,
         "discover",
-        lambda: PreparationRegistry([ExamplePlugin()]),
+        lambda **kwargs: PreparationRegistry([ExamplePlugin()]),
     )
     try:
         with admin.begin() as connection:

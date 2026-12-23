@@ -5,3 +5,6 @@ msgstr ""
 
 msgid "Game preparation is in development."
 msgstr "La préparation des jeux est en cours de développement."
+
+msgid "Prepare a game"
+msgstr "Préparer un jeu"

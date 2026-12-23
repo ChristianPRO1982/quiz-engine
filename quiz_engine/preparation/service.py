@@ -1,5 +1,6 @@
 """Transactional operations for game preparation."""
 
+import logging
 from datetime import timedelta
 from uuid import UUID
 
@@ -26,6 +27,8 @@ from quiz_engine.preparation.models import (
 )
 from quiz_engine.preparation.registry import PreparationRegistry
 
+logger = logging.getLogger(__name__)
+
 
 class AccessDenied(Exception):
     pass
@@ -37,7 +40,11 @@ class Locked(Exception):
         super().__init__(f"Game is locked for {remaining_seconds} seconds.")
 
 
-def game_readiness(game: Game, catalog: dict[str, PluginCatalog]) -> str:
+def game_readiness(
+    game: Game,
+    catalog: dict[str, PluginCatalog],
+    registry: PreparationRegistry | None = None,
+) -> str:
     """Calculate the preparation status without interpreting plugin data."""
     for stage in game.stages:
         plugin = catalog.get(stage.plugin_id)
@@ -50,7 +57,24 @@ def game_readiness(game: Game, catalog: dict[str, PluginCatalog]) -> str:
             or stage.verified_plugin_version != plugin.version
         ):
             return "needs_attention"
+    if registry is not None and misplaced_final_stages(game, registry):
+        return "needs_attention"
     return "valid"
+
+
+def misplaced_final_stages(game: Game, registry: PreparationRegistry) -> list[UUID]:
+    """Return stages configured for a final restitution that have a successor."""
+    result = []
+    ordered = sorted(game.stages, key=lambda stage: stage.position)
+    for stage in ordered[:-1]:
+        declaration = registry.declarations.get(stage.plugin_id)
+        if declaration is not None and any(
+            field.option == "final_results"
+            and stage.configuration["values"].get(field.id) is True
+            for field in declaration.configuration.fields
+        ):
+            result.append(stage.id)
+    return result
 
 
 def create_game(session: Session, actor_id: UUID, title: str) -> Game:
@@ -297,8 +321,10 @@ def save_stage(
     )
     plugin_failed = False
     try:
-        description = plugin.describe_configuration(configuration)
-        description.validate_choice_sources({})
+        description = registry.call(
+            plugin_id, lambda: plugin.describe_configuration(configuration)
+        )
+        description.validate_choice_sources(registry.choice_sources)
         effective, _ = description.effective_values(configuration.values)
         configuration = StageConfiguration(effective)
         if (
@@ -308,33 +334,43 @@ def save_stage(
             and stage.verification_state != "pending"
         ):
             return stage
-        result = description.validate(configuration.values)
+        result = description.validate(configuration.values, registry.choice_sources)
         if not result.errors:
-            result = plugin.validate_configuration(configuration)
+            result = registry.call(
+                plugin_id, lambda: plugin.validate_configuration(configuration)
+            )
             result = ConfigurationValidation.from_transport_dict(
                 result.to_transport_dict()
             )
         if result.errors and unchanged_old_configuration:
             correct = getattr(plugin, "propose_configuration_correction", None)
             if callable(correct):
-                proposal = correct(
-                    ConfigurationCorrectionRequest(
-                        previous_version=stage.configuration_plugin_version,
-                        configuration=configuration,
-                    )
+                request = ConfigurationCorrectionRequest(
+                    previous_version=stage.configuration_plugin_version,
+                    configuration=configuration,
                 )
+                proposal = registry.call(plugin_id, lambda: correct(request))
                 if proposal is not None:
                     candidate = StageConfiguration(proposal.values)
-                    candidate_description = plugin.describe_configuration(candidate)
-                    candidate_description.validate_choice_sources({})
+                    candidate_description = registry.call(
+                        plugin_id, lambda: plugin.describe_configuration(candidate)
+                    )
+                    candidate_description.validate_choice_sources(
+                        registry.choice_sources
+                    )
                     effective, _ = candidate_description.effective_values(
                         candidate.values
                     )
                     candidate = StageConfiguration(effective)
-                    checked = candidate_description.validate(candidate.values)
+                    checked = candidate_description.validate(
+                        candidate.values, registry.choice_sources
+                    )
                     if not checked.errors:
                         checked = ConfigurationValidation.from_transport_dict(
-                            plugin.validate_configuration(candidate).to_transport_dict()
+                            registry.call(
+                                plugin_id,
+                                lambda: plugin.validate_configuration(candidate),
+                            ).to_transport_dict()
                         )
                     if not checked.errors:
                         configuration = candidate
@@ -342,6 +378,7 @@ def save_stage(
                     else:
                         result = checked
     except Exception:
+        logger.exception("Verification failed for plugin %s", plugin_id)
         plugin_failed = True
         result = ConfigurationValidation(
             (ConfigurationIssue("plugin_error", "Plugin verification failed."),)

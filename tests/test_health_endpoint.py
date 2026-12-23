@@ -20,6 +20,6 @@ def test_engine_http_entrypoint() -> None:
             home = await client.get("/", headers={"Accept-Language": "en"})
             assert home.status_code == 200
             assert "Game preparation is in development." in home.text
-            assert (await client.get("/preparation")).status_code == 404
+            assert (await client.get("/preparation")).status_code == 200
 
     asyncio.run(verify())

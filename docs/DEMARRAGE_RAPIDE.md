@@ -91,3 +91,15 @@ uv run alembic current
 ## Déploiement sur un VPS
 
 Le Compose du dépôt sert au démarrage local. Le déploiement avec une image versionnée, Traefik et HTTPS reste à préparer selon la [stack technique](STACK_TECHNIQUE.md#docker-et-vps).
+
+## Vérifier la préparation en mode autonome
+
+Après les migrations, ouvrir `/preparation` pour créer un compte local puis un jeu. Le premier rôle de modérateur est attribué directement dans la base par l’administrateur, sur l’UUID du compte local concerné, en ajoutant une ligne `moderator` à `account_role` dans le schéma de préparation.
+
+Pour exécuter les tests d’intégration, renseigner `QUIZ_PREPARATION_TEST_DATABASE_URL` avec une **base jetable dédiée** sur laquelle le rôle de test peut créer des schémas. Le test Chrome utilise la même base. Installer Playwright côté test et indiquer un exécutable Chrome ou Chromium :
+
+```bash
+uv run --with playwright pytest tests/test_preparation_http.py
+```
+
+La variable `QUIZ_PREPARATION_TEST_CHROME` doit contenir le chemin de l’exécutable. La doublure de plugin est chargée par le test. Le catalogue livré avec l’application est vide.
