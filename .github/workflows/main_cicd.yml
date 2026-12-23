@@ -3,9 +3,11 @@ name: CI/CD - Deployment to Production
 on:
   push:
     branches: ["main"]
+  pull_request:
+    branches: ["main"]
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: main-ci-release-${{ github.ref }}
@@ -40,6 +42,9 @@ jobs:
 
   release:
     name: Semantic release
+    if: github.event_name == 'push'
+    permissions:
+      contents: write
     needs: test
     runs-on: ubuntu-latest
 
