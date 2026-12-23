@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Quiz Engine</title>
+  <title>{{ app_name }}</title>
   <link id="theme" rel="stylesheet" href="/static/css/charter/normal.css">
   <link rel="stylesheet" href="/static/css/apps/home.css">
   <script src="/static/js/home.js" defer></script>
@@ -33,8 +33,8 @@
         <main class="site-panel site-main-panel home-page" id="contenu">
           <header class="site-main-heading home-heading">
             <div>
-              <h1>Bienvenue sur Quiz Engine</h1>
-              <p>Crée des jeux interactifs et partage des sessions avec tes participants.</p>
+              <h1>Bienvenue sur {{ app_name }}</h1>
+              <p>Imagine des jeux interactifs pour apprendre, échanger ou simplement passer un bon moment ensemble. Compose ton jeu à partir d’activités, puis anime une session pour partager l’expérience avec tes participants. Tu peux aussi rejoindre une session et découvrir les jeux accessibles, avec ou sans compte.</p>
             </div>
             <picture data-icon="home" data-size="128"></picture>
           </header>
@@ -60,7 +60,7 @@
   <div class="site-nav-backdrop" id="menu-backdrop" hidden></div>
   <aside id="navigation" class="site-nav-drawer" aria-label="Menu complet" aria-hidden="true" inert>
     <header class="site-nav-drawer-header">
-      <div><picture data-icon="home" class="site-nav-brand-picture"></picture><strong>Quiz Engine</strong></div>
+      <div><picture data-icon="home" class="site-nav-brand-picture"></picture><strong>{{ app_name }}</strong></div>
       <button type="button" class="site-nav-image-button" data-close-menu aria-label="Fermer le menu"><picture data-icon="close"></picture></button>
     </header>
     <nav aria-label="Menu complet">

@@ -35,7 +35,7 @@ Un administrateur PostgreSQL crée le schéma indiqué dans `config.ini` et acco
 
    Le fichier secret contient le mot de passe PostgreSQL. Créer ce fichier sur l’hôte avec des droits de lecture limités à l’utilisateur approprié. Docker Compose le monte dans le conteneur sous `/run/secrets/qe_password.txt`. Ne pas placer le mot de passe dans `.env`.
 
-2. Vérifier [config.ini](../config.ini). Pour l’installation autonome locale, `[preparation_database]` utilise `schema = qe`, `users = local` et `groups = local`. Adapter le nom du schéma s’il a été créé sous un autre nom.
+2. Vérifier [config.ini](../config.ini). La section `[site]` permet de définir `name`, le nom affiché sur l’accueil. Sans ce paramètre, le nom est « Quiz Engine ». Pour l’installation autonome locale, `[preparation_database]` utilise `schema = qe`, `users = local` et `groups = local`. Adapter le nom du schéma s’il a été créé sous un autre nom.
 
 ### Compiler les traductions et construire l’image
 

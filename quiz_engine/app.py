@@ -78,6 +78,9 @@ def create_app() -> FastAPI:
     app = FastAPI(title="Quiz Engine", lifespan=_lifespan)
     config = ConfigParser(interpolation=None)
     config.read("config.ini", encoding="utf-8")
+    app.state.app_name = (
+        config.get("site", "name", fallback="Quiz Engine").strip() or "Quiz Engine"
+    )
     app.state.session_labels = (
         dict(config["session_labels"])
         if config.has_section("session_labels")
@@ -125,7 +128,11 @@ def create_app() -> FastAPI:
 
     @app.get("/", response_class=HTMLResponse)
     async def home(request: Request) -> HTMLResponse:
-        return templates.TemplateResponse(request, "index.html", page_context(request))
+        return templates.TemplateResponse(
+            request,
+            "index.html",
+            {**page_context(request), "app_name": app.state.app_name},
+        )
 
     @app.get("/preparation", response_class=HTMLResponse)
     async def preparation(request: Request) -> HTMLResponse:
