@@ -7,9 +7,10 @@ import os
 from configparser import ConfigParser
 from contextlib import asynccontextmanager
 from pathlib import Path
+from urllib.parse import quote
 
-from fastapi import FastAPI, Request
-from fastapi.responses import HTMLResponse
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import Engine
 from sqlalchemy.orm import Session
@@ -27,6 +28,10 @@ from quiz_engine.preparation.registry import PreparationRegistry
 from quiz_engine.preparation.service import synchronize_catalog
 
 PACKAGE = Path(__file__).resolve().parent
+SITE_LOCALES = ("fr", "en")
+SITE_THEMES = ("normal", "scout", "taize", "me†al")
+LANGUAGE_COOKIE = "qe_language"
+WIKI_URL = "https://github.com/ChristianPRO1982/quiz-engine/wiki"
 logger = logging.getLogger(__name__)
 
 
@@ -81,6 +86,14 @@ def create_app() -> FastAPI:
     app.state.app_name = (
         config.get("site", "name", fallback="Quiz Engine").strip() or "Quiz Engine"
     )
+    logo_name = Path(config.get("site", "logo", fallback="scouizzz.png")).name
+    app.state.site_logo = logo_name or "scouizzz.png"
+    default_theme = config.get("site", "default_theme", fallback="normal").strip()
+    if default_theme not in SITE_THEMES:
+        default_theme = "normal"
+    show_carthographie_link = config.getboolean(
+        "site", "show_carthographie_link", fallback=True
+    )
     app.state.session_labels = (
         dict(config["session_labels"])
         if config.has_section("session_labels")
@@ -115,23 +128,37 @@ def create_app() -> FastAPI:
     app.mount("/static", StaticFiles(directory=PACKAGE / "static"), name="static")
     app.include_router(preparation_router)
 
-    def page_context(request: Request) -> dict:
+    def page_context(request: Request, page: str) -> dict:
         offered = request.headers.get("accept-language", "fr").split(",")
         locales = (
             value.split(";")[0].strip().lower().split("-")[0] for value in offered
         )
-        locale = next((value for value in locales if value in {"fr", "en"}), "fr")
+        locale = request.cookies.get(LANGUAGE_COOKIE)
+        if locale not in SITE_LOCALES:
+            locale = next((value for value in locales if value in SITE_LOCALES), "fr")
         translate = gettext.translation(
             "messages", PACKAGE / "i18n" / "locales", [locale], fallback=True
         ).gettext
-        return {"locale": locale, "_": translate, "app_name": app.state.app_name}
+        wiki_page = config.get("wiki", page, fallback="").strip()
+        return {
+            "locale": locale,
+            "_": translate,
+            "app_name": app.state.app_name,
+            "site_logo": app.state.site_logo,
+            "default_theme": default_theme,
+            "current_page": page,
+            "show_carthographie_link": show_carthographie_link,
+            "wiki_help_url": f"{WIKI_URL}/{quote(wiki_page, safe='')}"
+            if wiki_page
+            else WIKI_URL,
+        }
 
     @app.get("/", response_class=HTMLResponse)
     async def home(request: Request) -> HTMLResponse:
         return templates.TemplateResponse(
             request,
             "index.html",
-            {**page_context(request), "current_page": "home"},
+            page_context(request, "home"),
         )
 
     @app.get("/sessions", response_class=HTMLResponse)
@@ -139,12 +166,12 @@ def create_app() -> FastAPI:
         return templates.TemplateResponse(
             request,
             "sessions.html",
-            {**page_context(request), "current_page": "sessions"},
+            page_context(request, "sessions"),
         )
 
     @app.get("/preparation", response_class=HTMLResponse)
     async def preparation(request: Request) -> HTMLResponse:
-        context = {**page_context(request), "current_page": "games"}
+        context = page_context(request, "games")
         # Reuse the compiled catalogue for texts created by the browser.
         catalogue = gettext.translation(
             "messages",
@@ -157,6 +184,39 @@ def create_app() -> FastAPI:
             message: catalogue.gettext(message) for message in PREPARATION_MESSAGES
         }
         return templates.TemplateResponse(request, "preparation.html", context)
+
+    @app.get("/themes", response_class=HTMLResponse)
+    async def themes(request: Request) -> HTMLResponse:
+        return templates.TemplateResponse(
+            request, "site_preferences.html", page_context(request, "themes")
+        )
+
+    @app.get("/language", response_class=HTMLResponse)
+    async def language(request: Request) -> HTMLResponse:
+        return templates.TemplateResponse(
+            request, "site_preferences.html", page_context(request, "language")
+        )
+
+    @app.post("/language")
+    async def change_language(request: Request, locale: str) -> RedirectResponse:
+        if locale not in SITE_LOCALES:
+            raise HTTPException(status_code=400)
+        response = RedirectResponse(request.url_for("language").path, status_code=303)
+        response.set_cookie(
+            LANGUAGE_COOKIE,
+            locale,
+            max_age=365 * 24 * 60 * 60,
+            httponly=True,
+            samesite="lax",
+            secure=request.url.scheme == "https",
+        )
+        return response
+
+    @app.get("/privacy", response_class=HTMLResponse)
+    async def privacy(request: Request) -> HTMLResponse:
+        return templates.TemplateResponse(
+            request, "privacy.html", page_context(request, "privacy")
+        )
 
     @app.get("/health")
     async def health() -> dict[str, str]:

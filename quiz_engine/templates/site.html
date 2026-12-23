@@ -1,31 +1,32 @@
 <!doctype html>
-<html lang="{{ locale }}">
+<html lang="{{ locale }}" data-default-theme="{{ default_theme }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
+  <link rel="icon" type="image/png" href="{{ url_for('static', path='/images/favicon.png') }}">
   <title>{% block title %}{{ app_name }}{% endblock %}</title>
-  <link id="theme" rel="stylesheet" href="/static/css/charter/normal.css">
+  <link id="theme" rel="stylesheet" href="/static/css/charter/{{ default_theme | urlencode }}.css">
   <link rel="stylesheet" href="/static/css/apps/home.css">
   {% block head %}{% endblock %}
 </head>
-<body>
-  <a class="skip-link" href="#contenu">Aller au contenu</a>
+<body id="site-top">
+  <a class="skip-link" href="#contenu">{{ _('Aller au contenu') }}</a>
   <div class="site-shell">
-    <nav class="site-nav-rail" aria-label="Navigation principale">
-      <button class="site-nav-image-button" type="button" id="menu-open" aria-label="Ouvrir le menu" aria-controls="navigation" aria-expanded="false"><picture data-icon="hamburger"></picture></button>
+    <nav class="site-nav-rail" aria-label="{{ _('Navigation principale') }}">
+      <button class="site-nav-image-button" type="button" id="menu-open" aria-label="{{ _('Ouvrir le menu') }}" aria-controls="navigation" aria-expanded="false"><picture data-icon="hamburger"></picture></button>
       <div class="site-nav-group">
-        <a href="/" aria-label="Accueil" title="Accueil"{% if current_page == "home" %} aria-current="page"{% endif %}><picture data-icon="home"></picture></a>
-        <a href="/sessions" aria-label="Sessions" title="Sessions"{% if current_page == "sessions" %} aria-current="page"{% endif %}><picture data-icon="sessions"></picture></a>
-        <a href="/preparation" aria-label="Jeux" title="Jeux"{% if current_page == "games" %} aria-current="page"{% endif %}><picture data-icon="games"></picture></a>
+        <a href="/" aria-label="{{ _('Accueil') }}" title="{{ _('Accueil') }}"{% if current_page == "home" %} aria-current="page"{% endif %}><picture data-icon="home"></picture></a>
+        <a href="/sessions" aria-label="{{ _('Sessions') }}" title="{{ _('Sessions') }}"{% if current_page == "sessions" %} aria-current="page"{% endif %}><picture data-icon="sessions"></picture></a>
+        <a href="/preparation" aria-label="{{ _('Jeux') }}" title="{{ _('Jeux') }}"{% if current_page == "games" %} aria-current="page"{% endif %}><picture data-icon="games"></picture></a>
       </div>
       <div class="site-nav-group" id="rail-guest" hidden>
-        <a href="/preparation#login" aria-label="Connexion" title="Connexion"><picture data-icon="login"></picture></a>
-        <a href="/preparation#registration" aria-label="Inscription" title="Inscription"><picture data-icon="signup"></picture></a>
+        <a href="/preparation#login" aria-label="{{ _('Connexion') }}" title="{{ _('Connexion') }}"><picture data-icon="login"></picture></a>
+        <a href="/preparation#registration" aria-label="{{ _('Inscription') }}" title="{{ _('Inscription') }}"><picture data-icon="signup"></picture></a>
       </div>
       <div class="site-nav-group" id="rail-account" hidden>
-        <a href="/preparation#profile-panel" aria-label="Compte" title="Compte"><picture data-icon="account"></picture></a>
-        <a href="#deconnexion" data-logout aria-label="Déconnexion" title="Déconnexion"><picture data-icon="logout"></picture></a>
+        <a href="#deconnexion" data-logout aria-label="{{ _('Déconnexion') }}" title="{{ _('Déconnexion') }}"><picture data-icon="logout"></picture></a>
+        <a href="/preparation#profile-panel" aria-label="{{ _('Profil') }}" title="{{ _('Profil') }}"><picture data-icon="account"></picture></a>
       </div>
     </nav>
     <div class="site-workspace">
@@ -36,44 +37,69 @@
         </main>
       </div>
     </div>
+    <nav class="site-floating-actions" aria-label="{{ _('Actions rapides') }}">
+      <div class="site-floating-help" id="floating-help">
+        <button type="button" class="site-floating-action site-floating-help-toggle" id="floating-help-toggle" aria-controls="floating-help-panel" aria-expanded="false" aria-label="{{ _('Afficher les liens d’aide') }}" title="{{ _('Afficher les liens d’aide') }}">❓</button>
+        <div class="site-floating-help-panel" id="floating-help-panel" hidden>
+          <a class="site-floating-action site-floating-help-link" href="{{ url_for('privacy') }}">{{ _("Cookies et politique de confidentialité") }}</a>
+          <a class="site-floating-action site-floating-help-link" href="{{ wiki_help_url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ _('Ouvrir le wiki du projet') }}">WIKI</a>
+        </div>
+      </div>
+      <a class="site-floating-action site-floating-top-link" href="#site-top" aria-label="{{ _('Revenir en haut de la page') }}" title="{{ _('Revenir en haut de la page') }}">⬆️</a>
+    </nav>
   </div>
   <div class="site-nav-backdrop" id="menu-backdrop" hidden></div>
-  <aside id="navigation" class="site-nav-drawer" aria-label="Menu complet" aria-hidden="true" inert>
+  <aside id="navigation" class="site-nav-drawer" aria-label="{{ _('Menu complet') }}" aria-hidden="true" inert>
     <header class="site-nav-drawer-header">
       <div><picture data-icon="home" class="site-nav-brand-picture"></picture><strong>{{ app_name }}</strong></div>
-      <button type="button" class="site-nav-image-button" data-close-menu aria-label="Fermer le menu"><picture data-icon="close"></picture></button>
+      <button type="button" class="site-nav-image-button" data-close-menu aria-label="{{ _('Fermer le menu') }}"><picture data-icon="close"></picture></button>
     </header>
-    <nav aria-label="Menu complet">
+    <nav aria-label="{{ _('Menu complet') }}">
       <section class="site-nav-group">
-        <h2>Navigation principale</h2>
-        <a href="/"{% if current_page == "home" %} aria-current="page"{% endif %}><picture data-icon="home"></picture> <span>Accueil</span></a>
-        <a href="/sessions"{% if current_page == "sessions" %} aria-current="page"{% endif %}><picture data-icon="sessions"></picture> <span>Sessions</span></a>
-        <a href="/preparation"{% if current_page == "games" %} aria-current="page"{% endif %}><picture data-icon="games"></picture> <span>Jeux</span></a>
+        <h2>{{ _('Navigation principale') }}</h2>
+        <a href="/"{% if current_page == "home" %} aria-current="page"{% endif %}><picture data-icon="home"></picture> <span>{{ _('Accueil') }}</span></a>
+        <a href="/sessions"{% if current_page == "sessions" %} aria-current="page"{% endif %}><picture data-icon="sessions"></picture> <span>{{ _('Sessions') }}</span></a>
+        <a href="/preparation"{% if current_page == "games" %} aria-current="page"{% endif %}><picture data-icon="games"></picture> <span>{{ _('Jeux') }}</span></a>
       </section>
       <hr>
       <section class="site-nav-group" id="account-links" hidden>
-        <h2>Compte</h2>
-        <a href="/preparation#profile-panel"><picture data-icon="account"></picture> <span>Compte</span></a>
-        <a href="#deconnexion" data-logout><picture data-icon="logout"></picture> <span>Déconnexion</span></a>
+        <h2>{{ _('Compte') }}</h2>
+        <a href="#deconnexion" data-logout><picture data-icon="logout"></picture> <span>{{ _('Déconnexion') }}</span></a>
+        <a href="/preparation#profile-panel"><picture data-icon="account"></picture> <span>{{ _('Profil') }}</span></a>
       </section>
       <section class="site-nav-group" id="guest-links" hidden>
-        <h2>Compte</h2>
-        <a href="/preparation#login"><picture data-icon="login"></picture> <span>Connexion</span></a>
-        <a href="/preparation#registration"><picture data-icon="signup"></picture> <span>Inscription</span></a>
+        <h2>{{ _('Compte') }}</h2>
+        <a href="/preparation#login"><picture data-icon="login"></picture> <span>{{ _('Connexion') }}</span></a>
+        <a href="/preparation#registration"><picture data-icon="signup"></picture> <span>{{ _('Inscription') }}</span></a>
+      </section>
+      <section class="site-nav-group">
+        <a href="{{ url_for('themes') }}"{% if current_page == "themes" %} aria-current="page"{% endif %}><picture data-icon="theme"></picture> <span>{{ _("Thèmes") }}</span></a>
+        <a href="{{ url_for('language') }}"{% if current_page == "language" %} aria-current="page"{% endif %}><span class="site-nav-flag-icon"><picture data-icon="button"></picture><span class="site-nav-flag-badge" aria-hidden="true">{% if locale == "en" %}🇬🇧{% else %}🇫🇷{% endif %}</span></span> <span>{{ _("Langues") }}</span></a>
+        <a href="{{ url_for('privacy') }}"{% if current_page == "privacy" %} aria-current="page"{% endif %}><picture data-icon="cookies"></picture> <span>{{ _("Cookies et politique de confidentialité") }}</span></a>
       </section>
     </nav>
+    <footer class="site-nav-drawer-footer">
+      {% if show_carthographie_link %}
+        <a class="site-nav-drawer-partner-link" href="https://www.carthographie.fr/" target="_blank" rel="noopener noreferrer">
+          <img class="site-nav-drawer-partner-image" src="{{ url_for('static', path='/images/cARThographie.gif') }}" alt="cARThographie">
+        </a>
+      {% endif %}
+      <a class="site-home-release-link" href="https://github.com/ChristianPRO1982/quiz-engine/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer" title="{{ _('Journal des versions') }}">
+        <img class="site-home-release-badge" src="https://img.shields.io/github/release/ChristianPRO1982/quiz-engine.svg?style=for-the-badge" referrerpolicy="no-referrer" alt="{{ _('Dernière version publiée') }}">
+      </a>
+    </footer>
   </aside>
   <dialog id="message-box" class="home-dialog" aria-labelledby="message-title" aria-describedby="message-text">
     <header class="dialog-heading">
       <h2 id="message-title"></h2>
-      <button type="button" id="message-close" class="site-nav-image-button" aria-label="Fermer"><picture data-icon="close"></picture></button>
+      <button type="button" id="message-close" class="site-nav-image-button" aria-label="{{ _('Fermer') }}"><picture data-icon="close"></picture></button>
     </header>
     <p id="message-text"></p>
     <div class="dialog-actions">
-      <button type="button" id="message-cancel" class="site-action">Annuler</button>
-      <button type="button" id="message-confirm" class="site-action">Confirmer</button>
+      <button type="button" id="message-cancel" class="site-action">{{ _('Annuler') }}</button>
+      <button type="button" id="message-confirm" class="site-action">{{ _('Confirmer') }}</button>
     </div>
   </dialog>
-  {% block scripts %}<script type="module" src="/static/js/home.js"></script>{% endblock %}
+  {% block scripts %}<script type="module" src="/static/js/home.js?v=floating-help-2"></script>{% endblock %}
 </body>
 </html>

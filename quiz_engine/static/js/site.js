@@ -4,12 +4,18 @@ const menuClose = menu.querySelector("[data-close-menu]");
 const backdrop = document.getElementById("menu-backdrop");
 const shell = document.querySelector(".site-shell");
 const message = document.getElementById("message-box");
-const themeChoice = document.getElementById("theme-choice");
+const themeButtons = document.querySelectorAll("[data-theme-select]");
 
 function changeTheme(variant) {
   const themes = ["normal", "scout", "taize", "me†al"];
-  const theme = themes.includes(variant) ? variant : "normal";
-  if (themeChoice) themeChoice.value = theme;
+  const defaultTheme = document.documentElement.dataset.defaultTheme;
+  const theme = themes.includes(variant) ? variant : defaultTheme;
+  themeButtons.forEach((button) => {
+    const active = button.dataset.themeSelect === theme;
+    button.disabled = active;
+    button.textContent = active ? button.dataset.activeLabel : button.dataset.selectLabel;
+    button.closest("[data-theme-option]").classList.toggle("is-active", active);
+  });
   document.getElementById("theme").href = `/static/css/charter/${encodeURIComponent(theme)}.css`;
   for (const picture of document.querySelectorAll("picture[data-icon]")) {
     const size = picture.dataset.size || "64";
@@ -43,16 +49,52 @@ function storedTheme() {
 }
 
 changeTheme(storedTheme());
-themeChoice?.addEventListener("change", () => {
-  changeTheme(themeChoice.value);
-  try {
-    localStorage.setItem("qe-theme", themeChoice.value);
-  } catch {
-    // The chosen theme remains active on this page.
+themeButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    const theme = button.dataset.themeSelect;
+    changeTheme(theme);
+    try {
+      localStorage.setItem("qe-theme", theme);
+    } catch {
+      // The chosen theme remains active on this page.
+    }
+  });
+});
+
+const floatingHelp = document.getElementById("floating-help");
+const floatingHelpToggle = document.getElementById("floating-help-toggle");
+const floatingHelpPanel = document.getElementById("floating-help-panel");
+
+let floatingHelpTimeout = null;
+
+function setFloatingHelp(open, focusToggle = false) {
+  window.clearTimeout(floatingHelpTimeout);
+  floatingHelpTimeout = null;
+  floatingHelp.dataset.state = open ? "expanded" : "collapsed";
+  floatingHelpToggle.hidden = open;
+  floatingHelpPanel.hidden = !open;
+  floatingHelpToggle.setAttribute("aria-expanded", String(open));
+  if (open) floatingHelpTimeout = window.setTimeout(() => setFloatingHelp(false), 3000);
+  if (focusToggle) floatingHelpToggle.focus();
+}
+
+floatingHelpToggle.addEventListener("click", () => setFloatingHelp(true));
+floatingHelpPanel.addEventListener("mouseenter", () => {
+  window.clearTimeout(floatingHelpTimeout);
+  floatingHelpTimeout = null;
+});
+floatingHelpPanel.addEventListener("mouseleave", () => {
+  window.clearTimeout(floatingHelpTimeout);
+  floatingHelpTimeout = window.setTimeout(() => setFloatingHelp(false), 3000);
+});
+document.addEventListener("click", (event) => {
+  if (!floatingHelpPanel.hidden && !floatingHelp.contains(event.target)) {
+    setFloatingHelp(false);
   }
 });
 
 function openMenu() {
+  setFloatingHelp(false);
   backdrop.hidden = false;
   menu.inert = false;
   menu.setAttribute("aria-hidden", "false");
@@ -80,7 +122,12 @@ menu.addEventListener("click", (event) => {
   if (event.target.closest("a")) closeMenu();
 });
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") closeMenu();
+  if (event.key !== "Escape" || message.open) return;
+  if (!menu.inert) {
+    closeMenu();
+  } else if (!floatingHelpPanel.hidden) {
+    setFloatingHelp(false, true);
+  }
 });
 
 export function setConnection(connected) {

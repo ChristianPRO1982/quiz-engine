@@ -1,4 +1,4 @@
-import { bindLogout, setConnection } from "./site.js";
+import { bindLogout, setConnection } from "./site.js?v=floating-help-2";
 
 const status = document.getElementById("site-message");
 const accountAPI = "/api/preparation";

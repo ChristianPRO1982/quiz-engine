@@ -1,0 +1,62 @@
+{% extends "site.html" %}
+
+{% set heading = _("Choix du thème") if current_page == "themes" else _("Choix de la langue") %}
+{% block title %}{{ heading }} · {{ app_name }}{% endblock %}
+
+{% block content %}
+  <div class="site-main-header">
+    <header class="site-main-heading">
+      <p>{{ app_name }}</p>
+      <h1>{{ heading }}</h1>
+      {% if current_page == "language" %}
+        <p>{{ _("Choisissez la langue de l’interface sur cet appareil.") }}</p>
+      {% endif %}
+    </header>
+    <aside class="site-main-aside">
+      {% if current_page == "themes" %}
+        <p>{{ _("Le thème modifie les couleurs, les icônes et le style du site.") }}</p>
+        <p>{{ _("Les changements sont appliqués immédiatement.") }}</p>
+      {% else %}
+        <p>{{ _("Langue actuelle") }} : {% if locale == "en" %}🇬🇧 English{% else %}🇫🇷 Français{% endif %}</p>
+      {% endif %}
+    </aside>
+  </div>
+  {% if current_page == "themes" %}
+    <section class="site-theme-selection" aria-label="{{ _('Liste des thèmes') }}">
+      {% for slug, label, description in [
+        ("normal", "Normal", _("Un style classique et chaleureux.")),
+        ("scout", "Scout", _("Des couleurs inspirées du scoutisme.")),
+        ("taize", "Taizé", _("Une ambiance douce et lumineuse.")),
+        ("me†al", "Me†al", _("Un style sombre et affirmé."))
+      ] %}
+        <article class="site-theme-card" data-theme-option="{{ slug }}">
+          <header class="site-theme-card-header">
+            <div><h2>{{ label }}</h2><p>{{ description }}</p></div>
+            <picture class="site-theme-card-icon">
+              <source srcset="/static/icons/ui/{{ slug | urlencode }}/64/dark/theme.png" media="(prefers-color-scheme: dark)">
+              <img src="/static/icons/ui/{{ slug | urlencode }}/64/light/theme.png" alt="">
+            </picture>
+          </header>
+          <div class="site-theme-preview site-theme-preview-{{ slug }}" aria-hidden="true"><span></span><span></span><span></span></div>
+          <button type="button" class="site-theme-select-button" data-theme-select="{{ slug }}" data-active-label="{{ _('Thème actif') }}" data-select-label="{{ _('Activer ce thème') }}">{{ _("Activer ce thème") }}</button>
+        </article>
+      {% endfor %}
+    </section>
+  {% else %}
+    <section class="site-theme-selection" aria-label="{{ _('Choix de la langue de l’interface') }}">
+      {% for code, flag, label, description in [
+        ("fr", "🇫🇷", "Français", _("Langue française de l’interface.")),
+        ("en", "🇬🇧", "English", _("Langue anglaise de l’interface."))
+      ] %}
+        <article class="site-theme-card{% if locale == code %} is-active{% endif %}">
+          <header class="site-theme-card-header"><div><h2>{{ flag }} {{ label }}</h2><p>{{ description }}</p></div></header>
+          <form method="post" action="{{ url_for('language') }}?locale={{ code }}">
+            <button type="submit" class="site-theme-select-button" lang="{{ code }}"{% if locale == code %} disabled{% endif %}>
+              {% if locale == code %}{{ _("Langue active") }}{% elif code == "fr" %}{{ _("Choisir le français") }}{% else %}{{ _("Choisir l’anglais") }}{% endif %}
+            </button>
+          </form>
+        </article>
+      {% endfor %}
+    </section>
+  {% endif %}
+{% endblock %}

@@ -101,6 +101,8 @@ Cette étape construit un moteur sans plugin livré et valide uniquement le mode
 
 - [x] Créer la page d’accueil avec les accès Jeux et Sessions, le menu hamburger et la confirmation de déconnexion.
 - [x] Partager la navigation et les dialogues de l’accueil avec Jeux et Sessions, et proposer les trois maquettes de session. Les écrans d’animation et de joueur utilisent un cadre allégé.
+- [x] Aligner la navigation commune sur LSS avec les préférences de thème et de langue, les liens de confidentialité, le pied du menu et les actions flottantes.
+- [ ] Valider le contenu de la page de confidentialité avant publication.
 
 - [x] Appliquer les variables des thèmes à la présentation de la préparation et ajouter la recherche dans la liste des jeux.
 

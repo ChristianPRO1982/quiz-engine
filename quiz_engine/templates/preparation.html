@@ -9,14 +9,6 @@
   <div class="prep-content">
     <header class="site-main-heading home-heading prep-header">
       <h1>{{ _("Jeux") }}</h1>
-      <label>{{ _("Thème") }}
-        <select id="theme-choice">
-          <option value="normal">{{ _("Normal") }}</option>
-          <option value="scout">{{ _("Scout") }}</option>
-          <option value="taize">{{ _("Taizé") }}</option>
-          <option value="me†al">{{ _("Me†al") }}</option>
-        </select>
-      </label>
     </header>
     <p id="notification" role="status" aria-live="polite"></p>
     <section id="anonymous" hidden>
@@ -229,4 +221,4 @@
     </section>
   </div>
 {% endblock %}
-{% block scripts %}<script type="module" src="/static/js/preparation.js"></script>{% endblock %}
+{% block scripts %}<script type="module" src="/static/js/preparation.js?v=floating-help-2"></script>{% endblock %}

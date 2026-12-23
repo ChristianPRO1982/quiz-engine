@@ -1,0 +1,163 @@
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Aller au contenu"
+msgstr "Skip to content"
+
+msgid "Navigation principale"
+msgstr "Main navigation"
+
+msgid "Ouvrir le menu"
+msgstr "Open menu"
+
+msgid "Accueil"
+msgstr "Home"
+
+msgid "Sessions"
+msgstr "Sessions"
+
+msgid "Jeux"
+msgstr "Games"
+
+msgid "Connexion"
+msgstr "Sign in"
+
+msgid "Inscription"
+msgstr "Sign up"
+
+msgid "Profil"
+msgstr "Profile"
+
+msgid "Déconnexion"
+msgstr "Sign out"
+
+msgid "Menu complet"
+msgstr "Full menu"
+
+msgid "Fermer le menu"
+msgstr "Close menu"
+
+msgid "Compte"
+msgstr "Account"
+
+msgid "Fermer"
+msgstr "Close"
+
+msgid "Annuler"
+msgstr "Cancel"
+
+msgid "Confirmer"
+msgstr "Confirm"
+
+msgid "Actions rapides"
+msgstr "Quick actions"
+
+msgid "Afficher les liens d’aide"
+msgstr "Show help links"
+
+msgid "Ouvrir le wiki du projet"
+msgstr "Open the project wiki"
+
+msgid "Revenir en haut de la page"
+msgstr "Back to top"
+
+msgid "Thèmes"
+msgstr "Themes"
+
+msgid "Thème"
+msgstr "Theme"
+
+msgid "Langues"
+msgstr "Languages"
+
+msgid "Cookies et politique de confidentialité"
+msgstr "Cookies and privacy policy"
+
+msgid "Journal des versions"
+msgstr "Changelog"
+
+msgid "Dernière version publiée"
+msgstr "Latest release"
+
+msgid "Cookies et stockage dans le navigateur"
+msgstr "Cookies and browser storage"
+
+msgid "Cookie de connexion au compte, valable jusqu’à 12 heures et retiré du navigateur lors de la déconnexion."
+msgstr "Sign-in cookie. It lasts up to 12 hours and is removed from the browser when you sign out."
+
+msgid "Cookie qui mémorise la langue choisie pendant un an."
+msgstr "Cookie that remembers your language choice for one year."
+
+msgid "Préférences de thème et d’enregistrement automatique conservées dans le stockage local du navigateur jusqu’à leur effacement."
+msgstr "Theme and autosave preferences stored in your browser until you clear them."
+
+msgid "Compte et jeux"
+msgstr "Account and games"
+
+msgid "Le service utilise les informations de ton compte pour te connecter, afficher ton profil et gérer tes droits sur les jeux. Tu peux modifier tes informations ou supprimer ton compte depuis ton profil."
+msgstr "The service uses your account information to sign you in, display your profile and manage your access to games. You can edit your information or delete your account from your profile."
+
+msgid "Services externes"
+msgstr "External services"
+
+msgid "Le badge de version du menu charge une image depuis Shields.io. Les liens vers le wiki et le journal des versions ouvrent GitHub."
+msgstr "The release badge in the menu loads an image from Shields.io. The wiki and changelog links open GitHub."
+
+msgid "Choix du thème"
+msgstr "Choose a theme"
+
+msgid "Choix de la langue"
+msgstr "Choose a language"
+
+msgid "Choisissez la langue de l’interface sur cet appareil."
+msgstr "Choose the interface language on this device."
+
+msgid "Le thème modifie les couleurs, les icônes et le style du site."
+msgstr "The theme changes the site's colors, icons, and style."
+
+msgid "Les changements sont appliqués immédiatement."
+msgstr "Changes are applied immediately."
+
+msgid "Langue actuelle"
+msgstr "Current language"
+
+msgid "Liste des thèmes"
+msgstr "Theme list"
+
+msgid "Un style classique et chaleureux."
+msgstr "A warm, classic style."
+
+msgid "Des couleurs inspirées du scoutisme."
+msgstr "Colors inspired by scouting."
+
+msgid "Une ambiance douce et lumineuse."
+msgstr "A soft and bright atmosphere."
+
+msgid "Un style sombre et affirmé."
+msgstr "A bold, dark style."
+
+msgid "Thème actif"
+msgstr "Active theme"
+
+msgid "Activer ce thème"
+msgstr "Activate this theme"
+
+msgid "Choix de la langue de l’interface"
+msgstr "Choose the interface language"
+
+msgid "Langue française de l’interface."
+msgstr "French interface language."
+
+msgid "Langue anglaise de l’interface."
+msgstr "English interface language."
+
+msgid "Langue active"
+msgstr "Active language"
+
+msgid "Choisir le français"
+msgstr "Choose French"
+
+msgid "Choisir l’anglais"
+msgstr "Choose English"

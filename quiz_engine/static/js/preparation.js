@@ -1,4 +1,4 @@
-import { bindLogout, confirmAction, setConnection, showMessage } from "./site.js";
+import { bindLogout, confirmAction, setConnection, showMessage } from "./site.js?v=floating-help-2";
 
 const translations = JSON.parse(document.getElementById("translations").textContent);
 const tr = (message) => translations[message] || message;

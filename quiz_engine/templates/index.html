@@ -2,11 +2,11 @@
 
 {% block content %}
           <header class="site-main-heading home-heading">
+            <img class="home-logo" src="{{ url_for('static', path='/images/' ~ site_logo) }}" alt="{{ app_name }}">
             <div>
               <h1>Bienvenue sur {{ app_name }}</h1>
               <p>Imagine des jeux interactifs pour apprendre, échanger ou simplement passer un bon moment ensemble. Compose ton jeu à partir d’activités, puis anime une session pour partager l’expérience avec tes participants. Tu peux aussi rejoindre une session et découvrir les jeux accessibles, avec ou sans compte.</p>
             </div>
-            <picture data-icon="home" data-size="128"></picture>
           </header>
           <div class="home-actions">
             <section class="home-card">

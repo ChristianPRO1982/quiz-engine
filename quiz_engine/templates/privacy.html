@@ -1,0 +1,22 @@
+{% extends "site.html" %}
+
+{% set heading = _("Cookies et politique de confidentialité") %}
+{% block title %}{{ heading }} · {{ app_name }}{% endblock %}
+
+{% block content %}
+  <header class="site-main-heading home-heading">
+    <h1>{{ heading }}</h1>
+  </header>
+  <div class="site-policy">
+    <h2>{{ _("Cookies et stockage dans le navigateur") }}</h2>
+    <ul>
+      <li><code>qe_access</code> — {{ _("Cookie de connexion au compte, valable jusqu’à 12 heures et retiré du navigateur lors de la déconnexion.") }}</li>
+      <li><code>qe_language</code> — {{ _("Cookie qui mémorise la langue choisie pendant un an.") }}</li>
+      <li><code>qe-theme</code>, <code>qe-autosave</code> — {{ _("Préférences de thème et d’enregistrement automatique conservées dans le stockage local du navigateur jusqu’à leur effacement.") }}</li>
+    </ul>
+    <h2>{{ _("Compte et jeux") }}</h2>
+    <p>{{ _("Le service utilise les informations de ton compte pour te connecter, afficher ton profil et gérer tes droits sur les jeux. Tu peux modifier tes informations ou supprimer ton compte depuis ton profil.") }}</p>
+    <h2>{{ _("Services externes") }}</h2>
+    <p>{{ _("Le badge de version du menu charge une image depuis Shields.io. Les liens vers le wiki et le journal des versions ouvrent GitHub.") }}</p>
+  </div>
+{% endblock %}
