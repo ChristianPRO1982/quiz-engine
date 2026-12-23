@@ -3,13 +3,96 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
   <title>Quiz Engine</title>
+  <link id="theme" rel="stylesheet" href="/static/css/charter/normal.css">
+  <link rel="stylesheet" href="/static/css/apps/home.css">
+  <script src="/static/js/home.js" defer></script>
 </head>
 <body>
-  <main>
-    <h1>Quiz Engine</h1>
-    <p>{{ _("Game preparation is in development.") }}</p>
-    <a href="/preparation">{{ _("Prepare a game") }}</a>
-  </main>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+  <div class="site-shell">
+    <nav class="site-nav-rail" aria-label="Navigation principale">
+      <button class="site-nav-image-button" type="button" id="menu-open" aria-label="Ouvrir le menu" aria-controls="navigation" aria-expanded="false"><picture data-icon="hamburger"></picture></button>
+      <div class="site-nav-group">
+        <a href="/" aria-label="Accueil" title="Accueil" aria-current="page"><picture data-icon="home"></picture></a>
+        <a href="/#sessions" data-sessions aria-label="Sessions" title="Sessions"><picture data-icon="sessions"></picture></a>
+        <a href="/preparation" aria-label="Jeux" title="Jeux"><picture data-icon="games"></picture></a>
+      </div>
+      <div class="site-nav-group" id="rail-guest" hidden>
+        <a href="/preparation#login" aria-label="Connexion" title="Connexion"><picture data-icon="login"></picture></a>
+        <a href="/preparation#registration" aria-label="Inscription" title="Inscription"><picture data-icon="signup"></picture></a>
+      </div>
+      <div class="site-nav-group" id="rail-account" hidden>
+        <a href="/preparation#profile-panel" aria-label="Compte" title="Compte"><picture data-icon="account"></picture></a>
+        <a href="#deconnexion" data-logout aria-label="Déconnexion" title="Déconnexion"><picture data-icon="logout"></picture></a>
+      </div>
+    </nav>
+    <div class="site-workspace">
+      <div class="site-frame home-frame">
+        <main class="site-panel site-main-panel home-page" id="contenu">
+          <header class="site-main-heading home-heading">
+            <div>
+              <h1>Bienvenue sur Quiz Engine</h1>
+              <p>Crée des jeux interactifs et partage des sessions avec tes participants.</p>
+            </div>
+            <picture data-icon="home" data-size="128"></picture>
+          </header>
+          <div class="home-actions">
+            <section class="home-card">
+              <picture data-icon="games"></picture>
+              <h2>Jeux</h2>
+              <p>Retrouve les jeux et prépare leurs étapes.</p>
+              <a class="site-action" href="/preparation">Voir les jeux</a>
+            </section>
+            <section class="home-card">
+              <picture data-icon="sessions"></picture>
+              <h2>Sessions</h2>
+              <p>Rejoins une session ou anime un jeu avec tes participants.</p>
+              <a class="site-action" href="/#sessions" data-sessions>Voir les sessions</a>
+            </section>
+          </div>
+          <p id="home-message" role="status" aria-live="polite"></p>
+        </main>
+      </div>
+    </div>
+  </div>
+  <div class="site-nav-backdrop" id="menu-backdrop" hidden></div>
+  <aside id="navigation" class="site-nav-drawer" aria-label="Menu complet" aria-hidden="true" inert>
+    <header class="site-nav-drawer-header">
+      <div><picture data-icon="home" class="site-nav-brand-picture"></picture><strong>Quiz Engine</strong></div>
+      <button type="button" class="site-nav-image-button" data-close-menu aria-label="Fermer le menu"><picture data-icon="close"></picture></button>
+    </header>
+    <nav aria-label="Menu complet">
+      <section class="site-nav-group">
+        <h2>Navigation principale</h2>
+        <a href="/" aria-current="page"><picture data-icon="home"></picture> <span>Accueil</span></a>
+        <a href="/#sessions" data-sessions><picture data-icon="sessions"></picture> <span>Sessions</span></a>
+        <a href="/preparation"><picture data-icon="games"></picture> <span>Jeux</span></a>
+      </section>
+      <hr>
+      <section class="site-nav-group" id="account-links" hidden>
+        <h2>Compte</h2>
+        <a href="/preparation#profile-panel"><picture data-icon="account"></picture> <span>Compte</span></a>
+        <a href="#deconnexion" data-logout><picture data-icon="logout"></picture> <span>Déconnexion</span></a>
+      </section>
+      <section class="site-nav-group" id="guest-links" hidden>
+        <h2>Compte</h2>
+        <a href="/preparation#login"><picture data-icon="login"></picture> <span>Connexion</span></a>
+        <a href="/preparation#registration"><picture data-icon="signup"></picture> <span>Inscription</span></a>
+      </section>
+    </nav>
+  </aside>
+  <dialog id="message-box" class="home-dialog" aria-labelledby="message-title" aria-describedby="message-text">
+    <header class="dialog-heading">
+      <h2 id="message-title"></h2>
+      <button type="button" id="message-close" class="site-nav-image-button" aria-label="Fermer"><picture data-icon="close"></picture></button>
+    </header>
+    <p id="message-text"></p>
+    <div class="dialog-actions">
+      <button type="button" id="message-cancel" class="site-action">Annuler</button>
+      <button type="button" id="message-confirm" class="site-action">Confirmer</button>
+    </div>
+  </dialog>
 </body>
 </html>

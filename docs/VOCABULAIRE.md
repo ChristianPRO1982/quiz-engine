@@ -52,9 +52,9 @@ Ce glossaire rassemble les termes retenus pour le cadrage de quiz-engine. La [vi
 | **Administrateur** | Personne qui développe, déploie et configure le site hors de l’application. |
 | **Modérateur** | Personne connectée qui gère le site et certains droits, sans accès aux réponses, scores ou résultats au seul titre de sa modération. |
 | **Utilisateur** | Personne connectée qui peut notamment créer des jeux et lancer des sessions selon ses droits. |
-| **Invité** | Personne qui utilise le site sans compte connecté. Elle peut participer ou lancer une session sans sauvegarde. |
+| **Invité** | Personne qui utilise le site sans compte connecté. Elle peut participer à une session et consulter en lecture seule les jeux accessibles selon leurs paramètres de confidentialité. |
 | **Propriétaire** | Utilisateur auquel appartient un jeu. Chaque jeu a un seul propriétaire, qui peut autoriser d’autres personnes connectées à le modifier ou transférer irrévocablement sa propriété. |
-| **Animateur** | Personne qui lance et pilote une session. Un utilisateur ou un invité peut être animateur selon ses droits. |
+| **Animateur** | Personne qui lance et pilote une session. Le lancement d’une session nécessite un utilisateur connecté disposant des droits nécessaires. |
 | **Participant** | Personne qui prend part à une session, avec ou sans compte. Dans une interface ludique, elle peut être appelée « joueur ». |
 | **Participation** | Inscription d’une personne dans une session et données associées, notamment son pseudo, son état, ses réponses et ses résultats. Une personne peut avoir plusieurs participations dans une session. |
 | **Participant attendu** | Participant pris en compte pour une activité ou un panneau donné. Une déconnexion technique ne le retire pas automatiquement des participants attendus. |

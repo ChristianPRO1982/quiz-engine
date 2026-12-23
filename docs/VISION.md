@@ -53,9 +53,9 @@ Le moteur fournit le sas technique pour connecter un joueur à une partie en pr�
 | Administrateur | Intervient hors de l’application | Développe, déploie et configure le site, notamment via le fichier `.env`. |
 | Modérateur | Compte connecté | Gère le site et peut débloquer une situation, par exemple en donnant le droit d’écriture sur un jeu à une personne connectée. Son rôle de modération ne lui donne aucun accès aux réponses, scores ou résultats des participants. |
 | Utilisateur | Compte connecté | Peut jouer, créer des jeux et lancer des parties. Si la conservation des résultats est activée, les sessions qu’il lance sont enregistrées dans son espace. |
-| Invité | Sans compte connecté | Peut jouer ou lancer une session sans conservation des résultats. |
+| Invité | Sans compte connecté | Peut rejoindre une session et consulter en lecture seule les jeux dont les paramètres de confidentialité l’autorisent. |
 
-L’animateur est la personne qui lance et pilote une partie. Un utilisateur ou un invité peut prendre ce rôle, dans les limites de ses droits. Les droits d’écriture sur un jeu et l’accès aux résultats d’une partie sont distincts.
+L’animateur est la personne qui lance et pilote une partie. Le lancement d’une session nécessite un utilisateur connecté disposant des droits nécessaires. Les droits d’écriture sur un jeu et l’accès aux résultats d’une partie sont distincts.
 
 ### Création et récupération d’un compte autonome
 

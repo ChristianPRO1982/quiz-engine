@@ -94,7 +94,7 @@ Le Compose du dépôt sert au démarrage local. Le déploiement avec une image v
 
 ## Vérifier la préparation en mode autonome
 
-Après les migrations, ouvrir `/preparation` pour créer un compte local puis un jeu. Le premier rôle de modérateur est attribué directement dans la base par l’administrateur, sur l’UUID du compte local concerné, en ajoutant une ligne `moderator` à `account_role` dans le schéma de préparation.
+Après les migrations, ouvrir `/preparation` pour créer un compte local puis un jeu. Pour attribuer le premier rôle de modérateur, suivre le [guide dédié](AJOUTER_MODERATEUR.md).
 
 Pour exécuter les tests d’intégration, renseigner `QUIZ_PREPARATION_TEST_DATABASE_URL` avec une **base jetable dédiée** sur laquelle le rôle de test peut créer des schémas. Le test Chrome utilise la même base. Installer Playwright côté test et indiquer un exécutable Chrome ou Chromium :
 

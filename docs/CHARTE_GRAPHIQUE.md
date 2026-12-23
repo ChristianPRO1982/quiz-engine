@@ -21,7 +21,11 @@ Les interactions sont locales à la maquette. La recherche, l’édition des exe
 
 ## Navigation
 
+La page d’accueil `/` est distincte de la page Jeux. Elle présente un mot de bienvenue, une explication simple de l’objectif du site et des liens vers les pages Jeux et Sessions. Elle reprend la charte et la structure visuelle de la maquette Jeux. Les liens Jeux et Sessions sont visibles avec ou sans connexion. Les invités consultent les jeux en lecture seule selon leurs paramètres de confidentialité et peuvent rejoindre une session ; son lancement nécessite un compte connecté.
+
 Les pages de préparation utilisent une barre verticale à gauche pour les accès directs. Le bouton hamburger de la barre ouvre le menu complet, qui affiche les libellés des entrées. Les icônes de la barre ont un libellé accessible. L’entrée active reste identifiable dans les deux présentations. Sur un écran étroit, le menu complet s’ouvre par-dessus le contenu.
+
+Sur la page d’accueil, le menu hamburger présente les entrées Accueil, Sessions et Jeux, puis un séparateur horizontal `<hr>` et les éléments de connexion et de compte selon l’état de connexion, comme dans LSS : connexion et inscription pour un invité, compte et déconnexion pour un utilisateur connecté.
 
 **Sessions** précède **Jeux** dans la navigation. L’accès direct de la barre verticale ouvre la page **Sessions**, qui propose les actions **Rejoindre une session** et **Animer une session**. Le menu hamburger propose aussi ces deux accès directs dans la section **Sessions**. L’entrée **Jeux** donne accès à la création et à la préparation des jeux. Les noms des icônes suivent ces usages dans Quiz-Engine.
 
@@ -65,6 +69,8 @@ Le thème fournit les couleurs par défaut. Un plugin peut les surcharger dans s
 ## Boîte de dialogue
 
 Une boîte de dialogue commune sert aux situations qui demandent une réponse, une confirmation ou une saisie courte. Les erreurs associées à un champ apparaissent près du champ, y compris dans une boîte de dialogue. Les messages qui permettent de poursuivre la tâche peuvent être affichés dans la page.
+
+Sur la page d’accueil, la déconnexion demande une confirmation dans cette boîte de dialogue, comme dans LSS.
 
 Le composant suit les principes de `lyrics-slide-show/docs/popup_messagebox.md`. Une seule boîte est visible à la fois. Elle utilise les couleurs et l’icône de fermeture de l’interface qui l’ouvre, possède un titre accessible et garde le focus jusqu’à la fermeture. Le clavier permet de parcourir les commandes et de fermer une boîte annulable avec Échap. À la fermeture, le focus retourne à l’élément d’origine lorsqu’il est encore disponible.
 

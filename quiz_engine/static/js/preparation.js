@@ -99,6 +99,7 @@ byId("theme-choice").addEventListener("change", (event) => {
   applyTheme(event.target.value);
 });
 
+let libraryGames = [];
 let game;
 let catalogue = [];
 let editing;
@@ -154,13 +155,20 @@ async function loadLibrary() {
   draft = false;
   show("library", true);
   show("editor", false);
-  const games = await api("/games");
-  byId("games").replaceChildren(...games.map((item) => {
+  libraryGames = await api("/games");
+  renderLibrary();
+}
+
+function renderLibrary() {
+  const query = byId("game-search").value.trim().toLocaleLowerCase();
+  byId("games").replaceChildren(...libraryGames.filter((item) => item.title.toLocaleLowerCase().includes(query)).map((item) => {
     const li = element("li");
     li.append(button(item.title, () => openGame(item.id)));
     return li;
   }));
 }
+
+byId("game-search").addEventListener("input", renderLibrary);
 
 async function loadCatalogue(moderator) {
   catalogue = await api("/plugins");
@@ -656,3 +664,11 @@ document.addEventListener("keydown", (event) => {
   }
 });
 await handle(start)();
+if (["#login", "#registration", "#profile-panel"].includes(location.hash)) {
+  const target = document.querySelector(location.hash);
+  if (target && !target.closest("[hidden]")) {
+    const details = target.closest("details");
+    if (details) details.open = true;
+    target.scrollIntoView();
+  }
+}

@@ -1,0 +1,25 @@
+[hidden] { display: none !important; }
+.site-shell { grid-template-columns: var(--site-rail-width) minmax(0, 1fr); }
+.site-workspace { min-width: 0; padding: 16px 18px 24px; }
+.home-frame { width: 100%; max-width: none; margin: 0; }
+.home-page { min-height: auto; padding: 14px; }
+.home-heading { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 14px 18px; margin-bottom: 12px; }
+.home-heading img { width: clamp(48px, 6vw, 80px); height: auto; }
+.home-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.home-card { padding: 18px; border: 1px solid var(--site-line); border-radius: var(--site-radius-lg); background: var(--site-surface-strong); }
+.home-card img { width: 56px; height: 56px; }
+.home-card h2 { margin: .75rem 0; }
+.dialog-heading picture img { display: block; width: 36px; height: 36px; }
+.skip-link { position: fixed; top: 8px; left: calc(var(--site-rail-width) + 10px); z-index: 90; background: var(--site-surface-strong); padding: 6px 12px; transform: translateY(-160%); }
+.skip-link:focus { transform: none; }
+.home-dialog { color: var(--site-ink); background: var(--site-popup-surface); border: 1px solid var(--site-popup-border); border-radius: var(--site-radius-lg); box-shadow: var(--site-popup-shadow); padding: 20px; max-width: min(32rem, calc(100vw - 3rem)); }
+.home-dialog::backdrop { background: var(--site-popup-overlay); }
+.dialog-heading { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.dialog-heading h2 { margin: 0; }
+.dialog-actions { display: flex; justify-content: end; gap: .75rem; }
+:focus-visible { outline: 2px solid var(--site-accent); outline-offset: 3px; }
+@media (max-width: 600px) { .home-actions { grid-template-columns: 1fr; } .site-workspace { padding: 10px; } }
+
+.site-nav-drawer nav { display: contents; }
+.site-nav-drawer hr { width: 100%; border: 0; border-top: 1px solid var(--site-line); margin: 14px 0; }
+.site-nav-rail [aria-current="page"] { background: rgb(255 255 255 / 27%); outline: 1px solid rgb(255 255 255 / 68%); border-radius: 10px; }

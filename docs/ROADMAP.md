@@ -99,6 +99,10 @@ Cette étape construit un moteur sans plugin livré et valide uniquement le mode
 
 **Interfaces et traductions**
 
+- [x] Créer la page d’accueil avec les accès Jeux et Sessions, le menu hamburger et la confirmation de déconnexion.
+
+- [x] Appliquer les variables des thèmes à la présentation de la préparation et ajouter la recherche dans la liste des jeux.
+
 - [x] Prévoir la compilation des catalogues .po dans le Dockerfile et vérifier la commande de compilation.
 - [x] Vérifier la compilation des catalogues lors de la construction de l’image Docker du nouveau socle.
 - [ ] Rendre traduisibles tous les textes des interfaces de préparation, y compris les messages, erreurs et textes fournis par les plugins, et compiler leurs catalogues pour l’exécution.
