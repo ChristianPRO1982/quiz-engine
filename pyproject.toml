@@ -13,16 +13,18 @@ dependencies = [
   "psycopg[binary]>=3.2",
   "uvicorn[standard]>=0.30",
   "alembic>=1.13",
+  "babel>=2.15",
+  "argon2-cffi>=23.1",
 ]
 
 [dependency-groups]
 dev = [
-  "babel>=2.15",
   "pytest>=8.0",
   "ruff>=0.6",
   "coverage>=7.0",
   "python-semantic-release>=9.0",
   "httpx>=0.28.1",
+  "pre-commit>=4.7.0",
 ]
 
 [tool.pytest.ini_options]

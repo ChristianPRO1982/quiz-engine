@@ -8,12 +8,14 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session, selectinload
 
 from quiz_engine.contracts.preparation import (
+    ConfigurationCorrectionRequest,
     ConfigurationIssue,
     ConfigurationValidation,
     StageConfiguration,
 )
 from quiz_engine.preparation.models import (
     Account,
+    AccountRole,
     Game,
     GameContributor,
     GameEditLock,
@@ -33,6 +35,104 @@ class Locked(Exception):
     def __init__(self, remaining_seconds: int):
         self.remaining_seconds = remaining_seconds
         super().__init__(f"Game is locked for {remaining_seconds} seconds.")
+
+
+def game_readiness(game: Game, catalog: dict[str, PluginCatalog]) -> str:
+    """Calculate the preparation status without interpreting plugin data."""
+    for stage in game.stages:
+        plugin = catalog.get(stage.plugin_id)
+        if plugin is None or not plugin.available or not plugin.validated:
+            return "unavailable"
+    for stage in game.stages:
+        plugin = catalog[stage.plugin_id]
+        if (
+            stage.verification_state != "valid"
+            or stage.verified_plugin_version != plugin.version
+        ):
+            return "needs_attention"
+    return "valid"
+
+
+def create_game(session: Session, actor_id: UUID, title: str) -> Game:
+    """Create a game belonging to an existing account."""
+    title = title.strip()
+    if not title:
+        raise ValueError("Game title is required")
+    if session.get(Account, actor_id) is None:
+        raise AccessDenied("Account not found")
+    game = Game(owner_id=actor_id, title=title)
+    session.add(game)
+    session.flush()
+    return game
+
+
+def set_contributor(
+    session: Session,
+    game_id: UUID,
+    actor_id: UUID,
+    contributor_id: UUID,
+    *,
+    enabled: bool,
+) -> None:
+    """Grant or revoke editing rights as the owner or a moderator."""
+    game = session.scalar(sa.select(Game).where(Game.id == game_id).with_for_update())
+    if game is None:
+        raise LookupError("Game not found")
+    is_moderator = session.get(AccountRole, (actor_id, "moderator")) is not None
+    if game.owner_id != actor_id and not is_moderator:
+        raise AccessDenied("Only the owner or a moderator may manage contributors")
+    if contributor_id == game.owner_id:
+        raise ValueError("The owner already has editing rights")
+    if session.get(Account, contributor_id) is None:
+        raise LookupError("Contributor account not found")
+    if enabled:
+        session.execute(
+            insert(GameContributor)
+            .values(game_id=game_id, account_id=contributor_id)
+            .on_conflict_do_nothing()
+        )
+    else:
+        session.execute(
+            sa.delete(GameContributor).where(
+                GameContributor.game_id == game_id,
+                GameContributor.account_id == contributor_id,
+            )
+        )
+    session.flush()
+
+
+def list_games(
+    session: Session, actor_id: UUID, *, shared_groups: bool = False
+) -> list[Game]:
+    """List games the account owns or can access through a grant."""
+    member_id = actor_id
+    membership = GroupMembership.__table__
+    if shared_groups:
+        member_id = session.scalar(
+            sa.select(Account.shared_user_id).where(Account.id == actor_id)
+        )
+        membership = sa.table(
+            "g_group_user",
+            sa.column("group_id"),
+            sa.column("member_id"),
+            schema="common",
+        )
+    contributor = sa.exists().where(
+        GameContributor.game_id == Game.id, GameContributor.account_id == actor_id
+    )
+    group_access = sa.exists(
+        sa.select(1)
+        .select_from(GameGroupGrant)
+        .join(membership, membership.c.group_id == GameGroupGrant.group_id)
+        .where(GameGroupGrant.game_id == Game.id, membership.c.member_id == member_id)
+    )
+    statement = (
+        sa.select(Game)
+        .where(sa.or_(Game.owner_id == actor_id, contributor, group_access))
+        .options(selectinload(Game.stages))
+        .order_by(Game.title, Game.id)
+    )
+    return list(session.scalars(statement))
 
 
 def game_for_actor(
@@ -125,6 +225,11 @@ def release_lock(session: Session, game: Game, actor_id: UUID) -> None:
 
 
 def synchronize_catalog(session: Session, registry: PreparationRegistry) -> None:
+    # Keep simultaneous workers from interleaving their catalog scans.
+    session.execute(
+        sa.text("SELECT pg_advisory_xact_lock(hashtext(:key))"),
+        {"key": "quiz_engine.preparation.plugin_catalog"},
+    )
     session.execute(sa.update(PluginCatalog).values(available=False))
     for declaration in registry.declarations.values():
         previous = session.get(PluginCatalog, declaration.id)
@@ -185,6 +290,11 @@ def save_stage(
     if stage is None and not catalog.validated:
         raise AccessDenied("Plugin has not been validated")
     configuration = StageConfiguration(values)
+    unchanged_old_configuration = (
+        stage is not None
+        and stage.configuration == configuration.to_transport_dict()
+        and stage.configuration_plugin_version != declaration.version
+    )
     plugin_failed = False
     try:
         description = plugin.describe_configuration(configuration)
@@ -204,11 +314,40 @@ def save_stage(
             result = ConfigurationValidation.from_transport_dict(
                 result.to_transport_dict()
             )
+        if result.errors and unchanged_old_configuration:
+            correct = getattr(plugin, "propose_configuration_correction", None)
+            if callable(correct):
+                proposal = correct(
+                    ConfigurationCorrectionRequest(
+                        previous_version=stage.configuration_plugin_version,
+                        configuration=configuration,
+                    )
+                )
+                if proposal is not None:
+                    candidate = StageConfiguration(proposal.values)
+                    candidate_description = plugin.describe_configuration(candidate)
+                    candidate_description.validate_choice_sources({})
+                    effective, _ = candidate_description.effective_values(
+                        candidate.values
+                    )
+                    candidate = StageConfiguration(effective)
+                    checked = candidate_description.validate(candidate.values)
+                    if not checked.errors:
+                        checked = ConfigurationValidation.from_transport_dict(
+                            plugin.validate_configuration(candidate).to_transport_dict()
+                        )
+                    if not checked.errors:
+                        configuration = candidate
+                        result = checked
+                    else:
+                        result = checked
     except Exception:
         plugin_failed = True
         result = ConfigurationValidation(
             (ConfigurationIssue("plugin_error", "Plugin verification failed."),)
         )
+    if unchanged_old_configuration and (result.errors or plugin_failed):
+        configuration = StageConfiguration(values)
     if stage is None:
         stage = GameStage(
             game=game,
@@ -219,7 +358,8 @@ def save_stage(
         )
         session.add(stage)
     stage.configuration = configuration.to_transport_dict()
-    stage.configuration_plugin_version = declaration.version
+    if not unchanged_old_configuration or (not result.errors and not plugin_failed):
+        stage.configuration_plugin_version = declaration.version
     stage.verified_plugin_version = None if plugin_failed else declaration.version
     stage.verification_state = (
         "pending" if plugin_failed else "invalid" if result.errors else "valid"

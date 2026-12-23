@@ -49,11 +49,54 @@ Définir, avant le développement du moteur de préparation, la charte graphique
 
 Construire le socle technique et la préparation d’un jeu. Le moteur permet de créer, configurer, organiser et sauvegarder des étapes de jeu à partir de plugins conformes aux contrats. Il gère les données et les droits nécessaires à cette préparation. Les évolutions de la base sont livrées par migrations Alembic. Les textes d’interface du moteur et des plugins sont traduisibles au moyen de catalogues `.po` compilés.
 
-Le socle de persistance et la première migration sont en place. Les tests PostgreSQL couvrent les trois modes de stockage, la coexistence avec un autre schéma et l’enregistrement puis le rechargement d’un jeu avec ses étapes au niveau de la base. La validation du parcours de préparation reste à faire avec les services du moteur. Voir le [modèle de données](MODELE_DONNEES.md#première-migration-de-préparation).
+**Travail à réaliser**
 
-Un premier service de préparation et une migration du statut de validation des plugins sont en cours de construction. Leur raccordement à l’application, les parcours d’identité et d’interface, la gestion complète des plugins et les traductions restent à réaliser avant de valider l’étape.
+Les cases cochées correspondent aux éléments indiqués et vérifiés à ce stade. Une première interface existe pour plusieurs parcours ; leur finalisation reste ouverte tant que toutes leurs règles et vérifications ne sont pas satisfaites. Le premier plugin slide reste prévu à l’étape 3.
 
-Le service prépare aussi la suppression et le réordonnancement des étapes, sérialise l’acquisition des verrous et permet de réessayer la vérification après une erreur de plugin. Ces opérations doivent encore être raccordées aux parcours de l’application et éprouvées en intégration.
+**Persistance et données**
+
+- [x] Mettre en place les modèles et les migrations Alembic du socle de préparation, avec un schéma PostgreSQL configurable et les modes de stockage prévus.
+- [x] Vérifier les migrations et leur évolution sur PostgreSQL, notamment avec un schéma personnalisé et une base contenant un autre schéma.
+- [x] Préparer le stockage des comptes autonomes, des délais de récupération et des traces de modération.
+- [ ] Compléter et vérifier les migrations supplémentaires nécessaires aux fonctionnalités restantes, y compris l’évolution d’une base existante.
+
+**Comptes et accès**
+
+- [x] Créer un compte autonome et vérifier ses identifiants avec Argon2 au niveau du service et de l’API ; conserver les compteurs d’erreurs et les pauses.
+- [x] Prévoir la récupération par question secrète, la demande d’aide, le déblocage par un modérateur et le mot de passe provisoire au niveau du service et de l’API.
+- [x] Traiter en mode autonome l’expiration des mots de passe provisoires, la suppression des comptes restés bloqués et l’expiration des traces de modération, au démarrage puis périodiquement.
+- [x] Relier les points d’accès de préparation à l’identité authentifiée et refuser les comptes locaux désactivés, bloqués ou dont la session a été invalidée.
+- [ ] Terminer les parcours de profil, de modification des informations et de la question secrète, et de suppression volontaire du compte avec confirmation.
+- [ ] Finaliser le parcours de connexion en plusieurs temps, les cas d’erreur et de récupération, ainsi que l’attribution du rôle de modérateur.
+- [ ] Vérifier de bout en bout les parcours de comptes, de récupération, de modération et leurs droits dans le navigateur.
+- [ ] Compléter l’intégration des identités externes et des groupes selon les modes prévus, dans la mesure nécessaire à la préparation.
+
+**Jeux, droits et étapes**
+
+- [x] Créer un jeu et lister ceux accessibles à un compte dans le service et l’API, selon la propriété et les droits individuels ou de groupe.
+- [x] Attribuer et révoquer un droit individuel de contribution au niveau du service pour le propriétaire ou un modérateur.
+- [x] Enregistrer, recharger, réordonner et supprimer des étapes dans le service et l’API, avec contrôle des droits et du verrou.
+- [x] Calculer dans le service un état de jeu à partir de la disponibilité des plugins et de la vérification des étapes.
+- [ ] Construire la vue d’ensemble et les réglages globaux du jeu, notamment les paramètres universels et les règles de cohérence prévues par la vision.
+- [ ] Raccorder la gestion des contributeurs et des droits de groupe aux interfaces, ainsi que les parcours de propriété et de transfert prévus.
+- [ ] Finaliser l’éditeur selon la charte : navigation, affichage des états et erreurs, champs canoniques et conditionnels, verrou configurable et indication de son expiration.
+- [ ] Ajouter le choix entre sauvegarde automatique et explicite, conserver cette préférence dans le navigateur et protéger les modifications non sauvegardées.
+- [ ] Vérifier le parcours complet de préparation, sauvegarde et rechargement dans le navigateur avec un plugin conforme.
+
+**Plugins et contrats**
+
+- [x] Découvrir les plugins de préparation au démarrage, valider leurs déclarations et synchroniser le catalogue lorsque PostgreSQL est configuré.
+- [x] Marquer les étapes pour vérification lorsqu’une version de plugin change et préserver la configuration enregistrée si une correction proposée échoue.
+- [x] Exposer à l’éditeur les déclarations, les descriptions de configuration et les erreurs de vérification des plugins.
+- [ ] Permettre à un modérateur de valider ou dévalider un plugin et de consulter ou relancer les vérifications des jeux concernés.
+- [ ] Appliquer les délais de réponse configurables et gérer les plugins indisponibles ou dévalidés conformément aux contrats, tout en permettant la sauvegarde prévue.
+- [ ] Vérifier les options canoniques, les valeurs par défaut et les sources de choix avec les familles et modes de jeu prévus.
+
+**Interfaces et traductions**
+
+- [x] Compiler les catalogues PO du moteur lors de la construction de l’image Docker.
+- [ ] Rendre traduisibles tous les textes des interfaces de préparation, y compris les messages, erreurs et textes fournis par les plugins, et compiler leurs catalogues pour l’exécution.
+- [ ] Finaliser les composants et templates selon la [charte graphique](CHARTE_GRAPHIQUE.md), puis vérifier les parcours, l’accessibilité et la reconnexion dans le navigateur.
 
 **Validation**
 

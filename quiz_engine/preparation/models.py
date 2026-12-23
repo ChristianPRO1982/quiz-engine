@@ -43,6 +43,7 @@ class AccountProfile(PreparationBase):
     first_name: Mapped[str | None]
     last_name: Mapped[str | None]
     email: Mapped[str | None]
+    display_format: Mapped[str] = mapped_column(server_default="username")
     enabled: Mapped[bool] = mapped_column(server_default=sa.true())
     email_verified: Mapped[bool] = mapped_column(server_default=sa.false())
 
@@ -52,6 +53,57 @@ class AccountRole(PreparationBase):
 
     account_id: Mapped[UUID] = mapped_column(app_fk("account.id"), primary_key=True)
     role: Mapped[str] = mapped_column(primary_key=True)
+
+
+class AccountCredentials(PreparationBase):
+    __tablename__ = "account_credentials"
+
+    account_id: Mapped[UUID] = mapped_column(app_fk("account.id"), primary_key=True)
+    auth_version: Mapped[int] = mapped_column(server_default="0")
+    password_hash: Mapped[str] = mapped_column(sa.Text)
+    question_id: Mapped[int]
+    answer_hash: Mapped[str] = mapped_column(sa.Text)
+    password_failures: Mapped[int] = mapped_column(server_default="0")
+    answer_failures: Mapped[int] = mapped_column(server_default="0")
+    password_pause_until: Mapped[datetime | None] = mapped_column(
+        sa.DateTime(timezone=True)
+    )
+    answer_pause_until: Mapped[datetime | None] = mapped_column(
+        sa.DateTime(timezone=True)
+    )
+    blocked_at: Mapped[datetime | None] = mapped_column(sa.DateTime(timezone=True))
+    blocked_reason: Mapped[str | None]
+    temporary_password_hash: Mapped[str | None] = mapped_column(sa.Text)
+    temporary_password_expires_at: Mapped[datetime | None] = mapped_column(
+        sa.DateTime(timezone=True)
+    )
+    temporary_blocked_reason: Mapped[str | None]
+    temporary_was_blocked: Mapped[bool] = mapped_column(server_default=sa.false())
+
+
+class AccountRecoveryRequest(PreparationBase):
+    __tablename__ = "account_recovery_request"
+
+    account_id: Mapped[UUID] = mapped_column(app_fk("account.id"), primary_key=True)
+    created_at: Mapped[datetime] = mapped_column(
+        sa.DateTime(timezone=True), server_default=sa.func.now()
+    )
+
+
+class AccountModerationEvent(PreparationBase):
+    __tablename__ = "account_moderation_event"
+
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    account_id: Mapped[UUID | None] = mapped_column(
+        sa.ForeignKey(f"{APP_SCHEMA}.account.id", ondelete="SET NULL")
+    )
+    moderator_id: Mapped[UUID | None] = mapped_column(
+        sa.ForeignKey(f"{APP_SCHEMA}.account.id", ondelete="SET NULL")
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        sa.DateTime(timezone=True), server_default=sa.func.now()
+    )
+    temporary_password: Mapped[bool]
 
 
 class Group(PreparationBase):

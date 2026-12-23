@@ -3,6 +3,9 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Language: en\n"
 
+msgid "home.link.preparation"
+msgstr "Prepare a game"
+
 msgid "host.page.title"
 msgstr "Quiz Engine Host"
 
