@@ -27,3 +27,5 @@ Si le plugin ne peut pas traiter la valeur vide et rencontre une erreur, le mote
 ## À préciser
 
 Les enveloppes, les règles de création et de réutilisation des identifiants de liaison, la compatibilité des contenus, les permissions, les confirmations et les erreurs restent à définir. L’utilisation métier du contenu relève des plugins.
+
+Avant la mise en service du transport entre plugins, préciser quels recalculs sont nécessaires lorsqu’un contenu est utilisé par plusieurs étapes successives. Définir aussi les conditions de mise à disposition d’un contenu agrégé en attente de recalcul s’il peut contenir des données d’une participation bannie.

@@ -4,27 +4,27 @@ Statut : en cours de définition.
 
 ## Échange
 
-Le plugin fournit au moteur les panneaux de son activité et leurs vues. Le moteur utilise les mêmes règles de rendu pour l’[initialisation](engine-plugin_initialize.md) et les [panneaux suivants](engine-plugin_next_panel.md). Les panneaux sont responsives et peuvent contenir des sous-panneaux. Un panneau et ses sous-panneaux constituent un ensemble complet sur une seule page HTML ; les sous-panneaux représentent des états de cette page.
+Le plugin fournit au moteur les panneaux de son activité et leurs vues. Le moteur utilise les mêmes règles de rendu pour l’[initialisation](engine-plugin_initialize.md) et les [panneaux suivants](engine-plugin_next_panel.md). Chaque vue s’adapte à son écran et peut contenir des sous-panneaux. Une vue et ses sous-panneaux forment une seule page HTML. Les sous-panneaux représentent des états de cette page.
 
 Le plugin fournit le HTML, le CSS et le JavaScript de ses panneaux, séparément lorsque cela est possible. À chaque changement de panneau, il fournit à nouveau le HTML, le CSS et le JavaScript nécessaires au nouveau panneau. Un panneau peut utiliser le CSS et le JavaScript du site et ne pas nécessiter de CSS ou de JavaScript propre au plugin. Lors d’un changement de panneau, le moteur retire le CSS propre au panneau précédent et son JavaScript cesse de fonctionner. Les actions JavaScript encore en cours liées à ce panneau, notamment ses minuteurs et ses écoutes d’événements, sont arrêtées. Le mécanisme technique reste à définir. Le développement du plugin doit veiller à leur bon fonctionnement avec le moteur et les autres éléments de l’interface. Pour un même panneau de jeu, les participants reçoivent le rendu commun prévu par le plugin ; le moteur transmet à chaque participant uniquement les données individuelles qu’il est autorisé à recevoir. Le plugin peut calculer pour tous les joueurs des statistiques destinées à être partagées, y compris un affichage de tous les joueurs. Le moteur distribue ces informations selon les destinataires autorisés. Le plugin peut prévoir dans ses vues des emplacements pour afficher les données universelles autorisées.
 
 La vue joueur peut évoluer localement sans changement du panneau commun, par exemple après une réponse définitive. Le moteur orchestre les transitions de panneaux et d’étapes. Le plugin peut aussi fournir le HTML des éléments propres au panneau pour le suivi de l’animateur.
 
-## Panneaux par défaut
+## Vues par défaut
 
 Une réponse valide associe chaque template fourni à son écran : écran principal, écran de contrôle ou écran joueur. Le plugin fournit un dictionnaire de données pour le rendu Jinja des templates qu’il transmet.
 
-- Lorsque le plugin fournit au moins un template, le moteur affiche le panneau par défaut sur chaque écran dont le template est omis. Pour l’écran joueur, ce panneau est le panneau d’attente. L’omission suffit à sélectionner le panneau par défaut.
+- Lorsque le plugin fournit au moins un template, le moteur affiche la vue par défaut sur chaque écran dont le template est omis. La vue joueur par défaut est une vue d’attente.
 - Lorsque la réponse valide ne fournit aucun des trois templates, le plugin signale la fin de l’étape.
 - Une réponse mal formée ou un template invalide constitue une erreur de plugin. Le moteur signale l’erreur à l’animateur selon le contrat de l’échange concerné.
 
 ## Contestation
 
-Les contestations relèvent des familles qui permettent des actions des participants. Le moteur désactive le bouton par défaut pour chaque panneau. Lors du développement du plugin, chaque panneau qui en a besoin doit en demander explicitement l’affichage au moteur. Pendant la session, le moteur l’affiche uniquement dans le panneau joueur qui le demande et si l’option est activée pour l’étape. Cette règle s’applique aussi à un éventuel panneau de correction ajouté par le plugin.
+Les contestations relèvent des familles qui permettent des actions des participants. Le moteur désactive le bouton par défaut pour chaque panneau. Lors du développement du plugin, chaque panneau qui en a besoin doit en demander explicitement l’affichage au moteur. Pendant la session, le moteur l’affiche uniquement dans la vue joueur qui le demande et si l’option est activée pour l’étape. Cette règle s’applique aussi à un éventuel panneau de correction ajouté par le plugin.
 
 Le bouton permet au participant de signaler une contestation pour l’étape sans saisir de motif. Il peut l’annuler tant qu’un panneau qui affiche le bouton est en cours. Le [contrat de configuration](engine-plugin_configure.md#option-de-contestation) définit le réglage de l’étape.
 
-Pendant la session, l’animateur peut consulter depuis son panneau de contrôle la liste des joueurs ayant maintenu une contestation, avec leur nom. Le rapport général les indique également.
+Pendant la session, l’animateur peut consulter depuis sa vue de contrôle la liste des joueurs ayant maintenu une contestation, avec leur nom. Le rapport général les indique également.
 
 À la clôture de la session, lorsqu’une contrainte d’anonymisation s’applique, la contestation concernée est entièrement supprimée : il ne reste aucune indication de cette contestation. Les autres contestations de l’étape sont conservées selon leurs propres règles ; le rapport indique que l’étape est contestée tant qu’au moins une contestation subsiste. La contestation ne bloque pas l’avancement : elle sert de repère ou de support à une discussion orale. Le [contrat de transition](engine-plugin_next_panel.md#échange) décrit l’information transmise au plugin et les corrections qu’il peut proposer.
 

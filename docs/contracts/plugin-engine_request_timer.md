@@ -15,7 +15,7 @@ Le plugin définit les panneaux de son activité et expose les possibilités de 
 - Le pré-chronomètre ne comporte pas de paramètre dans le jeu. Sa durée reste configurée côté moteur dans `config.ini`.
 - Le délai tampon vaut 0 seconde par défaut. Le créateur peut le paramétrer dans les conditions définies par le [contrat de configuration](engine-plugin_configure.md#champs-canoniques-du-moteur) et la session utilise la valeur retenue.
 
-Avec 0 seconde, le moteur peut faire avancer le panneau dès la dernière réponse attendue, par exemple pour un QCM direct. Pour une activité où les réponses peuvent être modifiées, le plugin expose le paramètre permettant au créateur de choisir une attente, par exemple 5 secondes.
+Si le plugin demande l’avancement après toutes les réponses attendues, une valeur de 0 seconde permet la transition immédiate. Pour une activité où les réponses peuvent être modifiées, le plugin peut exposer le délai tampon et le créateur peut choisir une attente, par exemple 5 secondes. Le moteur applique la condition et le délai demandés. Le plugin décide si son activité autorise la modification d’une réponse.
 
 ## Phases et affichage
 
@@ -25,7 +25,7 @@ Lorsque le chronomètre géré par le moteur est utilisé, son déroulement comp
 2. Le chronomètre dont la durée est paramétrée.
 3. La zone de tolérance définie pour la réception des réponses.
 
-Le moteur gère ces phases. Les réponses des participants ne sont pas acceptées pendant le pré-chronomètre. Le chronomètre paramétré démarre automatiquement à la fin du pré-chronomètre. Le plugin doit prévoir l’affichage du chronomètre sur le panneau principal à l’aide d’un emplacement universel, par exemple un élément Jinja ou une balise universelle. Le mécanisme exact reste à définir.
+Le moteur gère ces phases. Les réponses des participants ne sont pas acceptées pendant le pré-chronomètre. Le chronomètre paramétré démarre automatiquement à la fin du pré-chronomètre. Le plugin doit prévoir l’affichage du chronomètre dans la vue principale à l’aide d’un emplacement universel, par exemple un élément Jinja ou une balise universelle. Le mécanisme exact reste à définir.
 
 ## Arrêt anticipé
 

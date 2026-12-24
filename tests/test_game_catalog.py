@@ -51,11 +51,14 @@ def test_catalog_visibility_sort_and_pagination(postgres, tmp_path):  # noqa: F8
         with Session(engine) as session, session.begin():
             owner, member = Account(), Account()
             group = Group(name="Groupe privé", status="private")
-            session.add_all([owner, member, group])
+            other_group = Group(name="Groupe partenaire")
+            session.add_all([owner, member, group, other_group])
             session.flush()
             membership = GroupMembership(group_id=group.group_id, member_id=member.id)
             private = Game(owner_group_id=group.group_id, title="Privé", is_public=True)
-            shared = Game(owner_id=owner.id, title="Partagé", is_public=False)
+            shared = Game(
+                owner_group_id=other_group.group_id, title="Partagé", is_public=False
+            )
             popular = Game(
                 owner_id=owner.id,
                 title="Zèbre",

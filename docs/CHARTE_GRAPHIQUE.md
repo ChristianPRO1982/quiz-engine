@@ -113,7 +113,7 @@ La barre supérieure utilise une grille CSS responsive. Le centre peut se rédui
 
 Le menu joueur donne accès aux réglages de la participation. Le menu de navigation générale de la session se trouve sur l’écran de contrôle. Les boutons de la barre ont un libellé accessible et les commandes qui ouvrent un panneau exposent leur état ouvert ou fermé.
 
-Le moteur fournit les éléments communs et les panneaux par défaut. Les plugins restent responsables des vues qu’ils fournissent. Les règles de rendu et de remplacement figurent dans le [contrat des panneaux](contracts/plugin-engine_publish_panel.md).
+Le moteur fournit les éléments communs et les vues par défaut. Les plugins restent responsables des vues qu’ils fournissent. Les règles de rendu et de remplacement figurent dans le [contrat des panneaux](contracts/plugin-engine_publish_panel.md).
 
 ### Navigation commune
 
@@ -126,3 +126,7 @@ Le thème initial est défini par `[site] default_theme` dans `config.ini` et va
 La page Jeux affiche 50 résultats au maximum par page. Le champ de recherche couvre le titre et la description. Le tri mémorisé par le navigateur propose les likes décroissants puis le titre alphabétique, ou le titre alphabétique puis les likes décroissants. Les filtres passent sur plusieurs lignes si nécessaire. Un visiteur ouvre Tous. Un membre arrive sur Favoris et peut choisir Tous ou un groupe dont il fait partie.
 
 La page Jeux regroupe le catalogue et l’éditeur. Les formulaires de connexion, d’inscription et de profil se trouvent sur la page Compte. L’accueil des modérateurs affiche un encadré sur toute la largeur avec les indicateurs et les actions de modération. La page Groupes réunit les groupes du membre et leurs actions de gestion.
+
+## Confidentialité, partage et validation éditoriale
+
+La vue d’ensemble du jeu indique sa confidentialité et sa validation éditoriale à côté de son état technique. La consultation est possible en lecture seule. La zone « Droits et propriété » affiche les commandes autorisées et le type de destinataire correspondant à la propriété du jeu. Le transfert annonce les droits supprimés définitivement avant la demande et avertit à nouveau le destinataire avant l’acceptation. La suppression du jeu demande une confirmation qui explique ses effets. Les [règles et permissions](VISION.md#propriété-et-modification-des-jeux) sont appliquées côté serveur.

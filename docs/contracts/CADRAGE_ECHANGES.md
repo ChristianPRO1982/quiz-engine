@@ -30,8 +30,8 @@ sequenceDiagram
     Animateur->>Moteur: Lancer la session
     Moteur->>Plugin: Initialiser l’étape avec le contexte autorisé
     Plugin-->>Moteur: Fournir les templates initiaux disponibles et les données de rendu
-    Moteur-->>Animateur: Afficher le panneau de contrôle
-    Moteur-->>Participant: Afficher le panneau joueur
+    Moteur-->>Animateur: Afficher la vue de contrôle
+    Moteur-->>Participant: Afficher la vue joueur
     loop Pour chaque panneau interactif
         Participant->>Moteur: Envoyer une tentative
         Moteur-->>Participant: Confirmer la réception ou signaler un refus
@@ -54,7 +54,7 @@ Le moteur achemine également les actions autorisées de l’animateur. Les joue
 
 ## Réponses tardives des plugins
 
-Si une réponse d’un plugin arrive après que le moteur est passé à une autre étape de session, le moteur l’ignore. Le rattachement et l’identification des échanges nécessaires à cette vérification restent à définir dans les contrats techniques.
+Le moteur applique la réponse d’un plugin uniquement si la demande correspondante est encore valable. Chaque échange est identifiable et rattaché à sa session, à son étape et, le cas échéant, à l’occurrence du panneau. Un dépassement de délai peut laisser la demande valable selon le contrat concerné. Si la session change de panneau ou d’étape, ou si une relance remplace la demande, le moteur ignore les réponses rendues obsolètes pour éviter qu’elles modifient une vue, déclenchent une transition ou altèrent des résultats. Le format des identifiants et les règles de concurrence restent à définir dans les contrats techniques.
 
 ## Jeu et session
 
@@ -62,7 +62,7 @@ Au lancement, la session utilise une copie figée du jeu sauvegardé, comprenant
 
 ## Panneaux et commande suivante
 
-Le plugin définit le nombre et l'ordre de ses panneaux ainsi que leurs vues animateur et joueur. Une question peut par exemple proposer un accueil, un panneau de réponse chronométré puis un panneau de fin affichant les scores ; d'autres activités peuvent avoir plus ou moins de panneaux.
+Le plugin définit le nombre et l'ordre de ses panneaux ainsi que leurs vues principale, de contrôle et joueur. Une question peut par exemple proposer un accueil, un panneau de réponse chronométré puis un panneau de fin affichant les scores ; d'autres activités peuvent avoir plus ou moins de panneaux.
 
 Lorsque l’animateur demande « suivant », le moteur transmet la demande au plugin. Le plugin indique le panneau à afficher ou signale qu’il n’a plus de panneau. Le moteur vérifie et effectue la transition ; lorsque le plugin n’a plus de panneau, il passe à l’étape de session suivante. Le plugin définit le parcours de son activité sans modifier directement l’état de la session.
 
@@ -85,7 +85,7 @@ Le moteur [demande le panneau suivant](engine-plugin_next_panel.md#échange) au 
 
 ## Suivi par l'animateur
 
-Le moteur fournit une partie générale stable du suivi, indépendante des panneaux des plugins, avec les données universelles de la session, notamment la liste des joueurs en jeu et des joueurs retirés, ainsi que les notes totales et les scores totaux selon les règles de visibilité. Lorsque les scores sont masqués pour les participants, l’animateur peut les voir dans son panneau de contrôle, sauf si le jeu impose leur masquage. Dans ce cas, l’examinateur n’y a pas accès non plus. Les joueurs retirés et leurs données restent disponibles jusqu’à la fin de la session ; leur présentation reste à concevoir. Les joueurs bannis sont supprimés et ne sont plus comptabilisés. Aucun suivi périodique de l’état de connexion n’est imposé. Une partie variable présente les éléments propres au panneau ; ses interfaces doivent être aussi uniformes que possible pour préserver la fluidité de l’expérience. Pour chaque panneau, le plugin indique les éléments supplémentaires à afficher : le moteur sait présenter les données universelles demandées et intègre le HTML du plugin pour les réponses dont le contenu lui est opaque. Le suivi porte sur le panneau de l'étape en cours ; il ne permet pas de consulter les réponses des étapes précédentes.
+Le moteur fournit une partie générale stable du suivi, indépendante des panneaux des plugins, avec les données universelles de la session, notamment la liste des joueurs en jeu et des joueurs retirés, ainsi que les notes totales et les scores totaux selon les [paramètres de score du jeu et de la session](../VISION.md#paramètres-de-score-du-jeu-et-de-la-session). Lorsque les scores sont masqués pour les participants, l’animateur peut les voir dans sa vue de contrôle, sauf si le jeu impose leur masquage. Dans ce cas, l’examinateur n’y a pas accès non plus. En mode « note seule obligatoire », le suivi affiche uniquement les notes. Les joueurs retirés et leurs données restent disponibles jusqu’à la fin de la session ; leur présentation reste à concevoir. Les joueurs bannis sont supprimés et ne sont plus comptabilisés. Aucun suivi périodique de l’état de connexion n’est imposé. Une partie variable présente les éléments propres au panneau ; ses interfaces doivent être aussi uniformes que possible pour préserver la fluidité de l’expérience. Pour chaque panneau, le plugin indique les éléments supplémentaires à afficher : le moteur sait présenter les données universelles demandées et intègre le HTML du plugin pour les réponses dont le contenu lui est opaque. Le suivi porte sur le panneau de l'étape en cours ; il ne permet pas de consulter les réponses des étapes précédentes.
 
 Exemple de QCM : sur le panneau d'attente, le suivi montre les scores généraux si le plugin ne demande rien d'autre ; sur le panneau de réponse, le plugin peut demander au moteur d’afficher le nombre de joueurs ayant répondu sur le nombre attendu ; le chronomètre reste visible sur l’écran principal ; sur le panneau de fin, il peut fournir le HTML des réponses reçues. Sans panneau de fin, ces réponses ne sont pas affichées après le panneau de réponse. Le contenu dépend des consignes du plugin ; un plugin mal développé peut proposer un affichage inadapté. Les permissions restent appliquées par le moteur.
 

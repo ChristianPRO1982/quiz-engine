@@ -27,6 +27,7 @@ from quiz_engine.preparation.models import (
     GameFavorite,
     GameGroupGrant,
     GameStage,
+    GameTransferRequest,
     Group,
     GroupMembership,
     LocalAccess,
@@ -134,6 +135,33 @@ class GameInput(BaseModel):
 class GameCreation(GameInput):
     owner_group_id: Annotated[int, Field(gt=0)] | None = None
     is_public: bool = True
+
+
+class GameGovernance(BaseModel):
+    is_public: bool | None = None
+    editorially_validated: bool | None = None
+
+
+class GameTransfer(BaseModel):
+    username: Text | None = None
+    group_name: Text | None = None
+
+
+class TransferShare(BaseModel):
+    kind: Literal["person", "group"]
+    principal_id: str
+    name: str
+    permission: Literal["read", "contribute"]
+
+
+class TransferImpact(BaseModel):
+    account_id: UUID | None
+    group_id: int | None
+    shares: list[TransferShare]
+
+
+class GameTransferSubmission(GameTransfer):
+    confirmed_impact: TransferImpact | None = None
 
 
 class GameSettings(GameInput):
@@ -259,9 +287,20 @@ def game_data(
     return {
         "id": game.id,
         "title": game.title,
+        "is_public": game.is_public,
+        "editorially_validated": game.editorially_validated,
+        "owner_group_id": game.owner_group_id,
         "settings": {key: getattr(game, key) for key in GameSettings.model_fields},
         "state": service.game_readiness(game, catalog, registry),
-        "stages": [stage_data(stage) for stage in game.stages],
+        "stages": [
+            {
+                **stage_data(stage),
+                "plugin_name": registry.declarations[stage.plugin_id].name
+                if stage.plugin_id in registry.declarations
+                else stage.plugin_id,
+            }
+            for stage in game.stages
+        ],
         "misplaced_final_stages": service.misplaced_final_stages(game, registry),
     }
 
@@ -344,11 +383,29 @@ def new_game(data: GameCreation, request: Request, actor: Actor, db: Database) -
 
 
 @router.get("/games/{game_id}")
-def read_game(game_id: UUID, request: Request, actor: Actor, db: Database) -> dict:
-    game = service.game_for_actor(db, game_id, actor.account_id)
+def read_game(
+    game_id: UUID, request: Request, actor: OptionalActor, db: Database
+) -> dict:
+    actor_id = actor.account_id if actor else None
+    game = service.game_for_actor(db, game_id, actor_id)
+    permissions = service.game_permissions(db, game, actor_id)
+    if game.owner_group_id is not None:
+        owner_name = db.scalar(
+            select(Group.name).where(Group.group_id == game.owner_group_id)
+        )
+    else:
+        owner_name = db.scalar(
+            select(AccountProfile.username).where(
+                AccountProfile.account_id == game.owner_id
+            )
+        )
     return {
         **game_data(game, plugin_catalog(db), request.app.state.preparation_registry),
-        "owner": service.manages_game(db, game, actor.account_id),
+        "owner": permissions.administer,
+        "owner_name": owner_name,
+        "can_edit": permissions.write,
+        "can_share_individually": game.owner_id is not None
+        and (permissions.administer or permissions.moderate),
         "session_labels": list(request.app.state.session_labels),
     }
 
@@ -382,9 +439,22 @@ def validate_plugin(
 
 @router.post("/games/{game_id}/plugins/describe")
 def describe(
-    game_id: UUID, data: StageInput, request: Request, actor: Actor, db: Database
+    game_id: UUID,
+    data: StageInput,
+    request: Request,
+    actor: OptionalActor,
+    db: Database,
 ) -> dict:
-    game = service.game_for_actor(db, game_id, actor.account_id)
+    game = service.game_for_actor(db, game_id, actor.account_id if actor else None)
+    can_describe = (
+        actor is not None and service.game_permissions(db, game, actor.account_id).write
+    )
+    if not can_describe and not any(
+        stage.plugin_id == data.plugin_id
+        and stage.configuration["values"] == data.values
+        for stage in game.stages
+    ):
+        raise HTTPException(403, "access_denied")
     registry = request.app.state.preparation_registry
     plugin = registry.plugins.get(data.plugin_id)
     row = db.get(PluginCatalog, data.plugin_id)
@@ -719,7 +789,12 @@ def game_owner(game_id: UUID, actor: AccountProfile, db: Session) -> Game:
 
 @router.put("/games/{game_id}/contributors")
 def contributor(
-    game_id: UUID, data: dict[str, Text], enabled: bool, actor: Actor, db: Database
+    game_id: UUID,
+    data: dict[str, Text],
+    enabled: bool,
+    actor: Actor,
+    db: Database,
+    permission: Literal["read", "contribute"] = "contribute",
 ) -> None:
     if not is_moderator(db, actor):
         game_owner(game_id, actor, db)
@@ -727,27 +802,260 @@ def contributor(
     if target is None:
         raise HTTPException(404, "not_found")
     service.set_contributor(
-        db, game_id, actor.account_id, target.account_id, enabled=enabled
+        db,
+        game_id,
+        actor.account_id,
+        target.account_id,
+        enabled=enabled,
+        permission=permission,
     )
     db.commit()
 
 
-@router.post("/games/{game_id}/transfer")
-def transfer(game_id: UUID, data: dict[str, Text], actor: Actor, db: Database) -> None:
+@router.get("/games/{game_id}/sharing")
+def game_sharing(game_id: UUID, actor: Actor, db: Database) -> dict:
+    game = service.game_for_actor(db, game_id, actor.account_id)
+    permissions = service.game_permissions(db, game, actor.account_id)
+    if not permissions.administer and not (permissions.moderate and game.owner_id):
+        raise HTTPException(403, "access_denied")
+    people = db.execute(
+        select(AccountProfile.username, GameContributor.permission)
+        .join(GameContributor, GameContributor.account_id == AccountProfile.account_id)
+        .where(GameContributor.game_id == game.id)
+        .order_by(AccountProfile.username)
+    )
+    groups = db.execute(
+        select(Group.name, GameGroupGrant.permission)
+        .join(GameGroupGrant, Group.group_id == GameGroupGrant.group_id)
+        .where(GameGroupGrant.game_id == game.id)
+        .order_by(Group.name)
+    )
+    return {
+        "people": [dict(row) for row in people.mappings()],
+        "groups": [dict(row) for row in groups.mappings()]
+        if permissions.administer
+        else [],
+    }
+
+
+@router.patch("/games/{game_id}/governance", status_code=204)
+def govern_game(
+    game_id: UUID, data: GameGovernance, actor: Actor, db: Database
+) -> None:
     game = game_owner(game_id, actor, db)
-    target = accounts.find_local_account(db, data.get("username", ""))
+    for key, value in data.model_dump(exclude_none=True).items():
+        setattr(game, key, value)
+    db.commit()
+
+
+@router.delete("/games/{game_id}", status_code=204)
+def delete_game(game_id: UUID, actor: Actor, db: Database) -> None:
+    db.delete(game_owner(game_id, actor, db))
+    db.commit()
+
+
+def transfer_impact(
+    db: Session, game: Game, account_id: UUID | None, group_id: int | None
+) -> tuple[TransferImpact, list[GameContributor | GameGroupGrant]]:
+    changes_owner_type = (game.owner_group_id is None) != (group_id is None)
+    people = (
+        select(GameContributor, AccountProfile.username)
+        .outerjoin(
+            AccountProfile, AccountProfile.account_id == GameContributor.account_id
+        )
+        .where(GameContributor.game_id == game.id)
+        .order_by(GameContributor.account_id)
+    )
+    groups = (
+        select(GameGroupGrant, Group.name)
+        .join(Group, Group.group_id == GameGroupGrant.group_id)
+        .where(GameGroupGrant.game_id == game.id)
+        .order_by(GameGroupGrant.group_id)
+    )
+    if not changes_owner_type:
+        people = people.where(GameContributor.account_id == account_id)
+        groups = groups.where(GameGroupGrant.group_id == group_id)
+    shares = []
+    grants: list[GameContributor | GameGroupGrant] = []
+    for grant, name in db.execute(people):
+        grants.append(grant)
+        shares.append(
+            TransferShare(
+                kind="person",
+                principal_id=str(grant.account_id),
+                name=name or str(grant.account_id),
+                permission=grant.permission,
+            )
+        )
+    for grant, name in db.execute(groups):
+        grants.append(grant)
+        shares.append(
+            TransferShare(
+                kind="group",
+                principal_id=str(grant.group_id),
+                name=name,
+                permission=grant.permission,
+            )
+        )
+    return TransferImpact(
+        account_id=account_id, group_id=group_id, shares=shares
+    ), grants
+
+
+def transfer_destination(
+    db: Session, game: Game, data: GameTransfer
+) -> tuple[UUID | None, int | None]:
+    if (data.username is None) == (data.group_name is None):
+        raise HTTPException(422, "invalid_values")
+    if data.group_name is not None:
+        group_id = group_id_by_name(db, data.group_name)
+        if group_id == game.owner_group_id:
+            raise HTTPException(422, "invalid_values")
+        return None, group_id
+    target = accounts.find_local_account(db, data.username)
     if target is None or not target.enabled:
         raise HTTPException(404, "not_found")
     if target.account_id == game.owner_id:
         raise HTTPException(422, "invalid_values")
-    existing = db.get(GameContributor, (game_id, target.account_id))
-    if existing is not None:
-        db.delete(existing)
-    existing_lock = db.get(GameEditLock, game_id, with_for_update=True)
-    if existing_lock is not None:
-        db.delete(existing_lock)
-    game.owner_id = target.account_id
-    game.owner_group_id = None
+    return target.account_id, None
+
+
+@router.post("/games/{game_id}/transfer/preview")
+def preview_transfer(
+    game_id: UUID, data: GameTransfer, actor: Actor, db: Database
+) -> TransferImpact:
+    game = game_owner(game_id, actor, db)
+    account_id, group_id = transfer_destination(db, game, data)
+    impact, _ = transfer_impact(db, game, account_id, group_id)
+    return impact
+
+
+@router.post("/games/{game_id}/transfer", status_code=202)
+def transfer(
+    game_id: UUID, data: GameTransferSubmission, actor: Actor, db: Database
+) -> dict:
+    game = game_owner(game_id, actor, db)
+    if db.get(GameTransferRequest, game_id) is not None:
+        raise HTTPException(409, "transfer_pending")
+    account_id, group_id = transfer_destination(db, game, data)
+    impact, _ = transfer_impact(db, game, account_id, group_id)
+    if data.confirmed_impact != impact and (
+        data.confirmed_impact is not None or impact.shares
+    ):
+        raise HTTPException(409, "transfer_review_required")
+    pending = GameTransferRequest(
+        game_id=game_id,
+        target_account_id=account_id,
+        target_group_id=group_id,
+        shares_to_remove=[
+            share.model_dump(exclude={"name"}) for share in impact.shares
+        ],
+    )
+    db.add(pending)
+    db.flush()
+    payload = {"id": pending.id}
+    db.commit()
+    return payload
+
+
+@router.get("/transfers")
+def pending_transfers(actor: Actor, db: Database) -> list[dict]:
+    admin_groups = set(
+        db.scalars(
+            select(GroupMembership.group_id).where(
+                GroupMembership.member_id == actor.account_id,
+                GroupMembership.is_group_admin.is_(True),
+            )
+        )
+    )
+    statement = (
+        select(GameTransferRequest, Game, AccountProfile.username, Group.name)
+        .join(Game, Game.id == GameTransferRequest.game_id)
+        .outerjoin(
+            AccountProfile,
+            AccountProfile.account_id == GameTransferRequest.target_account_id,
+        )
+        .outerjoin(Group, Group.group_id == GameTransferRequest.target_group_id)
+        .where(
+            or_(
+                Game.owner_id == actor.account_id,
+                Game.owner_group_id.in_(admin_groups),
+                GameTransferRequest.target_account_id == actor.account_id,
+                GameTransferRequest.target_group_id.in_(admin_groups),
+            )
+        )
+        .order_by(Game.title, Game.id)
+    )
+    return [
+        {
+            "id": pending.id,
+            "game_id": game.id,
+            "title": game.title,
+            "recipient": username if username is not None else group_name,
+            "shares_to_remove": len(pending.shares_to_remove),
+            "can_cancel": game.owner_id == actor.account_id
+            or game.owner_group_id in admin_groups,
+            "can_accept": pending.target_account_id == actor.account_id
+            or pending.target_group_id in admin_groups,
+        }
+        for pending, game, username, group_name in db.execute(statement)
+    ]
+
+
+def pending_transfer(
+    db: Session, game_id: UUID, transfer_id: UUID
+) -> GameTransferRequest:
+    pending = db.get(GameTransferRequest, game_id, with_for_update=True)
+    if pending is None or pending.id != transfer_id:
+        raise HTTPException(404, "not_found")
+    return pending
+
+
+@router.delete("/games/{game_id}/transfer/{transfer_id}", status_code=204)
+def cancel_transfer(
+    game_id: UUID, transfer_id: UUID, actor: Actor, db: Database
+) -> None:
+    game_owner(game_id, actor, db)
+    db.delete(pending_transfer(db, game_id, transfer_id))
+    db.commit()
+
+
+@router.post("/games/{game_id}/transfer/{transfer_id}/accept", status_code=204)
+def accept_transfer(
+    game_id: UUID,
+    transfer_id: UUID,
+    actor: Actor,
+    db: Database,
+    confirm_removals: bool = False,
+) -> None:
+    game = db.get(Game, game_id, with_for_update=True)
+    if game is None:
+        raise HTTPException(404, "not_found")
+    pending = pending_transfer(db, game_id, transfer_id)
+    if pending.target_account_id != actor.account_id:
+        member = (
+            db.get(GroupMembership, (pending.target_group_id, actor.account_id))
+            if pending.target_group_id is not None
+            else None
+        )
+        if member is None or not member.is_group_admin:
+            raise HTTPException(403, "access_denied")
+    impact, grants = transfer_impact(
+        db, game, pending.target_account_id, pending.target_group_id
+    )
+    current_shares = [share.model_dump(exclude={"name"}) for share in impact.shares]
+    if current_shares != pending.shares_to_remove:
+        raise HTTPException(409, "transfer_sharing_changed")
+    if grants and not confirm_removals:
+        raise HTTPException(409, "transfer_review_required")
+    for grant in grants:
+        db.delete(grant)
+    lock = db.get(GameEditLock, game_id)
+    if lock is not None:
+        db.delete(lock)
+    game.owner_id = pending.target_account_id
+    game.owner_group_id = pending.target_group_id
+    db.delete(pending)
     db.commit()
 
 
@@ -759,32 +1067,67 @@ def group_access(
     actor: Actor,
     db: Database,
 ) -> None:
-    game_owner(game_id, actor, db)
-    member = db.get(GroupMembership, (group_id, actor.account_id))
+    game = game_owner(game_id, actor, db)
+    apply_group_access(db, game, group_id, permission)
+    db.commit()
+
+
+class GroupSharing(BaseModel):
+    name: Text
+    permission: Literal["read", "contribute", "none"]
+
+
+@router.put("/games/{game_id}/group-sharing")
+def group_access_by_name(
+    game_id: UUID, data: GroupSharing, actor: Actor, db: Database
+) -> None:
+    game = game_owner(game_id, actor, db)
+    if game.owner_group_id is None and data.permission != "none":
+        raise HTTPException(422, "invalid_values")
+    group_id = group_id_by_name(db, data.name)
+    apply_group_access(db, game, group_id, data.permission)
+    db.commit()
+
+
+def group_id_by_name(db: Session, name: str) -> int:
+    group_id = db.scalar(
+        select(Group.group_id).where(func.lower(Group.name) == func.lower(name.strip()))
+    )
+    if group_id is None:
+        raise HTTPException(404, "not_found")
+    return group_id
+
+
+def apply_group_access(db: Session, game: Game, group_id: int, permission: str) -> None:
+    game_id = game.id
     grant = db.get(GameGroupGrant, (game_id, group_id))
     if permission == "none":
         if grant is not None:
             db.delete(grant)
-    elif member is None:
-        raise HTTPException(403, "access_denied")
+    elif game.owner_group_id is None or game.owner_group_id == group_id:
+        raise HTTPException(422, "invalid_values")
+    elif db.get(Group, group_id) is None:
+        raise HTTPException(404, "not_found")
     elif grant is None:
         db.add(
             GameGroupGrant(game_id=game_id, group_id=group_id, permission=permission)
         )
     else:
         grant.permission = permission
-    db.commit()
 
 
 @router.get("/groups")
 def groups(actor: Actor, db: Database) -> list[dict]:
-    rows = db.scalars(
-        select(Group)
+    rows = db.execute(
+        select(Group, GroupMembership.is_group_admin)
         .join(GroupMembership)
         .where(GroupMembership.member_id == actor.account_id)
         .order_by(func.lower(Group.name), Group.group_id)
     )
-    return [{"id": group.group_id, "name": group.name} for group in rows]
+    return [
+        {"id": group.group_id, "name": group.name, "administer": admin}
+        for group, admin in rows
+    ]
 
 
 @router.post("/groups", status_code=201)
@@ -812,8 +1155,14 @@ def create_group(data: dict[str, Text], actor: Actor, db: Database) -> dict:
 
 @router.put("/groups/{group_id}/members")
 def group_member(
-    group_id: int, data: dict[str, Text], enabled: bool, actor: Actor, db: Database
+    group_id: int,
+    data: dict[str, Text],
+    enabled: bool,
+    actor: Actor,
+    db: Database,
+    administer: bool | None = None,
 ) -> None:
+    db.get(Group, group_id, with_for_update=True)
     member = db.get(GroupMembership, (group_id, actor.account_id))
     if member is None or not member.is_group_admin:
         raise HTTPException(403, "access_denied")
@@ -823,7 +1172,11 @@ def group_member(
     if target.account_id == actor.account_id:
         raise HTTPException(422, "invalid_values")
     existing = db.get(GroupMembership, (group_id, target.account_id))
-    if enabled and existing is None:
+    if administer is not None:
+        if not enabled or existing is None:
+            raise HTTPException(422, "invalid_values")
+        existing.is_group_admin = administer
+    elif enabled and existing is None:
         db.add(GroupMembership(group_id=group_id, member_id=target.account_id))
     elif not enabled and existing is not None:
         db.delete(existing)

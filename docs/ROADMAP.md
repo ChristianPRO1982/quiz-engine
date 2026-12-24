@@ -39,7 +39,7 @@ Concevoir la plus grande partie du modèle conceptuel et relationnel avant de d�
 
 La [charte graphique](CHARTE_GRAPHIQUE.md) rassemble les choix de l’interview.
 
-Définir, avant le développement du moteur de préparation, la charte graphique, les composants réutilisables et les templates génériques nécessaires aux interfaces. Leurs choix seront traités dans d’autres interviews. Prévoir les besoins des panneaux principal, de contrôle et joueur, tout en laissant aux plugins la responsabilité de leurs panneaux et de leurs vues.
+Définir, avant le développement du moteur de préparation, la charte graphique, les composants réutilisables et les templates génériques nécessaires aux interfaces. Prévoir les besoins des vues principale, de contrôle et joueur. Les plugins restent responsables de leurs panneaux de jeu et des vues associées.
 
 **Validation**
 
@@ -52,6 +52,8 @@ Construire le socle technique et la préparation d’un jeu. Le moteur permet de
 **Travail à réaliser**
 
 Cette étape construit un moteur sans plugin livré et valide uniquement le mode autonome, avec comptes et groupes locaux. L’intégration des identités externes et des groupes partagés de cARThographie sera traitée ultérieurement. Les tests peuvent utiliser des doublures pour vérifier les contrats. Le premier plugin slide reste prévu à l’étape 3. Les cases cochées au niveau du service signalent le code présent dans le nouveau socle. Les vérifications PostgreSQL et les parcours via la nouvelle interface sont suivis séparément.
+
+Le prochain parcours de référence va de la configuration de la slide à la clôture d’une session aux étapes 3 à 6. Les évolutions des comptes, des groupes et de la présentation sont priorisées selon les besoins du mode autonome et de ce parcours.
 
 - [x] Retirer l’application historique et le prototype. Créer un point d’entrée FastAPI et un accueil Jinja2 propres à la refonte.
 - [x] Raccorder les services de préparation et de comptes à une nouvelle API et mettre en place les premiers écrans du parcours autonome.
@@ -69,6 +71,7 @@ Cette étape construit un moteur sans plugin livré et valide uniquement le mode
 - [x] Créer un compte autonome et vérifier ses identifiants avec Argon2 au niveau du service ; conserver les compteurs d’erreurs et les pauses.
 - [x] Prévoir la récupération par question secrète, la demande d’aide, le déblocage par un modérateur et le mot de passe provisoire au niveau du service.
 - [x] Traiter en mode autonome l’expiration des mots de passe provisoires, la suppression des comptes restés bloqués et l’expiration des traces de modération, au démarrage puis périodiquement.
+- [ ] Arbitrer le lien entre blocage de sécurité et suppression automatique après 62 jours, puisqu’un tiers peut provoquer un blocage et entraîner la perte des jeux du compte et de leurs sessions. Examiner une décision de suppression distincte du blocage ou des protections contre cet abus, puis adapter et vérifier le parcours retenu.
 - [x] Relier les points d’accès de préparation à l’identité authentifiée et refuser les comptes locaux désactivés, bloqués ou dont la session a été invalidée.
 - [x] Raccorder le profil, la question secrète et la suppression du compte à l’API et aux formulaires.
 - [ ] Terminer les parcours de profil, de modification des informations et de la question secrète, et de suppression volontaire du compte avec confirmation.
@@ -78,14 +81,14 @@ Cette étape construit un moteur sans plugin livré et valide uniquement le mode
 **Jeux, droits et étapes**
 
 - [x] Créer un jeu et lister ceux accessibles à un compte dans le service, selon la propriété et les droits individuels ou de groupe.
-- [x] Attribuer et révoquer un droit individuel de contribution au niveau du service pour le propriétaire ou un modérateur.
+- [x] Vérifier les partages individuels et collectifs en lecture seule et en modification, les restrictions de chaque type de propriétaire et les prérogatives des modérateurs conformément à la [matrice des droits](VISION.md#propriété-et-modification-des-jeux).
 - [x] Enregistrer, recharger, réordonner et supprimer des étapes dans le service, avec contrôle des droits et du verrou.
 - [x] Calculer dans le service un état de jeu à partir de la disponibilité des plugins et de la vérification des étapes.
 - [x] Construire les réglages du jeu, dont la visibilité du score, le mode de note, le libellé de session et les permissions de conservation et d’envoi. Signaler une restitution finale placée avant une autre étape.
 - [ ] Finaliser la vue d’ensemble du jeu selon la charte.
 - [x] Mettre en place le catalogue paginé avec recherche, tri mémorisé et filtres Tous, Favoris et groupes.
-- [ ] Raccorder le recueil des likes à la fin des sessions.
-- [x] Raccorder la gestion des contributeurs et des droits de groupe aux interfaces, ainsi que les parcours de propriété et de transfert prévus.
+- [x] Vérifier les parcours de confidentialité, de partage, de validation éditoriale et de suppression dans le navigateur, ainsi que l’évolution d’une base existante avec ses partages.
+- [x] Vérifier la demande de transfert sans échéance, l’avertissement sur les droits supprimés définitivement et leur suppression uniquement à l’acceptation. Vérifier la conservation des droits en attente et après annulation.
 - [ ] Finaliser l’éditeur selon la charte : navigation, affichage des états et erreurs, champs canoniques et conditionnels, verrou configurable et indication de son expiration.
 - [x] Ajouter le choix entre sauvegarde automatique et explicite, conserver cette préférence dans le navigateur et protéger les modifications non sauvegardées.
 - [x] Vérifier dans le navigateur le parcours en mode autonome : se connecter avec un compte local, créer un jeu, configurer une étape avec une doublure de plugin réservée aux tests, sauvegarder le jeu puis le rouvrir et retrouver la configuration enregistrée.
@@ -97,7 +100,7 @@ Cette étape construit un moteur sans plugin livré et valide uniquement le mode
 - [x] Marquer les étapes pour vérification lorsqu’une version de plugin change et préserver la configuration enregistrée si une correction proposée échoue.
 - [x] Exposer à l’éditeur les déclarations, les descriptions de configuration et les erreurs de vérification des plugins.
 - [x] Permettre à un modérateur de valider ou dévalider un plugin et de consulter ou relancer les vérifications des jeux concernés.
-- [x] Appliquer les délais de réponse configurables et gérer les plugins indisponibles ou dévalidés conformément aux contrats, tout en permettant la sauvegarde prévue.
+- [x] Appliquer les délais de réponse configurables lors de la vérification et de la correction et gérer les plugins indisponibles ou dévalidés, tout en permettant la sauvegarde prévue.
 - [ ] Vérifier les options canoniques, les valeurs par défaut et les sources de choix avec les familles et modes de jeu prévus.
 
 **Interfaces et traductions**
@@ -114,20 +117,27 @@ Cette étape construit un moteur sans plugin livré et valide uniquement le mode
 - [ ] Rendre traduisibles tous les textes des interfaces de préparation, y compris les messages, erreurs et textes fournis par les plugins, et compiler leurs catalogues pour l’exécution.
 - [ ] Finaliser les composants et templates selon la [charte graphique](CHARTE_GRAPHIQUE.md), puis vérifier les parcours, l’accessibilité et la reconnexion dans le navigateur.
 
+**Vérifications et maintenance**
+
+- [ ] Rétablir sur `rebuild/quiz-engine` les vérifications GitHub Actions avec Ruff, pytest et PostgreSQL, sans déclencher de publication ni de déploiement.
+
+Au fil des modifications de l’API et de l’éditeur, séparer les responsabilités par domaine lorsque la croissance de `quiz_engine/preparation/api.py` ou de `quiz_engine/static/js/preparation.js` gêne leur maintenance.
+
 **Validation**
 
 - [x] Un jeu et ses étapes configurées peuvent être enregistrés puis retrouvés.
 - [x] Le moteur utilise les capacités déclarées par les plugins sans intégrer de règles propres à une activité.
 - [x] Les migrations de la préparation fonctionnent sur PostgreSQL avec le schéma configuré et permettent de faire évoluer une base existante.
 - [ ] Les textes d’interface de la préparation sont traduisibles et les catalogues `.po` sont compilés pour l’exécution.
+- [ ] L’[identification d’un plugin](contracts/engine-plugin_identify.md#délai-didentification) qui ne répond pas échoue dans le délai configurable et bloque le démarrage du moteur avec un diagnostic. Vérifier ce cas avec une doublure avant de livrer la slide.
 
 ## 🚧 3. Développer le premier plugin
 
-Développer une slide comme premier plugin autonome, conforme aux contrats et utilisable dans le moteur de préparation. Elle fournit sa configuration, ses règles et ses panneaux. Il peut être développé et vérifié avant que le lancement d’une session soit disponible.
+Développer une slide comme premier plugin autonome, conforme aux contrats et utilisable dans le moteur de préparation. Elle fournit sa déclaration, ses champs de configuration, ses règles et les vues de ses panneaux de jeu. Sa préparation peut être vérifiée avant que le lancement d’une session soit disponible.
 
 **Validation**
 
-- [ ] Le moteur découvre le plugin et permet de configurer une étape de jeu.
+- [ ] Le moteur découvre et identifie la slide, affiche ses champs déclarés dans l’éditeur et permet de configurer une étape de jeu.
 - [ ] Les tests du plugin vérifient son comportement et ses échanges contractuels, indépendamment du lancement d’une session.
 
 ## 🚧 4. Déboguer la préparation et le plugin
@@ -136,12 +146,16 @@ Tester en profondeur l’intégration réelle du premier plugin dans le moteur, 
 
 **Validation**
 
-- [ ] Le jeu préparé reste cohérent après sauvegarde et rechargement.
+- [ ] Un jeu contenant une slide est sauvegardé puis rouvert avec la même configuration. Une configuration invalide, un plugin indisponible ou un changement de version est signalé selon les contrats de préparation.
 - [ ] Les défauts constatés dans le moteur, le plugin et leurs contrats sont corrigés avant la phase suivante.
 
 ### 🚧 Concevoir la coordination et la reprise des sessions
 
-Avant de développer le moteur de session, définir les mécanismes de coordination entre workers, de partage des données, d’acheminement des événements et de reprise après interruption, conformément à la stack technique. Préciser notamment la responsabilité d’un worker par session, l’indépendance des sessions et la pause puis la reprise du chronomètre. Prévoir leur vérification avec plusieurs sessions et workers.
+Avant de développer le moteur de session, définir les mécanismes de coordination, d’acheminement des événements et de reprise décrits dans la [stack technique](STACK_TECHNIQUE.md#indépendance-des-sessions-et-évolution-des-workers). Prévoir le premier déploiement avec un worker et la validation avec plusieurs workers.
+
+- [ ] Définir comment le moteur désigne le worker responsable d’une session, transmet les actions et les mises à jour quand les connexions sont réparties et empêche un ancien responsable d’appliquer un événement après une reprise.
+- [ ] Définir les données à persister pour restaurer le contexte de la session et du plugin actif, les participations, le panneau, les actions et les résultats provisoires. Préciser comment retrouver le temps restant du chronomètre et rétablir les vues lors de la reconnexion.
+- [ ] Formaliser en premier les objets et interfaces Python nécessaires à la slide en session. Couvrir l’initialisation, les vues, le panneau suivant et la fin d’étape. Préciser l’identification des échanges pour rejeter les réponses devenues obsolètes après une transition ou une relance.
 
 **Validation**
 
@@ -153,8 +167,10 @@ Construire le lancement d’une session à partir d’une copie figée du jeu sa
 
 **Validation**
 
-- [ ] Une session utilisant le premier plugin peut être animée avec des participants.
-- [ ] Les actions et mises à jour traversent les contrats, les vues reçoivent les données autorisées et la session atteint sa clôture.
+- [ ] Une session peut être lancée avec des participants à partir d’un jeu sauvegardé contenant une slide. Les vues apparaissent sur les écrans prévus et l’animateur peut avancer jusqu’à l’écran générique de fin de session.
+- [ ] Une personne peut rejoindre une session autorisée d’un jeu privé sans obtenir le droit de consulter le contenu de préparation.
+- [ ] Les actions et mises à jour traversent les contrats et les vues reçoivent les seules données autorisées.
+- [ ] Le moteur recueille les likes à la fin d’une session et applique la limite d’un like par joueur pour cette session.
 
 ## 🚧 6. Déboguer le moteur de session
 
@@ -163,7 +179,9 @@ Tester et corriger en profondeur le déroulement complet, notamment les arrivée
 **Validation**
 
 - [ ] Le moteur et le premier plugin fonctionnent ensemble sur un parcours complet.
-- [ ] Les tests des contrats, du moteur et du plugin passent, ainsi qu’un essai avec plusieurs connexions simultanées.
+- [ ] Deux sessions qui utilisent le même plugin avancent indépendamment lorsqu’une session rencontre une erreur, dépasse un délai ou saute une étape. Les réponses obsolètes sont ignorées et les résultats provisoires d’une étape sautée sont écartés.
+- [ ] Des connexions réparties entre plusieurs workers reçoivent des vues cohérentes. Après l’arrêt du worker responsable, la session reprend avec son panneau, ses données et le temps restant du chronomètre. Vérifier aussi la reprise après redémarrage avec un seul worker.
+- [ ] Les tests des contrats, du moteur et du plugin vérifient la déduplication et les confirmations après reconnexion, ainsi que l’arrêt anticipé, la marge de réception et la transition de secours du chronomètre. Utiliser des doublures pour les comportements absents de la slide.
 
 La base obtenue permet ensuite de développer d’autres plugins et d’éprouver leur autonomie. Les tests et corrections accompagnent chaque étape et les phases 4 et 6 consacrent un temps d’intégration et de débogage.
 
@@ -180,4 +198,6 @@ Définir et implémenter le format JSON versionné, l’export et l’import de 
 ## 🚧 Après la base du moteur
 
 - [ ] Développer un plugin Oui/Non après la slide afin d’éprouver les interactions et les réponses en direct.
-- [ ] Prévoir ensuite des bots pour tester le moteur en conditions live, avec plusieurs sessions simultanées et des réponses en rafale. Les scénarios et les seuils de performance restent à définir.
+- [ ] Tester avec des bots et des réponses en rafale. Commencer par 1 session de 20 joueurs, puis 5 sessions de 20 et enfin 10 sessions de 20, soit la cible haute. Mesurer les délais de confirmation, les actions perdues ou comptées plusieurs fois, la synchronisation des vues, les ressources et l’impact d’un plugin en erreur. Fixer les seuils d’acceptation avant la campagne. Un essai à 20 sessions de 20 joueurs pourra mesurer la marge disponible.
+- [ ] Avant de livrer l’intégration cARThographie, vérifier les modes de stockage partagés, les droits et cascades de suppression, ainsi que le parcours d’identité externe.
+- [ ] Avant d’activer le transport de contenu opaque entre plugins, préciser le recalcul des étapes dépendantes et le traitement des contenus agrégés pendant un recalcul après bannissement.

@@ -23,7 +23,12 @@
         <form id="group-members">
           <label>{{ _("Groupe") }} <select name="group"></select></label>
           <label>{{ _("Pseudo") }} <input name="username" maxlength="300" required></label>
-          <label>{{ _("Action") }} <select name="action"><option value="grant">{{ _("Ajouter") }}</option><option value="revoke">{{ _("Retirer") }}</option></select></label>
+          <label>{{ _("Action") }} <select name="action">
+            <option value="grant">{{ _("Ajouter") }}</option>
+            <option value="revoke">{{ _("Retirer") }}</option>
+            <option value="administer">{{ _("Donner les droits de gestion du groupe") }}</option>
+            <option value="remove-administer">{{ _("Retirer les droits de gestion du groupe") }}</option>
+          </select></label>
           <button>{{ _("Appliquer") }}</button>
         </form>
       </details>

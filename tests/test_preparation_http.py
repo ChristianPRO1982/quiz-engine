@@ -4,6 +4,7 @@ import asyncio
 import os
 import socket
 from argparse import Namespace
+from contextlib import AsyncExitStack
 from dataclasses import replace
 from threading import Thread
 from uuid import uuid4
@@ -125,7 +126,9 @@ def test_standalone_preparation_with_test_plugin(standalone_app):
             )
             assert response.status_code == 200, response.text
 
-            response = await client.post(path + "/games", json={"title": "Jeu de test"})
+            response = await client.post(
+                path + "/games", json={"title": "Jeu de test", "is_public": False}
+            )
             assert response.status_code == 201, response.text
             game_path = path + "/games/" + response.json()["id"]
             body = {"plugin_id": "example", "values": {"title": "Premier panneau"}}
@@ -141,7 +144,7 @@ def test_standalone_preparation_with_test_plugin(standalone_app):
             assert (await client.delete(game_path + "/lock")).status_code == 200
             assert (await client.post(path + "/logout")).status_code == 200
 
-            assert (await client.get(game_path)).status_code == 401
+            assert (await client.get(game_path)).status_code == 403
             assert (
                 await client.post(
                     path + "/login",
@@ -152,7 +155,7 @@ def test_standalone_preparation_with_test_plugin(standalone_app):
             assert reopened["stages"][0]["values"] == body["values"]
             with Session(engine) as db, db.begin():
                 db.get(AccountCredentials, account_id).auth_version += 1
-            assert (await client.get(game_path)).status_code == 401
+            assert (await client.get(game_path)).status_code == 403
 
             response = await client.post(
                 path + "/recover",
@@ -218,6 +221,12 @@ def test_standalone_preparation_with_test_plugin(standalone_app):
             ).status_code == 200
             assert (
                 await client.put(game_path + f"/groups/{group_id}?permission=read")
+            ).status_code == 422
+            assert (
+                await client.put(
+                    game_path + "/contributors?enabled=true&permission=read",
+                    json={"username": "sacha"},
+                )
             ).status_code == 200
             assert (await guest.get(game_path)).status_code == 200
             assert (await guest.post(game_path + "/lock")).status_code == 403
@@ -236,11 +245,237 @@ def test_standalone_preparation_with_test_plugin(standalone_app):
             assert (
                 await guest.post(game_path + "/stages", json=body)
             ).status_code == 403
-            assert (
-                await client.post(game_path + "/transfer", json={"username": "sacha"})
-            ).status_code == 200
+            transfer = await client.post(
+                game_path + "/transfer", json={"username": "sacha"}
+            )
+            assert transfer.status_code == 202
+            assert (await client.get(game_path)).json()["owner"] is True
+            accept = game_path + f"/transfer/{transfer.json()['id']}/accept"
+            assert (await client.post(accept)).status_code == 403
+            assert (await guest.post(accept)).status_code == 204
             assert (await guest.get(game_path)).json()["owner"] is True
             assert (await client.get(game_path)).json()["owner"] is False
+
+    asyncio.run(verify())
+
+
+def test_editorial_permissions_and_pending_transfers(standalone_app):
+    app, engine = standalone_app
+    api = "/api/preparation"
+
+    async def verify():
+        async with AsyncExitStack() as stack:
+
+            async def client_for(name=None):
+                client = await stack.enter_async_context(
+                    AsyncClient(
+                        transport=ASGITransport(app=app),
+                        base_url="https://test",
+                        headers={"X-Quiz-Request": "1"},
+                    )
+                )
+                if name is not None:
+                    credentials = {"password": "local-test-password"}
+                    registered = await client.post(
+                        api + "/accounts",
+                        json={
+                            **credentials,
+                            "username": name,
+                            "first_name": name,
+                            "last_name": "Test",
+                            "question_id": 1,
+                            "confirmed_question_id": 1,
+                            "answer": "test",
+                        },
+                    )
+                    assert registered.status_code == 201, registered.text
+                    assert (
+                        await client.post(
+                            api + "/login", json={**credentials, "identifier": name}
+                        )
+                    ).status_code == 200
+                return client
+
+            first = await client_for("first")
+            second = await client_for("second")
+            member = await client_for("member")
+            invited = await client_for("invited")
+            observer = await client_for("observer")
+            staff = await client_for("camille")
+            guest = await client_for()
+            moderator(engine)
+
+            group = (await first.post(api + "/groups", json={"name": "Owners"})).json()[
+                "id"
+            ]
+            read_group = (
+                await invited.post(api + "/groups", json={"name": "Readers"})
+            ).json()["id"]
+            write_group = (
+                await invited.post(api + "/groups", json={"name": "Editors"})
+            ).json()["id"]
+            for name in ("member", "second"):
+                assert (
+                    await first.put(
+                        api + f"/groups/{group}/members?enabled=true",
+                        json={"username": name},
+                    )
+                ).status_code == 200
+            assert (
+                await invited.put(
+                    api + f"/groups/{read_group}/members?enabled=true",
+                    json={"username": "observer"},
+                )
+            ).status_code == 200
+            assert (
+                await first.put(
+                    api + f"/groups/{group}/members?enabled=true&administer=true",
+                    json={"username": "second"},
+                )
+            ).status_code == 200
+
+            created = await member.post(
+                api + "/games", json={"title": "Collectif", "owner_group_id": group}
+            )
+            assert created.status_code == 201
+            game = api + "/games/" + created.json()["id"]
+            assert (await guest.get(game)).json()["can_edit"] is False
+            assert (await guest.post(game + "/lock")).status_code == 401
+            assert (
+                await member.patch(game + "/governance", json={"is_public": False})
+            ).status_code == 403
+            assert (
+                await second.patch(game + "/governance", json={"is_public": False})
+            ).status_code == 204
+            assert (await guest.get(game)).status_code == 403
+            assert (await member.get(game)).json()["can_edit"] is True
+            assert (await invited.get(game)).status_code == 403
+
+            assert (
+                await first.put(
+                    game + "/group-sharing",
+                    json={
+                        "name": "Readers",
+                        "permission": "read",
+                    },
+                )
+            ).status_code == 200
+            assert (await invited.get(game)).json()["can_edit"] is False
+            assert (await observer.get(game)).json()["can_edit"] is False
+            assert (
+                await second.put(game + f"/groups/{write_group}?permission=contribute")
+            ).status_code == 200
+            assert (await invited.get(game)).json()["can_edit"] is True
+            assert (await invited.post(game + "/lock")).status_code == 200
+            assert (
+                await invited.put(game + f"/groups/{read_group}?permission=none")
+            ).status_code == 403
+            assert (
+                await staff.put(game + f"/groups/{read_group}?permission=none")
+            ).status_code == 403
+
+            assert (
+                await first.patch(
+                    game + "/governance", json={"editorially_validated": True}
+                )
+            ).status_code == 204
+            for collaborator in (member, invited):
+                view = (await collaborator.get(game)).json()
+                assert (
+                    view["editorially_validated"]
+                    and not view["can_edit"]
+                    and not view["owner"]
+                )
+                assert (await collaborator.post(game + "/lock")).status_code == 403
+                assert (
+                    await collaborator.put(game + "/stage-order", json=[])
+                ).status_code == 403
+                assert (await collaborator.delete(game)).status_code == 403
+            for administrator in (first, second, staff):
+                assert (await administrator.get(game)).json()["can_edit"] is True
+            assert (await second.post(game + "/lock")).status_code == 200
+            assert (await second.delete(game + "/lock")).status_code == 200
+            assert (
+                await second.put(game + f"/groups/{read_group}?permission=none")
+            ).status_code == 200
+            assert (await observer.get(game)).status_code == 403
+            assert (
+                await first.patch(
+                    game + "/governance", json={"editorially_validated": False}
+                )
+            ).status_code == 204
+            assert (await invited.get(game)).json()["can_edit"] is True
+
+            created = await member.post(
+                api + "/games", json={"title": "Surprise", "is_public": False}
+            )
+            individual = api + "/games/" + created.json()["id"]
+            grant = individual + "/contributors"
+            assert (
+                await member.put(
+                    grant + "?enabled=true&permission=read",
+                    json={"username": "observer"},
+                )
+            ).status_code == 200
+            assert (await observer.get(individual)).json()["can_edit"] is False
+            transfer_path = individual + "/transfer"
+            target = {"group_name": "Owners"}
+
+            async def submit_transfer(permission):
+                preview = await member.post(transfer_path + "/preview", json=target)
+                assert preview.status_code == 200
+                impact = preview.json()
+                assert impact["group_id"] == group
+                assert len(impact["shares"]) == 1
+                assert impact["shares"][0]["name"] == "observer"
+                assert impact["shares"][0]["permission"] == permission
+                pending = await member.post(
+                    transfer_path, json={**target, "confirmed_impact": impact}
+                )
+                assert pending.status_code == 202
+                return transfer_path + "/" + pending.json()["id"]
+
+            assert (await member.post(transfer_path, json=target)).status_code == 409
+            pending_path = await submit_transfer("read")
+            assert (await member.get(individual)).json()["owner"] is True
+            assert (await observer.get(individual)).status_code == 200
+            assert (await first.get(individual)).status_code == 403
+            assert (await member.post(pending_path + "/accept")).status_code == 403
+            assert (await first.delete(pending_path)).status_code == 403
+            assert (await member.delete(pending_path)).status_code == 204
+            assert (await observer.get(individual)).status_code == 200
+
+            second_request = await submit_transfer("read")
+            assert (await first.post(pending_path + "/accept")).status_code == 404
+            accept = second_request + "/accept"
+            received = (await second.get(api + "/transfers")).json()[0]
+            assert received["can_accept"] and received["shares_to_remove"] == 1
+            assert (await second.post(accept)).status_code == 409
+
+            assert (
+                await member.put(grant + "?enabled=true", json={"username": "observer"})
+            ).status_code == 200
+            assert (
+                await second.post(accept + "?confirm_removals=true")
+            ).status_code == 409
+            assert (await observer.get(individual)).json()["can_edit"] is True
+            assert (await member.delete(second_request)).status_code == 204
+
+            third_request = await submit_transfer("contribute")
+            assert (await observer.get(individual)).json()["can_edit"] is True
+            assert (
+                await second.post(third_request + "/accept?confirm_removals=true")
+            ).status_code == 204
+            assert (await second.get(individual + "/sharing")).json()["people"] == []
+            view = (await member.get(individual)).json()
+            assert (
+                view["owner_group_id"] == group
+                and not view["owner"]
+                and not view["is_public"]
+            )
+            assert (await first.get(individual)).json()["owner"] is True
+            assert (await observer.get(individual)).status_code == 403
+            assert (await first.get(api + "/transfers")).json() == []
 
     asyncio.run(verify())
 
@@ -291,7 +526,12 @@ def test_standalone_preparation_in_browser(standalone_app):
                 login.locator("[name=identifier]").fill("camille")
                 login.get_by_role("button", name="Continuer").click()
                 login.locator("[name=password]").fill("local-test-password")
-                login.get_by_role("button", name="Se connecter").click()
+                with page.expect_response(
+                    lambda response: response.url.endswith("/api/preparation/login")
+                ) as login_response:
+                    login.get_by_role("button", name="Se connecter").click()
+                assert login_response.value.ok
+                page.locator("#rail-account").wait_for()
 
                 page.locator(".site-nav-rail").get_by_role(
                     "link", name="Accueil"
@@ -340,6 +580,96 @@ def test_standalone_preparation_in_browser(standalone_app):
                     page.locator("#fields input").input_value() == "Version automatique"
                 )
                 page.get_by_role("button", name="Retour aux jeux").click()
+                guest = browser.new_page(locale="fr-FR")
+                guest.goto(f"http://127.0.0.1:{port}/preparation")
+                guest.get_by_role(
+                    "button", name="Jeu du navigateur", exact=True
+                ).click()
+                guest.locator("#stage-list").get_by_role(
+                    "button", name="Example"
+                ).click()
+                assert (
+                    guest.locator("#fields input").input_value()
+                    == "Version automatique"
+                )
+                assert guest.locator("#fields input").is_disabled()
+                assert guest.locator("#contributors-panel").is_hidden()
+                guest.close()
+
+                page.get_by_role("button", name="Jeu du navigateur", exact=True).click()
+                page.get_by_text("Droits et propriété", exact=True).click()
+                page.locator("#game-governance select").select_option("false")
+                page.locator("#game-governance input[type=checkbox]").check()
+                page.locator("#game-governance button").click()
+                page.locator("#game-access").get_by_text(
+                    "Privé · Jeu validé"
+                ).wait_for()
+                registered_group = page.request.post(
+                    f"http://127.0.0.1:{port}/api/preparation/groups",
+                    headers={"X-Quiz-Request": "1"},
+                    data={"name": "Groupe navigateur"},
+                )
+                assert registered_group.status == 201
+                invited_account = page.request.post(
+                    f"http://127.0.0.1:{port}/api/preparation/accounts",
+                    headers={"X-Quiz-Request": "1"},
+                    data={
+                        "username": "lecteur",
+                        "first_name": "Lecteur",
+                        "last_name": "Test",
+                        "password": "local-test-password",
+                        "question_id": 1,
+                        "confirmed_question_id": 1,
+                        "answer": "test",
+                    },
+                )
+                assert invited_account.status == 201
+                page.locator("#contributors input").fill("lecteur")
+                page.locator("#contributors select").select_option("read")
+                page.locator("#contributors button").click()
+                page.locator("#existing-shares").get_by_text(
+                    "lecteur · Lecture seule"
+                ).wait_for()
+                page.locator("#game-transfer-group input").fill("Groupe navigateur")
+                page.locator("#game-transfer-group button").click()
+                page.locator("#message-text").get_by_text(
+                    "Personne · lecteur · Lecture seule", exact=False
+                ).wait_for()
+                page.locator("#message-confirm").click()
+                page.get_by_role("button", name="Accepter le transfert").click()
+                page.locator("#message-text").get_by_text(
+                    "Droits de partage supprimés définitivement à l’acceptation : 1",
+                    exact=False,
+                ).wait_for()
+                page.locator("#message-confirm").click()
+                page.get_by_text("Propriété transférée.", exact=True).wait_for()
+                assert page.get_by_role(
+                    "button", name="Accepter le transfert"
+                ).is_hidden()
+
+                partner = page.request.post(
+                    f"http://127.0.0.1:{port}/api/preparation/groups",
+                    headers={"X-Quiz-Request": "1"},
+                    data={"name": "Groupe partenaire"},
+                )
+                assert partner.status == 201
+                page.get_by_role("button", name="Jeu du navigateur", exact=True).click()
+                rights = page.locator("#contributors-panel")
+                rights.wait_for()
+                if rights.get_attribute("open") is None:
+                    rights.locator("summary").click()
+                sharing = page.locator("#group-access")
+                sharing.get_by_label("Nom du groupe").fill("Groupe partenaire")
+                sharing.get_by_label("Droit").select_option("contribute")
+                sharing.get_by_role("button").click()
+                share = page.locator("#existing-shares").get_by_role("listitem")
+                share.get_by_text("Groupe partenaire · Modification").wait_for()
+                share.get_by_role("button", name="Retirer le droit").click()
+                share.wait_for(state="detached")
+                page.get_by_role("button", name="Supprimer le jeu").click()
+                page.locator("#message-confirm").click()
+                page.get_by_text("Aucun jeu dans cette liste.").wait_for()
+
                 page.set_viewport_size({"width": 390, "height": 844})
                 page.locator("#menu-open").click()
                 page.locator("#navigation").get_by_role("link", name="Sessions").click()

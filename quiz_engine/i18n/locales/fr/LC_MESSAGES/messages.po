@@ -8,3 +8,101 @@ msgstr "La préparation des jeux est en cours de développement."
 
 msgid "Prepare a game"
 msgstr "Préparer un jeu"
+
+msgid "Confidentialité"
+msgstr "Confidentialité"
+
+msgid "Jeu validé"
+msgstr "Jeu validé"
+
+msgid "Jeu non validé"
+msgstr "Jeu non validé"
+
+msgid "Enregistrer la confidentialité et la validation"
+msgstr "Enregistrer la confidentialité et la validation"
+
+msgid "Lecture seule"
+msgstr "Lecture seule"
+
+msgid "Modification"
+msgstr "Modification"
+
+msgid "Retirer le droit"
+msgstr "Retirer le droit"
+
+msgid "Nom du groupe"
+msgstr "Nom du groupe"
+
+msgid "Pseudo du destinataire"
+msgstr "Pseudo du destinataire"
+
+msgid "Transférer à cette personne"
+msgstr "Transférer à cette personne"
+
+msgid "Groupe destinataire"
+msgstr "Groupe destinataire"
+
+msgid "Transférer à ce groupe"
+msgstr "Transférer à ce groupe"
+
+msgid "Supprimer le jeu"
+msgstr "Supprimer le jeu"
+
+msgid "Demandes de transfert"
+msgstr "Demandes de transfert"
+
+msgid "Partage inactif"
+msgstr "Partage inactif"
+
+
+msgid "Une demande de transfert est déjà en attente pour ce jeu."
+msgstr "Une demande de transfert est déjà en attente pour ce jeu."
+
+
+msgid "Demande de transfert envoyée."
+msgstr "Demande de transfert envoyée."
+
+msgid "Accepter le transfert"
+msgstr "Accepter le transfert"
+
+msgid "Accepter définitivement la propriété de ce jeu ?"
+msgstr "Accepter définitivement la propriété de ce jeu ?"
+
+msgid "Propriété transférée."
+msgstr "Propriété transférée."
+
+msgid "Annuler la demande"
+msgstr "Annuler la demande"
+
+msgid "Supprimer définitivement ce jeu et toutes ses sessions ?"
+msgstr "Supprimer définitivement ce jeu et toutes ses sessions ?"
+
+msgid "Donner les droits de gestion du groupe"
+msgstr "Donner les droits de gestion du groupe"
+
+msgid "Retirer les droits de gestion du groupe"
+msgstr "Retirer les droits de gestion du groupe"
+
+msgid "Vérifie et confirme la suppression définitive des droits concernés."
+msgstr "Vérifie et confirme la suppression définitive des droits concernés."
+
+msgid "Les droits concernés ont changé. Le propriétaire doit renouveler la demande."
+msgstr "Les droits concernés ont changé. Le propriétaire doit renouveler la demande."
+
+msgid "Les droits liés à la propriété prennent fin à l’acceptation du transfert."
+msgstr "Les droits liés à la propriété prennent fin à l’acceptation du transfert."
+
+msgid "Les droits suivants seront supprimés définitivement à l’acceptation :"
+msgstr "Les droits suivants seront supprimés définitivement à l’acceptation :"
+
+msgid "Personne"
+msgstr "Personne"
+
+msgid "Groupe"
+msgstr "Groupe"
+
+msgid "Demander le transfert"
+msgstr "Demander le transfert"
+
+msgid "Droits de partage supprimés définitivement à l’acceptation :"
+msgstr "Droits de partage supprimés définitivement à l’acceptation :"

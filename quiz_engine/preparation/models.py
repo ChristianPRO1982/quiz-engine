@@ -189,6 +189,7 @@ class Game(PreparationBase):
         index=True,
     )
     is_public: Mapped[bool] = mapped_column(server_default=sa.false())
+    editorially_validated: Mapped[bool] = mapped_column(server_default=sa.false())
     like_count: Mapped[int] = mapped_column(server_default="0")
     title: Mapped[str]
     description: Mapped[str | None] = mapped_column(sa.Text)
@@ -217,6 +218,29 @@ class GameFavorite(PreparationBase):
     account_id: Mapped[UUID] = mapped_column(app_fk("account.id"), primary_key=True)
     game_id: Mapped[UUID] = mapped_column(
         app_fk("game.id"), primary_key=True, index=True
+    )
+
+
+class GameTransferRequest(PreparationBase):
+    __tablename__ = "game_transfer_request"
+    __table_args__ = (
+        sa.CheckConstraint(
+            "(target_account_id IS NULL) <> (target_group_id IS NULL)",
+            name="exactly_one_recipient",
+        ),
+    )
+
+    game_id: Mapped[UUID] = mapped_column(app_fk("game.id"), primary_key=True)
+    id: Mapped[UUID] = mapped_column(default=uuid4)
+    target_account_id: Mapped[UUID | None] = mapped_column(
+        app_fk("account.id"), index=True
+    )
+    target_group_id: Mapped[int | None] = mapped_column(
+        sa.ForeignKey(f"{GROUP_SCHEMA}.g_groups.group_id", ondelete="CASCADE"),
+        index=True,
+    )
+    shares_to_remove: Mapped[list[dict]] = mapped_column(
+        JSONB, server_default=sa.text("'[]'::jsonb")
     )
 
 
@@ -257,11 +281,15 @@ class GameStage(PreparationBase):
 
 class GameContributor(PreparationBase):
     __tablename__ = "game_contributor"
+    __table_args__ = (
+        sa.CheckConstraint("permission IN ('read', 'contribute')", name="permission"),
+    )
 
     game_id: Mapped[UUID] = mapped_column(app_fk("game.id"), primary_key=True)
     account_id: Mapped[UUID] = mapped_column(
         app_fk("account.id"), primary_key=True, index=True
     )
+    permission: Mapped[str] = mapped_column(server_default="contribute")
 
 
 class GameGroupGrant(PreparationBase):

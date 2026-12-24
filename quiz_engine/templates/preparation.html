@@ -16,6 +16,10 @@
         <div id="game-filters" class="prep-catalog-filters" role="group" aria-label="{{ _('Filtrer les jeux') }}"></div>
         <button type="button" class="site-action" id="create-game-open" hidden>{{ _("Créer un jeu") }}</button>
       </div>
+      <details id="pending-transfers" hidden open>
+        <summary>{{ _("Demandes de transfert") }}</summary>
+        <ul id="transfer-list"></ul>
+      </details>
       <dialog class="home-dialog" id="create-game-dialog" aria-labelledby="create-game-title">
         <header class="dialog-heading">
           <h2 id="create-game-title">{{ _("Créer un jeu") }}</h2>
@@ -62,6 +66,7 @@
       <section id="editor" class="prep-panel" hidden>
         <button type="button" id="back">{{ _("Retour aux jeux") }}</button>
         <h2 id="game-title"></h2>
+        <p id="game-proprietor" hidden>{{ _("Propriétaire") }} · <span></span></p>
         <p id="game-status"></p>
         <p id="edit-lock" role="status"></p>
         <details id="settings-panel">
@@ -86,28 +91,49 @@
             <button>{{ _("Enregistrer les réglages") }}</button>
           </form>
         </details>
+        <p id="game-access"></p>
         <details id="contributors-panel" hidden>
           <summary>{{ _("Droits et propriété") }}</summary>
-          <form id="contributors">
+          <form id="game-governance" hidden>
+            <label>{{ _("Confidentialité") }}
+              <select name="is_public">
+                <option value="true">{{ _("Public") }}</option>
+                <option value="false">{{ _("Privé") }}</option>
+              </select>
+            </label>
+            <label><input type="checkbox" name="editorially_validated"> {{ _("Jeu validé") }}</label>
+            <button>{{ _("Enregistrer la confidentialité et la validation") }}</button>
+          </form>
+          <ul id="existing-shares"></ul>
+          <form id="contributors" hidden>
             <label>{{ _("Pseudo") }} <input name="username" maxlength="300" required></label>
-            <label>{{ _("Action") }} <select name="action">
-              <option value="grant">{{ _("Donner le droit de modifier") }}</option>
-              <option value="revoke">{{ _("Révoquer le droit de modifier") }}</option>
-              <option value="transfer">{{ _("Transférer la propriété") }}</option>
+            <label>{{ _("Droit") }} <select name="permission">
+              <option value="read">{{ _("Lecture seule") }}</option>
+              <option value="contribute">{{ _("Modification") }}</option>
+              <option value="none">{{ _("Retirer le droit") }}</option>
             </select></label>
             <button>{{ _("Appliquer") }}</button>
           </form>
-          <form id="group-access">
-            <label>{{ _("Groupe") }} <select name="group"></select></label>
+          <form id="group-access" hidden>
+            <label>{{ _("Nom du groupe") }} <input name="name" maxlength="300" required></label>
             <label>{{ _("Droit") }} <select name="permission">
-              <option value="read">{{ _("Lecture") }}</option>
-              <option value="contribute">{{ _("Contribution") }}</option>
+              <option value="read">{{ _("Lecture seule") }}</option>
+              <option value="contribute">{{ _("Modification") }}</option>
               <option value="none">{{ _("Retirer le droit") }}</option>
             </select></label>
             <button>{{ _("Appliquer le droit du groupe") }}</button>
           </form>
+          <form id="game-transfer-person" hidden>
+            <label>{{ _("Pseudo du destinataire") }} <input name="username" maxlength="300" required></label>
+            <button>{{ _("Transférer à cette personne") }}</button>
+          </form>
+          <form id="game-transfer-group" hidden>
+            <label>{{ _("Groupe destinataire") }} <input name="group_name" maxlength="300" required></label>
+            <button>{{ _("Transférer à ce groupe") }}</button>
+          </form>
+          <button type="button" id="delete-game" hidden>{{ _("Supprimer le jeu") }}</button>
         </details>
-        <label><input type="checkbox" id="autosave"> {{ _("Sauvegarde automatique des étapes") }}</label>
+        <label id="autosave-setting"><input type="checkbox" id="autosave"> {{ _("Sauvegarde automatique des étapes") }}</label>
         <div class="prep-editor">
         <ol id="stage-list"></ol>
         <div>
@@ -120,7 +146,7 @@
         <form id="stage-form" hidden novalidate>
           <ul id="field-errors" class="field-errors" hidden></ul>
           <div id="fields"></div>
-          <button>{{ _("Sauvegarder l’étape") }}</button>
+          <button id="save-stage">{{ _("Sauvegarder l’étape") }}</button>
         </form>
         </div>
         </div>
@@ -128,4 +154,4 @@
     </section>
   </div>
 {% endblock %}
-{% block scripts %}<script type="module" src="/static/js/preparation.js?v=account-pages"></script>{% endblock %}
+{% block scripts %}<script type="module" src="/static/js/preparation.js?v=transfer-confirmation"></script>{% endblock %}

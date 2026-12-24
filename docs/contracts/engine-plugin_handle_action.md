@@ -24,7 +24,7 @@ La présentation dépend du panneau. Un QCM à réponse définitive peut affiche
 
 ## Notifications du participant
 
-Le participant dispose d’une zone commune de notification, sous la forme d’une barre immuable en haut de l’interface. Une notification contient un code et un message à afficher dans cette barre. Le panneau joueur peut interpréter le code pour afficher cette notification ou une variation, selon le développement du plugin. La barre reste en place lorsque le panneau change.
+Le participant dispose d’une zone commune de notification, sous la forme d’une barre immuable en haut de l’interface. Une notification contient un code et un message à afficher dans cette barre. La vue joueur peut interpréter le code pour afficher cette notification ou une variation, selon le développement du plugin. La barre reste en place lorsque le panneau change.
 
 ## Échec de transmission au plugin
 

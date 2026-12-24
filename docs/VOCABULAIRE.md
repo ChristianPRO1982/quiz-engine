@@ -36,9 +36,9 @@ Ce glossaire rassemble les termes retenus pour le cadrage de quiz-engine. La [vi
 | Terme | Signification |
 | --- | --- |
 | **Étape de session** | Étape du jeu dans le contexte d’une session lancée, avec ses données et son état propres. |
-| **Panneau** | Moment du déroulement d’une étape de session, comme l’accueil, la réponse ou la correction. Un plugin détermine les panneaux de son activité. |
-| **Panneau principal / panneau de contrôle / panneau joueur** | Interfaces fournies par le plugin pour un moment du déroulement, destinées respectivement à l’écran principal, au poste de pilotage de l’animateur et aux participants. Chacune peut contenir des sous-panneaux et doit être responsive. |
-| **Transition de panneau** | Passage d’un panneau à un autre au sein d’une étape. À zéro, le chronomètre change d’abord le sous-panneau de l’écran principal. La transition de panneau intervient après la marge de réception. |
+| **Panneau de jeu (ou panneau)** | Moment du déroulement d’une étape de session, comme l’accueil, la réponse ou la correction. Un plugin détermine les panneaux de son activité. |
+| **Vue principale / vue de contrôle / vue joueur** | Interfaces associées à un panneau de jeu, destinées respectivement à l’écran principal, au poste de pilotage de l’animateur et aux participants. Le plugin fournit ses vues. Le moteur complète les vues omises selon le contrat de rendu. Chaque vue s’adapte à son écran et peut contenir des sous-panneaux. |
+| **Transition de panneau** | Passage d’un panneau à un autre au sein d’une étape. À zéro, le chronomètre change d’abord le sous-panneau de l’écran principal. La transition sur expiration suit la [durée effective d’affichage de la fin de temps](contracts/engine-plugin_timer_expired.md). |
 | **Transition d’étape** | Passage à l’étape de session suivante. |
 | **Chronomètre** | Durée demandée par le plugin pour un panneau. Le moteur en assure le fonctionnement, avec un pré-chronomètre et une marge de réception des réponses. |
 | **Sous-panneau de fin de temps** | État affiché sur l’écran principal lorsque le chronomètre atteint zéro. Les règles de tolérance des réponses sont décrites dans le cadrage des échanges. |
@@ -53,7 +53,11 @@ Ce glossaire rassemble les termes retenus pour le cadrage de quiz-engine. La [vi
 | **Modérateur** | Personne connectée qui gère le site et certains droits, sans accès aux réponses, scores ou résultats au seul titre de sa modération. |
 | **Utilisateur** | Personne connectée qui peut notamment créer des jeux et lancer des sessions selon ses droits. |
 | **Invité** | Personne qui utilise le site sans compte connecté. Elle peut participer à une session et consulter en lecture seule les jeux accessibles selon leurs paramètres de confidentialité. |
-| **Propriétaire** | Utilisateur auquel appartient un jeu. Chaque jeu a un seul propriétaire, qui peut autoriser d’autres personnes connectées à le modifier ou transférer irrévocablement sa propriété. |
+| **Propriétaire** | Personne ou groupe auquel appartient le jeu et dans le catalogue duquel il figure. Chaque jeu a un seul propriétaire. |
+| **Responsables du groupe** | Membres dont l’appartenance donne le droit de gérer le groupe. Dans le groupe propriétaire, ils administrent aussi ses jeux collectifs. |
+| **Confidentialité du jeu** | Choix public ou privé qui détermine la consultation dans le catalogue. |
+| **Partage d’un jeu** | Droit de lecture seule ou de modification attribué à une personne pour un jeu individuel ou à un groupe pour un jeu collectif. |
+| **Validation éditoriale** | Choix du propriétaire individuel ou des responsables du groupe propriétaire de protéger les modifications d’un jeu. Elle est distincte de l’état technique du jeu et de la validation d’un plugin. |
 | **Animateur** | Personne qui lance et pilote une session. Le lancement d’une session nécessite un utilisateur connecté disposant des droits nécessaires. |
 | **Participant** | Personne qui prend part à une session, avec ou sans compte. Dans une interface ludique, elle peut être appelée « joueur ». |
 | **Participation** | Inscription d’une personne dans une session et données associées, notamment son pseudo, son état, ses réponses et ses résultats. Une personne peut avoir plusieurs participations dans une session. |

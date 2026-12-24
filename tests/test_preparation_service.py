@@ -210,9 +210,10 @@ def test_shared_group_permissions(postgres, tmp_path):  # noqa: F811
             owner = Account(shared_user_id=shared_owner)
             member = Account(shared_user_id=shared_member)
             group = Group(name=schema)
-            session.add_all([owner, member, group])
+            other_group = Group(name=f"{schema}_owner")
+            session.add_all([owner, member, group, other_group])
             session.flush()
-            game = Game(owner_id=owner.id, title="Shared")
+            game = Game(owner_group_id=other_group.group_id, title="Shared")
             session.add(game)
             session.flush()
             session.add(

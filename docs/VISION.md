@@ -10,7 +10,7 @@ Utilise le [glossaire du projet](VOCABULAIRE.md) pour employer les termes métie
 | Avancement | Suivre la position et l’état des participants, exécuter les transitions et permettre à l’animateur habilité de faire avancer la partie. | Définir les conditions d’avancement propres à l’activité et signaler quand elles sont remplies. |
 | Distribution | Acheminer les actions vers le bon plugin et livrer les informations aux destinataires autorisés. | Interpréter les actions, produire les informations utiles et indiquer à quel public elles s’adressent. |
 | Données | Gérer les données et appliquer les règles d’accès, de distribution et de conservation. | Déclarer les données nécessaires et donner un sens aux réponses, résultats et autres sorties de l’activité. |
-| Interfaces | Fournir le sas technique, la gestion du sous-panneau de fin de temps et l’écran générique de fin de session. | Fournir les panneaux propres à leurs activités, avec les vues animateur et joueur propres à l’activité. |
+| Interfaces | Fournir le sas technique, la gestion du sous-panneau de fin de temps et l’écran générique de fin de session. | Fournir les panneaux propres à leurs activités, avec les vues principale, de contrôle et joueur propres à l’activité. |
 
 Le moteur suit l’état de l’étape de session et des participations. Le plugin décide ce que « terminer » implique pour cette activité. Une distribution peut viser un joueur, l’animateur, un groupe ou une autre activité autorisée. Une correction, une note, un score, un classement ou un podium relèvent des plugins qui en ont besoin. Une activité peut se dérouler sans score.
 
@@ -115,15 +115,36 @@ Le premier rôle de modérateur est attribué directement en SQL dans la base de
 
 ### Catalogue des jeux
 
-La liste publique affiche les jeux publics des membres et des groupes ouverts. Un membre voit aussi les jeux auxquels il a accès par propriété ou partage, et un modérateur peut consulter les jeux privés. Un favori est personnel et reste enregistré si le jeu cesse d’être accessible. À la fin d’une session, le moteur pourra enregistrer un like par joueur pour cette session.
+La liste publique affiche les jeux publics des membres et des groupes ouverts. La publication est encouragée et proposée par défaut à la création. Un membre retrouve aussi les jeux accessibles par propriété, appartenance ou partage. Un favori est personnel et reste enregistré si le jeu cesse d’être accessible. À la fin d’une session, le moteur pourra enregistrer un like par joueur pour cette session.
 
 ### Propriété et modification des jeux
 
-Chaque jeu appartient à un seul membre ou à un seul groupe. Les membres du groupe propriétaire peuvent modifier ses jeux, et ses responsables gèrent leurs droits et leur transfert. Plusieurs personnes connectées peuvent avoir le droit de modifier ce jeu. Le propriétaire modère ses propres jeux. Il peut inviter des personnes connectées à les modifier et révoquer leur accès. Le droit d’écriture laisse la propriété du jeu à son titulaire.
+Un jeu appartient soit à une personne, soit à un groupe. Il figure dans le catalogue de son unique propriétaire. Les membres d’un groupe peuvent y créer des jeux collectifs. La personne qui crée un jeu collectif dispose des droits liés à son appartenance. Un membre ordinaire crée le jeu avec la confidentialité par défaut. Les responsables du groupe propriétaire administrent les jeux du groupe quel que soit leur état de validation. Ces droits sont attachés à chaque appartenance qui porte cette responsabilité.
 
-Le propriétaire membre ou un responsable du groupe propriétaire peut transférer le jeu à un membre. Une fois le transfert effectué, le destinataire devient l’unique propriétaire et le transfert est irrévocable.
+La confidentialité, les partages et la validation éditoriale se règlent indépendamment. L’état technique du jeu dépend de la disponibilité des plugins et de la vérification des étapes.
+
+- **Confidentialité.** Un jeu public se consulte en lecture seule selon les règles du catalogue. Un jeu privé se consulte avec une autorisation, notamment par le propriétaire individuel, les personnes invitées sur un jeu individuel, les membres du groupe propriétaire ou invité sur un jeu collectif et les modérateurs. Tous les membres du groupe propriétaire peuvent consulter ses jeux privés. L’accès à une session, y compris celle d’un jeu privé, suit les règles de la session indépendamment de l’accès au contenu de préparation.
+- **Partage.** Le propriétaire individuel peut partager un jeu avec des personnes. Les responsables du groupe propriétaire peuvent partager un jeu collectif avec d’autres groupes, qu’il soit validé ou non. Chaque partage porte sur un jeu précis. La lecture seule autorise la consultation. La modification inclut la consultation et s’applique tant que les règles de validation l’autorisent. Les membres héritent des droits accordés à leur groupe. Les responsables des groupes invités disposent des mêmes droits que leurs autres membres pour ce partage. Si plusieurs autorisations s’appliquent, le moteur retient la plus permissive dans les limites de la validation.
+- **Validation éditoriale.** Le propriétaire individuel ou les responsables du groupe propriétaire peuvent valider ou dévalider le jeu. La validation réserve la modification au propriétaire individuel ou aux responsables du groupe propriétaire, avec les prérogatives de modification des modérateurs du site. Les droits de modification des collaborateurs sont conservés et s’appliquent à nouveau après dévalidation. Une modification autorisée laisse la validation en place. La validation éditoriale exprime le choix de protéger un contenu jugé abouti. La certification, la vérification des étapes et la validation des plugins suivent leurs propres règles.
+
+L’administration couvre la confidentialité, l’octroi et le retrait des partages, la validation éditoriale, le transfert et la suppression du jeu. Elle relève du propriétaire individuel ou des responsables du groupe propriétaire. Les modérateurs du site peuvent intervenir sur le contenu et gérer les droits individuels dans le cadre de la modération. Le partage d’un jeu collectif relève exclusivement des responsables du groupe propriétaire.
+
+| Rôle | Lecture privée | Modification d’un jeu non validé | Modification d’un jeu validé | Administration |
+| --- | --- | --- | --- | --- |
+| Propriétaire individuel | Oui | Oui | Oui | Oui |
+| Personne invitée en lecture | Oui | Non | Non | Non |
+| Personne invitée en modification | Oui | Oui | Non | Non |
+| Responsables du groupe propriétaire | Oui | Oui | Oui | Oui |
+| Membres ordinaires du groupe propriétaire | Oui | Oui | Non | Non |
+| Membres d’un groupe invité en lecture | Oui | Non | Non | Non |
+| Membres d’un groupe invité en modification | Oui | Oui | Non | Non |
+| Modérateurs du site | Oui | Oui | Oui | Selon leurs prérogatives de modération |
+
+Le propriétaire individuel ou les responsables du groupe propriétaire peuvent demander un transfert à une personne ou à un groupe. La demande reste en attente sans échéance. Le propriétaire individuel ou les responsables du groupe propriétaire peuvent l’annuler tant qu’elle n’a pas été acceptée. La personne destinataire ou les responsables du groupe destinataire peuvent l’accepter. Jusque-là, le jeu reste dans le catalogue de son propriétaire actuel avec ses droits. L’acceptation est irrévocable et intègre le jeu au catalogue du nouveau propriétaire. Avant la demande, l’interface annonce la fin des droits liés à la propriété actuelle et liste les partages qui seront supprimés définitivement. Le destinataire est également averti avant d’accepter. La suppression des partages et le changement de propriétaire prennent effet dans la même opération, à l’acceptation. L’annulation préserve les droits existants. Si les partages concernés ont changé depuis la demande, le propriétaire actuel doit annuler la demande et en confirmer une nouvelle.
 
 La suppression du compte ou du groupe propriétaire entraîne la suppression de tous les jeux qui lui appartiennent, y compris ceux que d’autres personnes peuvent modifier. La suppression d’un jeu entraîne celle de toutes ses sessions, de leurs résultats conservés et des données associées.
+
+Les [exemples d’utilisation](WORKFLOWS.md) montrent comment combiner ces règles.
 
 ## Participation
 
@@ -205,7 +226,7 @@ En V1, le plugin qui pose une question affiche lui-même les résultats propres 
 
 ## Paramètres de score du jeu et de la session
 
-Le jeu définit la visibilité des scores par défaut. La session reprend ce choix au lancement et l’animateur peut le modifier, sauf si le jeu interdit la visualisation des scores. Si l’affichage est permis pendant le jeu, il l’est aussi pour le final. Les scores peuvent être masqués pendant le jeu et affichés au final. Lorsque les scores sont masqués pour les participants, l’animateur peut les consulter dans son panneau de contrôle, sauf si le jeu impose leur masquage. Dans ce cas, l’examinateur n’y a pas accès non plus.
+Le jeu définit la visibilité des scores par défaut. La session reprend ce choix au lancement et l’animateur peut le modifier, sauf si le jeu interdit la visualisation des scores. Si l’affichage est permis pendant le jeu, il l’est aussi pour le final. Les scores peuvent être masqués pendant le jeu et affichés au final. Lorsque les scores sont masqués pour les participants, l’animateur peut les consulter dans sa vue de contrôle, sauf si le jeu impose leur masquage. Dans ce cas, l’examinateur n’y a pas accès non plus.
 
 Le jeu définit également si le score ou la seule note est utilisé, avec trois choix : score par défaut, note seule par défaut, ou note seule obligatoire. Le dernier choix ne peut pas être modifié pour une session et le moteur refuse alors les scores transmis par les plugins. En mode « note seule obligatoire », les scores sont également masqués pendant la session et au final. En mode « note seule par défaut », l’animateur peut choisir d’activer les scores au lancement de la session. Un plugin configuré pour afficher le résultat final doit être la dernière étape du jeu. Sinon, le jeu est signalé ⚠️ avec un encadré orange et ne peut pas lancer de session, tout en restant sauvegardable.
 

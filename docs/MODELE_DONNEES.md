@@ -22,7 +22,7 @@ Quiz-engine lit les utilisateurs partagés par leur UUID et accepte l’absence 
 
 ## Identités, groupes et droits
 
-La suppression automatique d’un compte resté bloqué pendant 62 jours est maintenue. Un tiers connaissant son identifiant pourrait provoquer ce blocage par des tentatives incorrectes ; les protections contre cet abus restent à définir. Les effets de la suppression incluent les jeux et sessions associés selon la vision. La conformité du traitement doit être appréciée au regard de ses modalités et de sa finalité.
+Le mode autonome supprime actuellement les comptes restés bloqués pendant 62 jours, ainsi que leurs jeux et les sessions associées. Un tiers connaissant l’identifiant d’un compte pourrait provoquer son blocage par des tentatives incorrectes. La rubrique « Comptes et accès » de la [feuille de route](ROADMAP.md) suit l’arbitrage sur le lien entre le blocage de sécurité et cette suppression et les protections à mettre en place.
 
 Les limitations de tentatives retenues s’appliquent au compte. Aucune limitation distincte fondée sur l’adresse réseau n’est prévue.
 
@@ -43,17 +43,18 @@ Le mode avec groupes partagés exige des comptes partagés. La configuration doi
 | `account`, `account_identity` | Identifiant métier interne. Une référence externe est unique par couple fournisseur et sujet. |
 | `account_role` | Couple compte et rôle applicatif. Le rôle de modérateur est distinct des responsabilités dans un groupe et des rôles de session. |
 | `group`, `group_membership` | En mode local, les structures reprennent le modèle des groupes et des appartenances de cARThographie dans le schéma de quiz-engine. En mode partagé, le moteur utilise les groupes et appartenances de `common`. |
-| `game_contributor` | Couple jeu et compte. Le droit d’écriture peut être révoqué sans changer le propriétaire. |
-| `game_group_grant` | Couple jeu et groupe, avec droit de lecture ou de contribution. La suppression d’un groupe supprime les droits correspondants. Le jeu reste la propriété de son utilisateur. |
+| `game_contributor` | Couple jeu et compte, avec une permission de lecture seule ou de modification applicable aux jeux individuels. |
+| `game_group_grant` | Couple jeu et groupe, avec une permission de lecture seule ou de modification applicable aux jeux collectifs. La suppression d’un groupe supprime les droits qui lui ont été accordés. L’octroi d’un droit laisse la propriété du jeu à son titulaire. |
 
-Le modèle et le fonctionnement des groupes en mode autonome prennent pour référence les structures et règles de cARThographie, notamment les groupes, les appartenances et les demandes d’adhésion. Le rôle d’administrateur de groupe porté par `is_group_admin` suffit pour gérer les membres de son groupe depuis quiz-engine. Il ne confère pas de droit sur un jeu par lui-même. Les appartenances et les droits sur les jeux ne donnent pas accès aux résultats. Le mode de stockage des identités et celui des groupes suivent la [stack technique](STACK_TECHNIQUE.md#contraintes-de-la-base-et-des-identités-pour-la-refonte). Les identités externes temporairement indisponibles restent distinctes des comptes effectivement supprimés.
+Le modèle et le fonctionnement des groupes en mode autonome prennent pour référence les structures et règles de cARThographie, notamment les groupes, les appartenances et les demandes d’adhésion. Le champ `is_group_admin` est porté par chaque appartenance. Plusieurs appartenances d’un même groupe peuvent le porter. Les responsables du groupe gèrent ses membres et administrent les jeux du groupe propriétaire selon la [vision](VISION.md#propriété-et-modification-des-jeux). Les appartenances et les droits sur les jeux ne donnent pas accès aux résultats. Le mode de stockage des identités et celui des groupes suivent la [stack technique](STACK_TECHNIQUE.md#contraintes-de-la-base-et-des-identités-pour-la-refonte). Les identités externes temporairement indisponibles restent distinctes des comptes effectivement supprimés.
 
 ## Préparation et catalogue des plugins
 
 | Relation proposée | Clés et liens |
 | --- | --- |
 | `plugin_catalog` | Identifiant technique stable, version déclarée, famille et état de validation. L’installation et la découverte du code relèvent du moteur et du déploiement. Une référence reste identifiable après la disparition du plugin pour signaler les jeux concernés. |
-| `game` | Un propriétaire obligatoire et les paramètres universels du jeu. Le transfert change le propriétaire. La suppression du compte propriétaire supprime ses jeux. |
+| `game` | Un propriétaire obligatoire, personne ou groupe, et les paramètres universels du jeu. La confidentialité (`is_public`) et la validation éditoriale (`editorially_validated`) sont distinctes des partages et de l’état technique. Le transfert change le propriétaire. La suppression du compte ou du groupe propriétaire supprime ses jeux. |
+| `game_transfer_request` | Au plus une demande en attente par jeu, sans échéance. Elle référence exactement une personne ou un groupe destinataire. La demande enregistre les partages dont la suppression a été confirmée par le propriétaire actuel. Une acceptation vérifie cette liste, supprime les partages concernés, remplace le propriétaire et efface la demande dans la même transaction. Une annulation ou la suppression du jeu ou du destinataire efface aussi la demande. |
 | `game_edit_lock` | Au plus un verrou de modification actif par jeu, avec son détenteur et les informations nécessaires au calcul de son expiration après inactivité. |
 | `game_stage` | Une étape appartient à un jeu. Sa position est unique dans ce jeu. Elle référence un plugin et porte sa configuration spécifique en JSONB ainsi que son état et sa version de vérification. |
 
@@ -83,7 +84,7 @@ La transition normale fige la dernière liste provisoire et actualise les totaux
 
 ### Suppression en cascade
 
-La suppression d’un jeu, directe ou consécutive à la suppression du compte propriétaire, supprime ses étapes de jeu, ses droits de contribution et de groupe ainsi que toutes ses sessions. La suppression d’une session supprime ses étapes, les occurrences de panneaux, les participations, les tentatives, les absences, les contestations, les notes et scores provisoires et finalisés, les contenus du plugin et les journaux liés, même si les résultats étaient encore dans leur période de conservation. Une suppression de groupe suit ses propres règles et ne supprime pas les jeux.
+La suppression d’un compte ou d’un groupe supprime les jeux qu’il possède. Pour les jeux dont le groupe bénéficie seulement de droits, la suppression du groupe révoque ces droits. La suppression d’un jeu entraîne celle de ses étapes de jeu, de ses droits de contribution et de groupe et de toutes ses sessions. La suppression d’une session entraîne celle de ses étapes, des occurrences de panneaux, des participations, des tentatives, des absences, des contestations, des notes et scores provisoires et finalisés, des contenus du plugin et des journaux liés, même si les résultats étaient encore dans leur période de conservation.
 
 ## Choix techniques à préciser lors de l’implémentation
 
@@ -99,7 +100,7 @@ uv run alembic upgrade head
 
 Pour lire le SQL avant de l’appliquer, utiliser `uv run alembic upgrade head --sql`. Pour utiliser un autre fichier de configuration, ajouter `-x config=chemin/config.ini` avant `upgrade`. Aucune reprise de données historiques n’est prévue.
 
-Le schéma dédié doit être créé par l’administrateur PostgreSQL avant la migration. Le rôle de migration doit disposer des droits `USAGE` et `CREATE` sur ce schéma. En mode partagé, les tables de référence doivent exister et le rôle doit pouvoir référencer `users.users(id)` et, pour les groupes partagés, `common.g_groups(group_id)`. Les clés étrangères propagent la suppression d’un utilisateur partagé à son compte métier et à ses jeux, et la suppression d’un groupe à ses droits sur les jeux. Les modifications de mode sur un schéma installé nécessitent une migration explicite des données.
+Le schéma dédié doit être créé par l’administrateur PostgreSQL avant la migration. Le rôle de migration doit disposer des droits `USAGE` et `CREATE` sur ce schéma. En mode partagé, les tables de référence doivent exister et le rôle doit pouvoir référencer `users.users(id)` et, pour les groupes partagés, `common.g_groups(group_id)`. Les clés étrangères propagent la suppression d’un utilisateur partagé à son compte métier et aux jeux qu’il possède. La suppression d’un groupe est propagée aux jeux qu’il possède et aux droits qui lui ont été accordés. Les modifications de mode sur un schéma installé nécessitent une migration explicite des données.
 
 La configuration d’une étape est stockée en JSONB par identifiant de champ, y compris les valeurs canoniques échangées sous `values`. La version de sa configuration et la version de sa dernière vérification sont enregistrées séparément.
 
@@ -107,10 +108,18 @@ Les tests d’intégration se lancent avec `uv run pytest tests/test_preparation
 
 ## Migration du catalogue des jeux
 
-La révision `20261223_06` impose un propriétaire unique par jeu. `game.owner_id` référence un compte et `game.owner_group_id` référence un groupe du schéma configuré. La suppression du propriétaire entraîne celle du jeu et de ses données liées.
+La révision `20261223_06` impose un propriétaire unique par jeu. `game.owner_id` référence un compte et `game.owner_group_id` référence un groupe, dans le schéma dédié ou dans `common` selon le mode de stockage des groupes. La suppression du propriétaire entraîne celle du jeu et de ses données liées.
 
 Les jeux existants conservent leur propriétaire et leurs droits. Ils sont initialisés en privé et à zéro like. La colonne `is_public` utilise une valeur privée en base pour les écritures qui omettent ce champ. Le choix public proposé à la création sera transmis explicitement par l’application.
 
 La table `game_favorite` associe un compte à un jeu. Un retrait de droit conserve le favori en base. La suppression du compte ou du jeu efface l’association. Le compteur `like_count` reste positif ou nul. Le recueil des likes sera intégré au moteur de session.
 
 Le retour à la révision précédente exige de réattribuer les jeux appartenant à des groupes à des comptes. Il supprime la visibilité enregistrée, les favoris et les compteurs de likes.
+
+## Migration de la validation éditoriale et des partages
+
+La révision `20261224_07` initialise les jeux existants en « non validé » et attribue le niveau « modification » aux partages individuels existants. Elle conserve tous les jeux, leurs propriétaires, leur confidentialité et les lignes de partage. Les partages historiques incompatibles avec le type de propriétaire sont conservés et affichés comme inactifs aux personnes qui peuvent les gérer. Ils peuvent être retirés. Vérifier les partages avant un changement de type de propriétaire évite de réactiver un ancien partage par le seul effet du transfert.
+
+Le retour à la révision précédente perd l’état de validation éditoriale et les demandes de transfert en attente. Il supprime les partages individuels en lecture seule, car l’ancien schéma leur donnerait un droit de modification.
+
+La révision `20261224_08` ajoute la liste des partages dont la suppression est prévue à l’acceptation. Les demandes antérieures ont une liste vide. Si des partages devraient désormais être supprimés, ces demandes doivent être annulées et renouvelées.

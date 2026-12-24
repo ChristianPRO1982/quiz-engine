@@ -18,6 +18,7 @@ from quiz_engine.preparation.database import (
 from quiz_engine.preparation.models import (
     Account,
     Game,
+    GameContributor,
     GameFavorite,
     GameGroupGrant,
     GameStage,
@@ -157,6 +158,27 @@ def test_migration_and_game_round_trip(postgres, tmp_path, monkeypatch, users, g
                 ),
                 {"id": legacy_game_id, "owner": legacy_owner_id},
             )
+            legacy_guest_id = uuid4()
+            legacy_guest_shared_id = uuid4() if users == "shared" else None
+            if legacy_guest_shared_id:
+                connection.execute(
+                    sa.text("INSERT INTO users.users (id) VALUES (:id)"),
+                    {"id": legacy_guest_shared_id},
+                )
+            connection.execute(
+                sa.text(
+                    f"INSERT INTO {schema}.account (id, shared_user_id) "
+                    "VALUES (:id, :shared_id)"
+                ),
+                {"id": legacy_guest_id, "shared_id": legacy_guest_shared_id},
+            )
+            connection.execute(
+                sa.text(
+                    f"INSERT INTO {schema}.game_contributor (game_id, account_id) "
+                    "VALUES (:game, :account)"
+                ),
+                {"game": legacy_game_id, "account": legacy_guest_id},
+            )
         command.upgrade(alembic, "head")
         with engine.connect() as connection:
             assert (
@@ -180,6 +202,13 @@ def test_migration_and_game_round_trip(postgres, tmp_path, monkeypatch, users, g
             assert legacy.owner_id == owner.id
             assert legacy.owner_group_id is None
             assert legacy.is_public is False
+            assert legacy.editorially_validated is False
+            assert (
+                session.get(
+                    GameContributor, (legacy_game_id, legacy_guest_id)
+                ).permission
+                == "contribute"
+            )
             assert legacy.like_count == 0
             plugin = PluginCatalog(plugin_id="sample", version="1", family="slide")
             group = Group(name=schema)

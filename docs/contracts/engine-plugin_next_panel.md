@@ -6,7 +6,7 @@ Statut : en cours de définition.
 
 Le moteur transmet la demande de panneau suivant au plugin de l’étape en cours avec son motif. La réponse du plugin contient une liste de templates.
 
-- Si la réponse valide contient au moins un template, le moteur utilise les données de rendu Jinja fournies par le plugin et complète les écrans omis avec leurs [panneaux par défaut](plugin-engine_publish_panel.md#panneaux-par-défaut).
+- Si la réponse valide contient au moins un template, le moteur utilise les données de rendu Jinja fournies par le plugin et complète les écrans omis avec leurs [vues par défaut](plugin-engine_publish_panel.md#vues-par-défaut).
 - Si la réponse valide ne contient aucun template, le plugin indique qu’il a terminé l’étape. Le moteur [finalise l’étape](engine-plugin_finalize.md) et effectue la transition, sans envoyer d’appel de finalisation au plugin.
 
 Dans les deux cas, la réponse peut aussi contenir une [liste complète de notes et scores](plugin-engine_publish_data.md). Une réponse qui ne contient pas cette liste conserve la dernière liste de résultats reçue pour l’étape.
@@ -39,9 +39,9 @@ Après un clic, le bouton « suivant » est désactivé et grisé pendant une se
 
 ## Délai de réponse
 
-Si le plugin ne répond pas dans le délai prévu, le moteur affiche « délai de réponse trop long » et encourage l’animateur à passer au panneau suivant. Une réponse tardive reste prise en compte tant que l’animateur n’a pas effectué d’action. Le délai suit le fonctionnement de l’[initialisation](engine-plugin_initialize.md), avec 5 secondes par défaut et une configuration dans `config.ini`.
+Si le plugin ne répond pas dans le délai prévu, le moteur affiche « délai de réponse trop long » et encourage l’animateur à passer au panneau suivant. Une réponse tardive reste prise en compte tant qu’aucune intervention de l’animateur n’a remplacé ou annulé la demande. Le délai suit le fonctionnement de l’[initialisation](engine-plugin_initialize.md), avec 5 secondes par défaut et une configuration dans `config.ini`.
 
-Une réponse du plugin reçue après que le moteur est passé à une autre étape est ignorée.
+Le moteur ignore toute réponse devenue obsolète selon le [cadrage des réponses tardives](CADRAGE_ECHANGES.md#réponses-tardives-des-plugins).
 
 Si le plugin signale une erreur ou renvoie une réponse invalide, le moteur signale l’erreur à l’animateur et laisse le panneau actuel affiché pendant que l’animateur décide quoi faire.
 

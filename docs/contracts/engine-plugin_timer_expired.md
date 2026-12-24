@@ -6,7 +6,7 @@ Statut : en cours de définition.
 
 Le moteur assure le fonctionnement du chronomètre demandé par le plugin. Le chronomètre est visible uniquement sur l’écran principal. Quand il atteint zéro, l’écran principal change de sous-panneau. La marge de réception des réponses reste ouverte. Le sous-panneau reste affiché pendant la plus longue des deux durées : durée d’affichage configurée ou marge de réception. À la fin de cette durée effective, le JavaScript de l’écran principal envoie au moteur une consigne de passage à la suite, qui fait avancer l’étape au panneau suivant.
 
-Si l’écran principal est fermé ou déconnecté et ne transmet pas la consigne, le moteur déclenche lui-même le passage au panneau suivant après une marge de secours de 2 secondes suivant la fin de la durée effective d’affichage. Cette marge de secours est configurable. Si la consigne de l’écran principal arrive après que le moteur a déjà effectué cette transition, elle est ignorée afin d’éviter de sauter un panneau.
+Si aucune consigne valide n’est reçue, par exemple si l’écran principal est fermé, déconnecté ou en retard, le moteur déclenche le passage au panneau suivant après une marge de secours de 2 secondes suivant la fin de la durée effective d’affichage. Cette marge de secours est configurable. La consigne concerne le panneau et le chronomètre qui l’ont déclenchée. Si la transition a déjà eu lieu, le moteur ignore la consigne arrivée en retard.
 
 La durée d’affichage de fin de temps et la marge de réception sont configurables. La réception se termine à l’expiration de sa propre marge, même si le sous-panneau reste affiché plus longtemps.
 
