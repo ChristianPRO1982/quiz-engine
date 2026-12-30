@@ -6,19 +6,20 @@ Utilise le [glossaire du projet](VOCABULAIRE.md) pour employer les termes métie
 
 | Responsabilité | Moteur | Plugins |
 | --- | --- | --- |
-| Participants | Reconnaître le participant dans la session, gérer son accès et sa reprise, appliquer les permissions. | Recevoir le contexte de participation nécessaire à l’activité. |
-| Avancement | Suivre la position et l’état des participants, exécuter les transitions et permettre à l’animateur habilité de faire avancer la partie. | Définir les conditions d’avancement propres à l’activité et signaler quand elles sont remplies. |
-| Distribution | Acheminer les actions vers le bon plugin et livrer les informations aux destinataires autorisés. | Interpréter les actions, produire les informations utiles et indiquer à quel public elles s’adressent. |
-| Données | Gérer les données et appliquer les règles d’accès, de distribution et de conservation. | Déclarer les données nécessaires et donner un sens aux réponses, résultats et autres sorties de l’activité. |
+| Sessions | Créer, démarrer, isoler et clôturer les sessions. Maintenir leur état et synchroniser les écrans. | Recevoir le contexte autorisé de l’activité. |
+| Participants | Gérer les arrivées, départs, déconnexions, reprises et fusions de participations selon les permissions. | Recevoir le contexte de participation nécessaire à l’activité. |
+| Avancement | Suivre l’état des participations, les sections, les étapes et les panneaux. Exécuter les transitions et faire fonctionner les chronomètres. | Définir les conditions d’avancement propres à l’activité et signaler quand elles sont remplies. |
+| Distribution | Recevoir, identifier, horodater, enregistrer et diffuser les événements en direct aux écrans autorisés. Fournir l’historique à la résolution. | Déclarer les besoins de diffusion. Interpréter les événements dans les vues et traiter les réponses côté serveur à la résolution. |
+| Données | Gérer les données universelles, leurs accès, leur conservation et les totaux de notes et de scores. | Déclarer les données nécessaires et donner un sens aux réponses, résultats et autres sorties de l’activité. |
 | Interfaces | Fournir le sas technique, la gestion du sous-panneau de fin de temps et l’écran générique de fin de session. | Fournir les panneaux propres à leurs activités, avec les vues principale, de contrôle et joueur propres à l’activité. |
 
-Le moteur suit l’état de l’étape de session et des participations. Le plugin décide ce que « terminer » implique pour cette activité. Une distribution peut viser un joueur, l’animateur, un groupe ou une autre activité autorisée. Une correction, une note, un score, un classement ou un podium relèvent des plugins qui en ont besoin. Une activité peut se dérouler sans score.
+Le moteur connaît le déroulement de la session. Le plugin définit les règles de son activité, les bonnes réponses, la victoire, la détection métier de la triche et les représentations graphiques. Les classements, podiums et statistiques métier relèvent des plugins. Une activité peut se dérouler sans score.
 
 ## Principes de fonctionnement
 
 ### Continuer autant que possible
 
-« Show must go on » guide le déroulement des sessions. Lorsqu’une erreur touche une partie des participants ou une partie du jeu, le moteur privilégie la poursuite de ce qui peut encore fonctionner. Les erreurs qui affectent le déroulement ou les résultats restent visibles et sont affichées clairement, pour que les personnes concernées puissent comprendre ce qui s’est produit. Les contrats précisent les possibilités de reprise et les informations destinées à chaque rôle.
+« Show must go on » guide le déroulement des sessions. Lorsqu’une erreur touche une partie des participants ou une partie du jeu, le moteur privilégie la poursuite de ce qui peut encore fonctionner. Les erreurs qui affectent le déroulement ou les résultats restent visibles et sont affichées clairement, pour que les personnes concernées puissent comprendre ce qui s’est produit. Une défaillance graphique laisse la collecte, le chronométrage et la clôture se poursuivre. Le moteur informe l’animateur lorsque la défaillance peut être détectée. Les [contrats de rendu](contracts/plugin-engine_publish_panel.md#défaillance-daffichage) précisent la reprise.
 
 Un dysfonctionnement réel qui empêche le moteur de fonctionner doit le bloquer. Au démarrage, par exemple, une déclaration de plugin invalide ou un plugin qui ne démarre pas empêche le démarrage du moteur, conformément au [contrat d’identification](contracts/engine-plugin_identify.md).
 
@@ -38,7 +39,7 @@ Un échange implique le moteur et un seul plugin à la fois. Au sein d’une mê
 
 Le plugin définit les conditions normales d’avancement. Lorsqu’il demande une condition universelle comme la réception de toutes les réponses attendues, le moteur la vérifie et effectue la transition. Dans un QCM en direct, les joueurs attendus sont ceux qui participent à l’ouverture du panneau de question. Un joueur qui arrive pendant l’exécution du plugin attend dans un sas jusqu’à l’étape suivante ; il ne participe pas aux panneaux restants du plugin en cours. Un joueur attendu qui se déconnecte sans avoir répondu reste attendu. Si sa réponse manque, le chronomètre ou une commande de l’animateur permet de quitter le panneau. Sans chronomètre, l’animateur peut intervenir.
 
-Un plugin peut fournir plusieurs panneaux pour une même étape. Une slide peut en avoir un seul ou plusieurs. Une question peut, par exemple, avoir un panneau d’accueil, un panneau de réponse et un panneau de correction. Le plugin décide de leur nombre, de leur rendu et de leur configuration, notamment de la présence et de la durée d’un chronomètre par panneau. Le moteur assure le fonctionnement du chronomètre demandé par le plugin. Le chronomètre est visible sur l’écran principal. À zéro, cet écran change de sous-panneau. À la fin de la durée effective du sous-panneau de fin de temps, le JavaScript de l’écran principal envoie au moteur une consigne de passage à la suite, qui fait avancer l’étape au panneau suivant. Le moteur exécute les transitions d’étape et permet à l’animateur habilité de faire avancer la partie avant que les conditions du plugin soient remplies. Le plugin interprète alors les réponses réellement reçues.
+Un plugin peut fournir plusieurs panneaux pour une même étape. Une slide peut en avoir un seul ou plusieurs. Une question peut, par exemple, avoir un panneau d’accueil, un panneau de réponse et un panneau de correction. Le plugin décide de leur nombre, de leur rendu et de leur configuration, notamment de la présence et de la durée d’un chronomètre par panneau. Le moteur assure le fonctionnement du chronomètre demandé par le plugin. Le chronomètre est visible sur l’écran principal. À zéro, cet écran change de sous-panneau. À la fin de la durée effective du sous-panneau de fin de temps, le JavaScript de l’écran principal envoie au moteur une consigne de passage à la suite, qui fait avancer l’étape au panneau suivant. Le moteur exécute les transitions d’étape et permet à l’animateur habilité de faire avancer la partie avant que les conditions du plugin soient remplies. L’animateur peut avancer dans les panneaux et naviguer dans les deux sens entre les étapes. Le passage au panneau de fin désigné par le plugin valide les résultats, même si les réglages les masquent. Une étape dont les résultats sont validés affiche ce panneau lorsqu’on y revient. La [relance](contracts/engine-plugin_finalize.md#validation-des-résultats-et-relance) repart du début et, pour une étape validée, exige une demande explicite de l’animateur. À chaque fermeture d’un panneau de réponse, le plugin interprète l’historique des tentatives enregistrées.
 
 Kahoot fournit un exemple de rythme pour un quiz animé. Sa documentation indique que les résultats d’une question apparaissent quand tous les joueurs ont répondu ou quand le chronomètre expire. Elle documente aussi, pour les questions ouvertes, le choix de l’hôte d’afficher les réponses ou de passer à la suite. Pour quiz-engine, la commande d’avancement anticipé de l’animateur est une règle explicite du moteur. [Résultats des questions dans Kahoot](https://support.kahoot.com/hc/en-us/articles/360039900153-Tips-for-hosting-a-live-game), [Questions ouvertes dans Kahoot](https://support.kahoot.com/hc/en-us/articles/26630693428883-Kahoot-questions-How-to-use-open-ended-questions)
 
@@ -222,19 +223,30 @@ Les familles déterminent les règles du moteur applicables aux plugins. Les sou
 
 En V1, l’animateur compose l’intégralité du parcours en choisissant et en ordonnant les étapes fournies par les plugins. Un podium apparaît seulement si l’animateur ajoute une étape de podium. Un devoir de classe peut ainsi se terminer après la dernière question ou sa correction, puis afficher l’écran générique de fin.
 
-En V1, le plugin qui pose une question affiche lui-même les résultats propres à cette question, par exemple la répartition des votes. Un plugin de restitution ou de graphique utilise les données générales que le moteur peut fournir, comme la liste des joueurs, leur score total ou leur nombre de bonnes réponses. Il ne lit pas le contenu opaque d’un autre plugin. Les informations visibles suivent les permissions de la session et, après la clôture, les règles de conservation et de pseudonymisation définies plus haut.
+En V1, le plugin qui pose une question affiche lui-même les résultats propres à cette question, par exemple la répartition des votes. Un plugin de restitution ou de graphique utilise les données générales que le moteur peut fournir, comme la liste des joueurs, leur score total ou leur note globale. Il ne lit pas le contenu opaque d’un autre plugin. Les informations visibles suivent les permissions de la session et, après la clôture, les règles de conservation et de pseudonymisation définies plus haut.
 
 ## Paramètres de score du jeu et de la session
 
-Le jeu définit la visibilité des scores par défaut. La session reprend ce choix au lancement et l’animateur peut le modifier, sauf si le jeu interdit la visualisation des scores. Si l’affichage est permis pendant le jeu, il l’est aussi pour le final. Les scores peuvent être masqués pendant le jeu et affichés au final. Lorsque les scores sont masqués pour les participants, l’animateur peut les consulter dans sa vue de contrôle, sauf si le jeu impose leur masquage. Dans ce cas, l’examinateur n’y a pas accès non plus.
+Les cinq modes déterminent quels résultats le moteur prend en compte et quand ils sont affichés automatiquement aux participants.
 
-Le jeu définit également si le score ou la seule note est utilisé, avec trois choix : score par défaut, note seule par défaut, ou note seule obligatoire. Le dernier choix ne peut pas être modifié pour une session et le moteur refuse alors les scores transmis par les plugins. En mode « note seule obligatoire », les scores sont également masqués pendant la session et au final. En mode « note seule par défaut », l’animateur peut choisir d’activer les scores au lancement de la session. Un plugin configuré pour afficher le résultat final doit être la dernière étape du jeu. Sinon, le jeu est signalé ⚠️ avec un encadré orange et ne peut pas lancer de session, tout en restant sauvegardable.
+| Mode | À chaque étape validée | À la fin de la session |
+| --- | --- | --- |
+| Jeu | Note et score | Note et score |
+| Jeu avec résultats à la fin | Aucun résultat affiché | Note et score |
+| Interrogation | Note seule | Note seule |
+| Interrogation avec résultats à la fin | Aucun résultat affiché | Note seule |
+| Examen | Aucun résultat affiché | Aucun résultat affiché |
+
+Les deux modes interrogation et le mode examen utilisent les notes seules. Le moteur n’enregistre pas de score dans ces modes. En mode examen, les notes sont validées selon le déroulement normal et l’animateur gère leur distribution. Les modalités de consultation et de distribution par l’animateur suivent les permissions et les règles de conservation de la session. Le masquage des résultats laisse le panneau de fin actif pour assurer leur validation.
+
+Si un plugin est configuré pour afficher le résultat final, il doit constituer la dernière étape du jeu. Sinon, le jeu est signalé ⚠️ avec un encadré orange. Le jeu reste sauvegardable et la session ne peut être lancée qu’après correction.
+
 
 ## Note et score
 
 La **note** évalue les réponses ou les compétences. Le plugin calcule une note obtenue entière et un maximum entier par activité notée. Le moteur additionne séparément les notes obtenues et les maximums, sans plafonner le résultat. Un maximum nul est possible, par exemple `0/0` pour une activité sans note ou `1/0` pour un bonus.
 
-Le **score** sert à la mécanique du jeu et peut tenir compte de la rapidité. Le plugin calcule le score et le résultat utilisé pour le calcul lié au temps en nombres entiers. Le moteur mesure le temps avec la précision prévue par les contrats. Une activité peut produire une note, un score, les deux ou aucun des deux.
+Le **score** sert à la mécanique du jeu et peut tenir compte de la rapidité. Le plugin calcule le score et le résultat utilisé pour le calcul lié au temps en nombres entiers. Le moteur mesure le temps avec la précision prévue par les contrats et additionne tels quels les scores d’étape validés et autorisés. La cohérence des barèmes relève du développement et de la configuration du jeu. Une activité peut produire une note, un score, les deux ou aucun des deux.
 
 ## Contrats de données par famille
 
@@ -242,11 +254,11 @@ Chaque famille aura ses propres contrats d’échange avec le moteur. Certaines 
 
 L’opacité concerne l’interprétation du contenu. Le contrat doit donner au moteur assez d’informations pour appliquer les permissions, le routage, la conservation et l’effacement, y compris lorsque le contenu opaque contient des données personnelles. Le cadrage des données universelles, des capsules opaques et des échanges figure dans [le document de travail des contrats](contracts/CADRAGE_ECHANGES.md). Le format précis, les champs, le versionnement et les échanges entre familles restent à spécifier.
 
-Pendant une session, tous les joueurs partagent le même panneau de jeu. Le plugin peut faire évoluer localement chaque vue joueur, par exemple pour afficher une attente après une réponse. Le moteur orchestre les transitions entre panneaux et entre étapes. Il transmet les tentatives au plugin, qui décide de leur interprétation et de la réponse retenue.
+Pendant une session, tous les joueurs partagent le même panneau de jeu. Le plugin peut faire évoluer localement chaque vue joueur, par exemple pour afficher une attente après une réponse. Le moteur orchestre les transitions entre panneaux et entre étapes. Pendant la collecte, le moteur achemine les événements vers les écrans autorisés. À la fermeture de chaque panneau de réponse, il transmet au backend du plugin l’historique des tentatives enregistré jusqu’à ce point. Les [règles de diffusion](contracts/engine-plugin_handle_action.md#diffusion-par-écran) s’appliquent aussi en mode examen, où les réponses reçues par l’écran de contrôle sont masquées par défaut et peuvent être affichées par l’examinateur.
 
 Les paramètres et la configuration de la session sont sauvegardés et figés. Une mise à jour du code d’un plugin peut modifier le déroulement ou un recalcul, y compris pour une session déjà lancée. Un recalcul après clôture reste possible si les éléments nécessaires sont encore disponibles et si les règles de conservation l’autorisent.
 
-Le moteur et les plugins auront aussi un contrat pour les mises à jour en cours d’activité, afin qu’un panneau puisse évoluer sans transition d’étape. Par exemple, un panneau animateur peut afficher le nombre de réponses reçues pendant un QCM. Le plugin produit les mises à jour liées à son activité et le moteur les transmet aux vues autorisées.
+Le moteur peut aussi fournir des indicateurs de fonctionnement, comme le nombre de joueurs ayant répondu. Les mises à jour propres à l’activité suivent le [contrat des mises à jour](contracts/plugin-engine_update.md).
 
 ## Points à spécifier dans les contrats
 

@@ -19,7 +19,7 @@ L’application est conçue comme un monolithe modulaire Python, déployé sur u
 
 FastAPI sert les pages, les ressources statiques, l’API et les connexions WebSocket. Le moteur gère les sessions, les participations, les permissions, les chronomètres et la distribution des informations. Les plugins Python définissent les activités, leurs configurations, leurs règles et leurs vues.
 
-Le moteur reçoit les tentatives et les transmet au plugin concerné. Le plugin les interprète et produit les résultats ou les mises à jour de son activité. Les données individuelles sont liées à une participation. Les échanges et responsabilités sont décrits dans le [cadrage des échanges](contracts/CADRAGE_ECHANGES.md).
+Le moteur enregistre les tentatives au nom d’une participation. Le frontend du plugin interprète les événements autorisés pour l’affichage en direct. Le backend du plugin reçoit l’historique à la fermeture de chaque panneau de réponse. Les [contrats de session](contracts/README.md#session) décrivent la séparation de ces circuits.
 
 PostgreSQL stocke les comptes, les jeux, leurs droits et les résultats dont la conservation est activée. SQLAlchemy fournit l’accès aux données et Alembic gère les migrations. Les données nécessaires pendant une session sans conservation sont effacées à sa clôture selon les règles de la vision.
 
@@ -29,7 +29,7 @@ Les pages utilisent HTML, CSS, JavaScript natif et Jinja2. Un client JavaScript 
 
 Le panneau de jeu est commun aux participants d’une session. Une vue joueur peut évoluer localement, par exemple afficher une attente après un clic, sans changer le panneau commun. Le moteur transmet à chaque destinataire les seules données autorisées.
 
-Pour une question en direct, le moteur diffuse le panneau de réponse. Le navigateur transmet les actions par WebSocket. Le moteur identifie la participation et transmet les tentatives au plugin. Le plugin produit ses mises à jour, que le moteur distribue aux vues autorisées.
+WebSocket transporte les [événements et confirmations techniques](contracts/engine-plugin_handle_action.md) entre le moteur et les écrans. Les autorisations sont appliquées côté serveur pour la diffusion comme pour le rejeu. Le client commun participe à la [reconnexion et à la resynchronisation](contracts/plugin-engine_publish_panel.md#reconnexion). Le frontend du plugin reconstruit sa vue et le moteur reste maître de l’état de la session.
 
 FastAPI prend en charge les WebSockets et Traefik les achemine en WSS avec HTTPS. [WebSockets avec FastAPI](https://fastapi.tiangolo.com/advanced/websockets/) · [WebSockets avec Traefik](https://doc.traefik.io/traefik/expose/overview/)
 
@@ -53,9 +53,9 @@ Les connexions d’une même session peuvent arriver sur différents workers. Ce
 
 Lorsqu’un déploiement ne comporte qu’un seul worker, celui-ci tente également de reprendre automatiquement les sessions interrompues à son redémarrage.
 
-Pendant la reprise, le chronomètre de la session est mis en pause afin de préserver le temps des participants. Une fois la restauration réussie, la session et son chronomètre reprennent automatiquement, sans confirmation de l’animateur. Le chronomètre reprend avec le temps restant au moment de l’interruption. La reprise de l’étape s’appuie notamment sur la dernière liste provisoire de notes et scores, selon le [contrat de publication](contracts/plugin-engine_publish_data.md). Les modalités de détection de l’arrêt et de restitution du temps restant sont à définir.
+Pendant la reprise après interruption du worker responsable, le chronomètre de la session est mis en pause afin de préserver le temps des participants. Une fois la restauration réussie, la session et son chronomètre reprennent automatiquement, sans confirmation de l’animateur. Le chronomètre reprend avec le temps restant au moment de l’interruption. La reprise de l’étape s’appuie notamment sur la dernière liste provisoire de notes et scores, selon le [contrat de publication](contracts/plugin-engine_publish_data.md). Les modalités de détection de l’arrêt et de restitution du temps restant sont à définir.
 
-Les tests devront inclure plusieurs sessions réellement simultanées et des réponses arrivant en rafale, notamment pour vérifier leur indépendance, les confirmations et la déduplication.
+Une reconnexion de navigateur ou une erreur du JavaScript d’un plugin ne déclenche pas cette pause. Les tests devront inclure plusieurs sessions réellement simultanées et des réponses arrivant en rafale, notamment pour vérifier leur indépendance, les confirmations et la déduplication.
 
 ## Docker et VPS
 

@@ -15,7 +15,7 @@ La vue joueur peut évoluer localement sans changement du panneau commun, par ex
 Une réponse valide associe chaque template fourni à son écran : écran principal, écran de contrôle ou écran joueur. Le plugin fournit un dictionnaire de données pour le rendu Jinja des templates qu’il transmet.
 
 - Lorsque le plugin fournit au moins un template, le moteur affiche la vue par défaut sur chaque écran dont le template est omis. La vue joueur par défaut est une vue d’attente.
-- Lorsque la réponse valide ne fournit aucun des trois templates, le plugin signale la fin de l’étape.
+- Lorsque la réponse valide ne fournit aucun des trois templates ni désignation de panneau de fin, le plugin signale la fin de l’étape. Un [panneau de fin désigné](engine-plugin_finalize.md#validation-des-résultats-et-relance) s’exécute même si les vues ne présentent aucun résultat.
 - Une réponse mal formée ou un template invalide constitue une erreur de plugin. Le moteur signale l’erreur à l’animateur selon le contrat de l’échange concerné.
 
 ## Contestation
@@ -45,7 +45,15 @@ Après FIN 1, le moteur transmet le booléen de contestation dans sa demande de 
 
 ## Reconnexion
 
-Après une reconnexion, le moteur renvoie le panneau en cours si le navigateur le demande. Un simple signal de présence d’un navigateur qui possède déjà le panneau actuel ne déclenche pas son téléchargement. Si la session est passée à un autre panneau pendant la déconnexion, le navigateur reçoit le panneau actuel. Les modalités de synchronisation de l’état restent à définir.
+Après une reconnexion, le moteur renvoie le panneau en cours si le navigateur le demande. Un simple signal de présence d’un navigateur qui possède déjà le panneau actuel ne déclenche pas son téléchargement. Si la session est passée à un autre panneau, le navigateur reprend au panneau actuel.
+
+Pendant la collecte, l’écran principal et l’écran de contrôle peuvent recevoir un rejeu ordonné de l’historique de l’étape dans le périmètre autorisé par le [contrat des événements](engine-plugin_handle_action.md#diffusion-par-écran). Les mêmes règles valent pour l’envoi initial et pour le rejeu, y compris les restrictions du mode examen et l’effacement après bannissement. Le moteur délimite la portion rejouée et reprend le flux avec les événements ultérieurs, y compris ceux reçus pendant la resynchronisation. La vue doit pouvoir reconstruire son état sans omission ni double application et sans prendre un événement d’un ancien panneau pour un événement du panneau courant. Le protocole de reprise et ses repères restent à formaliser.
+
+Le JavaScript du plugin reconstruit sa représentation à partir des événements et de la vue du panneau en cours. Le moteur ne conserve aucun état graphique propre au plugin et la reconnexion ne demande aucun appel à son backend pour refabriquer cet état. La session continue pendant cette opération. La reprise de la vue joueur suit le [contrat des actions](engine-plugin_handle_action.md#retour-au-participant).
+
+## Défaillance d’affichage
+
+Une animation ou un JavaScript du plugin peut échouer sans bloquer la réception, l’enregistrement des réponses, le chronomètre ni la résolution. Les autres écrans continuent autant que possible et la session ne se met pas automatiquement en pause. Le moteur signale une défaillance détectable sur l’écran de contrôle pour permettre à l’animateur d’intervenir. Si l’écran principal ne transmet plus la consigne de transition, le [secours du chronomètre](engine-plugin_timer_expired.md) s’applique.
 
 ## À préciser
 

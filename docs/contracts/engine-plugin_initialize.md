@@ -14,7 +14,9 @@ En cas d’échec, l’animateur peut rafraîchir pour tenter de relancer l’in
 
 ## Premiers panneaux
 
-Dans sa réponse d’initialisation réussie, le plugin fournit les templates initiaux et les données de rendu Jinja. Comme pour une demande de panneau suivant, le moteur applique les [vues par défaut](plugin-engine_publish_panel.md#vues-par-défaut) pour les écrans omis. Si les trois templates sont absents, le moteur finalise l’étape sans afficher de panneau. Chaque vue s’adapte à son écran et peut évoluer localement dans un sous-panneau, par exemple après une réponse définitive à un QCM.
+Le plugin déclare ses besoins de diffusion des événements en direct avec les vues concernées. Le moteur applique les [règles de diffusion par écran](engine-plugin_handle_action.md#diffusion-par-écran). La forme de cette déclaration reste à préciser.
+
+Dans sa réponse d’initialisation réussie, le plugin fournit les templates initiaux et les données de rendu Jinja. Comme pour une demande de panneau suivant, le moteur applique les [vues par défaut](plugin-engine_publish_panel.md#vues-par-défaut) pour les écrans omis. Si les trois templates sont absents et que la réponse ne désigne pas de panneau de fin, le moteur termine l’étape sans afficher de panneau. Chaque vue s’adapte à son écran et peut évoluer localement dans un sous-panneau, par exemple après une réponse définitive à un QCM.
 
 Les étapes internes de l’initialisation peuvent être inscrites dans un journal technique pour le débogage.
 

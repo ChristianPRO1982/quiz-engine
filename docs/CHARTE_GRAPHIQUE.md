@@ -95,6 +95,8 @@ Le composant suit les principes de `lyrics-slide-show/docs/popup_messagebox.md`.
 
 Les propositions d’animation et de joueur utilisent des aplats unis, des bordures fines et une typographie lisible. Dans l’exemple de QCM, les lettres distinguent les réponses et le joueur voit sa sélection par inversion des couleurs. L’écran de contrôle reprend le menu coulissant du site et conserve ses commandes et panneaux de suivi.
 
+Sur l’écran de contrôle en mode examen, les réponses reçues sont masquées par défaut. Une commande à bascule accessible permet de les afficher ou de les masquer pour l’étape, avec un état annoncé. Ce choix n’agit que sur cet écran. La vue joueur garde ses retours techniques pendant la collecte. Les règles serveur de [diffusion par écran](contracts/engine-plugin_handle_action.md#diffusion-par-écran) font référence.
+
 ### Sections pendant la session
 
 Au début de l’affichage, les écrans principal et joueur montrent en grand les sections précédentes et la section courante dans des rectangles. Les rectangles s’organisent de gauche à droite et passent à la ligne si nécessaire. Sur un smartphone en portrait, ils s’organisent verticalement à gauche et passent en colonnes si nécessaire.

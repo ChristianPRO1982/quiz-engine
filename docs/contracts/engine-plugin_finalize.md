@@ -4,13 +4,13 @@ Statut : en cours de définition.
 
 ## Responsabilités
 
-Le plugin indique la fin de l’étape par une réponse valide qui ne fournit aucun template à l’[initialisation](engine-plugin_initialize.md#premiers-panneaux) ou à la [demande du panneau suivant](engine-plugin_next_panel.md#échange). Cette réponse suffit pour que le moteur finalise l’étape et effectue la transition vers l’étape de session suivante. Le plugin ne modifie pas directement l’état de la session.
+Le plugin indique la fin de l’étape par une réponse valide qui ne fournit aucun template à l’[initialisation](engine-plugin_initialize.md#premiers-panneaux) ou à la [demande du panneau suivant](engine-plugin_next_panel.md#échange). Cette réponse indique la sortie de l’étape. Pour une étape à résultats, la validation a lieu dès l’entrée dans le panneau de fin déclaré par le plugin. Le plugin ne modifie pas directement l’état de la session.
 
 L’animateur peut demander de passer directement à l’étape suivante ou d’arrêter la session à tout moment.
 
 ## Saut d’étape
 
-Avant le saut, le moteur avertit l’animateur que les notes et scores de l’étape seront perdus, y compris ceux déjà reçus, et lui demande de confirmer. Une fois la commande confirmée, le moteur :
+Pour une étape non validée, avant le saut, le moteur avertit l’animateur que les notes et scores de l’étape seront perdus, y compris ceux déjà reçus, et lui demande de confirmer. Une fois la commande confirmée, le moteur :
 
 1. Ferme la réception pour le panneau en cours et quitte l’étape sans dernier appel au plugin.
 2. Écarte la liste provisoire de notes et scores. Aucun résultat de l’étape sautée n’est enregistré ni ajouté aux totaux.
@@ -19,15 +19,23 @@ Avant le saut, le moteur avertit l’animateur que les notes et scores de l’é
 
 ## Déroulement normal
 
-Au passage du panneau de jeu au panneau suivant, le moteur transmet les données au plugin. Le panneau suivant, souvent un panneau de fin, calcule les résultats et les transmet au moteur. Lorsque l’animateur demande ensuite le panneau suivant, le moteur transmet cette demande au plugin. Si le plugin n’a plus de panneau, il indique qu’il a terminé son étape.
+Le moteur clôture la collecte selon les conditions autorisées : expiration du chronomètre et de sa marge de réception, commande normale de l’animateur ou arrêt anticipé selon le [contrat du chronomètre](plugin-engine_request_timer.md#arrêt-anticipé). À chaque fermeture d’un panneau de réponse dans le déroulement normal, il remet au backend du plugin l’[historique ordonné](engine-plugin_handle_action.md#collecte-et-historique) des tentatives enregistrées jusqu’à cette fermeture. Le plugin peut alors produire une liste provisoire de résultats. L’entrée dans le panneau de fin valide la dernière liste applicable.
+
+Le backend du plugin interprète les tentatives, applique ses règles métier, dont la détection de triche éventuelle, et produit les notes et résultats autorisés. Le moteur enregistre ces résultats et applique les [règles universelles de totalisation](plugin-engine_publish_data.md). Une réponse valide sans template indique ensuite la fin de l’étape. Le [saut d’étape](#saut-détape) garde son traitement distinct.
+
+## Validation des résultats et relance
+
+Le plugin désigne chaque panneau qui peut terminer l’étape et fournit les résultats de la résolution. Un parcours à branches peut avoir plusieurs panneaux de fin possibles. Pour l’exécution en cours, c’est l’entrée dans le panneau de fin effectivement atteint qui déclenche la validation. À l’entrée dans ce panneau, le moteur enregistre et valide les notes et scores applicables et recalcule les totaux de la session. Une étape validée ne peut être relancée que sur demande explicite de l’animateur. Le panneau de fin reste actif même si les paramètres et le mode de jeu masquent les notes et scores sur tous les écrans. Quitter une étape déjà validée par une commande de navigation laisse ses résultats dans les totaux. Un retour sur une étape validée affiche son dernier panneau selon le [contrat de transition](engine-plugin_next_panel.md#navigation-entre-les-étapes).
+
+La relance démarre une nouvelle exécution au premier panneau de l’étape, qu’elle ait été validée ou non. Un retour par navigation ne constitue pas à lui seul une relance. Le moteur conserve les notes et scores de l’exécution précédente dans le journal selon les règles de conservation de la session. Dès la relance, le moteur rend les anciens résultats caducs et recalcule les totaux à partir des résultats des autres exécutions encore applicables. Les nouveaux résultats prennent leur place dans les totaux à l’entrée dans le panneau de fin de la nouvelle exécution. Les valeurs archivées ne participent plus aux totaux, même si la nouvelle exécution ne produit aucun résultat.
 
 ## Résultats et historique
 
 Une étape peut se terminer sans note ni score. La famille du plugin définit les résultats qu’il est autorisé à produire et le développeur du plugin respecte ces règles. Par exemple, la famille présentation ne permet pas à une slide de produire une note ou un score.
 
-Le [contrat de publication](plugin-engine_publish_data.md) fait référence pour le format et le traitement des résultats. Le plugin peut les transmettre dans la réponse indiquant qu’il n’a plus de panneau.
+Le [contrat de publication](plugin-engine_publish_data.md) fait référence pour le format et le traitement des résultats. La dernière liste applicable est validée à l’entrée dans le panneau de fin.
 
-Le moteur a déjà enregistré l’action du participant, sa réponse et le temps associé. Le plugin peut fournir une note sous la forme d’une valeur obtenue et d’un maximum `<n>/<m>`, ainsi qu’un score. Ces informations sont transmises comme données comprises par le moteur pour qu’il puisse les additionner aux totaux et les enregistrer dans l’historique détaillé.
+L’historique des tentatives est distinct de l’historique de résultats. Le plugin peut fournir une note sous la forme d’une valeur obtenue et d’un maximum `<n>/<m>`, ainsi qu’un score d’étape. Le moteur gère ces données universelles et leurs totaux selon le contrat de publication.
 
 L’historique détaillé comporte les informations d’audit utiles, notamment :
 
@@ -39,7 +47,7 @@ L’historique détaillé comporte les informations d’audit utiles, notamment 
 
 La transmission, l’affichage et la conservation de ces informations suivent les permissions et les règles de la session. Le format précis et les champs d’audit complémentaires restent à définir.
 
-Si la session se termine alors qu’une étape est encore en cours, le moteur enregistre ses résultats selon le [contrat de publication](plugin-engine_publish_data.md). Le saut d’une étape suit la règle ci-dessus, y compris si cette étape est la dernière du parcours.
+Si l’animateur arrête la session, le moteur ferme la collecte en cours sans demander au plugin de produire des résultats pour une étape non validée. Les éventuels résultats provisoires de cette étape restent hors du bilan. Seules les réponses prises en compte dans les résultats validés et toujours applicables contribuent au bilan et aux totaux. Le saut d’une étape suit la règle ci-dessus, y compris si cette étape est la dernière du parcours.
 
 La fin d’une étape est distincte de la clôture de la session. À la clôture, le moteur affiche l’écran commun de fin et applique les règles de conservation et d’effacement.
 
@@ -49,4 +57,4 @@ Si le plugin ne répond pas lorsqu’il doit terminer son étape, l’animateur 
 
 ## À préciser
 
-Le format des résultats et de l’historique, ainsi que les erreurs et la gestion technique d’une interruption anticipée, restent à définir.
+Le format des résultats et de l’historique ainsi que les erreurs restent à définir.

@@ -101,7 +101,7 @@ Le prochain parcours de référence va de la configuration de la slide à la cl�
 - [x] Exposer à l’éditeur les déclarations, les descriptions de configuration et les erreurs de vérification des plugins.
 - [x] Permettre à un modérateur de valider ou dévalider un plugin et de consulter ou relancer les vérifications des jeux concernés.
 - [x] Appliquer les délais de réponse configurables lors de la vérification et de la correction et gérer les plugins indisponibles ou dévalidés, tout en permettant la sauvegarde prévue.
-- [ ] Vérifier les options canoniques, les valeurs par défaut et les sources de choix avec les familles et modes de jeu prévus.
+- [ ] Vérifier les options canoniques, les valeurs par défaut et les sources de choix avec les familles et modes de jeu prévus. Aligner la préparation sur les 5 secondes par défaut du délai tampon lorsque le plugin autorise des réponses modifiables et demande l’arrêt anticipé, en conservant les valeurs déjà enregistrées.
 
 **Interfaces et traductions**
 
@@ -157,6 +157,9 @@ Avant de développer le moteur de session, définir les mécanismes de coordinat
 - [ ] Définir les données à persister pour restaurer le contexte de la session et du plugin actif, les participations, le panneau, les actions et les résultats provisoires. Préciser comment retrouver le temps restant du chronomètre et rétablir les vues lors de la reconnexion.
 - [ ] Formaliser en premier les objets et interfaces Python nécessaires à la slide en session. Couvrir l’initialisation, les vues, le panneau suivant et la fin d’étape. Préciser l’identification des échanges pour rejeter les réponses devenues obsolètes après une transition ou une relance.
 
+- [x] Cadrer la séparation entre collecte en direct et résolution, l’enveloppe des événements et les permissions des trois écrans dans les [contrats de session](contracts/README.md#session).
+- [ ] Formaliser le protocole WebSocket et le rejeu ordonné avec reprise du flux, la déclaration des besoins de diffusion et la frontière de résolution. Aligner les réglages de préparation et de lancement sur les cinq modes. Préciser la reprise de l’affichage d’une étape non validée selon les [points ouverts](contracts/README.md#arbitrages-et-formats-ouverts).
+
 **Validation**
 
 - [ ] Les mécanismes nécessaires à l’exécution et à la reprise des sessions sont suffisamment définis pour développer le moteur de session et préparer leurs tests.
@@ -169,7 +172,11 @@ Construire le lancement d’une session à partir d’une copie figée du jeu sa
 
 - [ ] Une session peut être lancée avec des participants à partir d’un jeu sauvegardé contenant une slide. Les vues apparaissent sur les écrans prévus et l’animateur peut avancer jusqu’à l’écran générique de fin de session.
 - [ ] Une personne peut rejoindre une session autorisée d’un jeu privé sans obtenir le droit de consulter le contenu de préparation.
-- [ ] Les actions et mises à jour traversent les contrats et les vues reçoivent les seules données autorisées.
+- [ ] Les actions et mises à jour traversent les contrats. Le moteur remet l’historique à la résolution à chaque fermeture de panneau de réponse, sans appel au backend par tentative. Les trois écrans reçoivent les seules données autorisées.
+- [ ] Vérifier la navigation entre étapes et la validation de la dernière liste à l’entrée dans le panneau de fin atteint, y compris dans un parcours à branches et quand aucune vue ne présente les résultats. Vérifier qu’une relance explicite d’une étape validée archive ses anciens résultats, recalcule les totaux sans eux et intègre les nouveaux à leur validation.
+- [ ] Lors d’un arrêt anticipé demandé par l’animateur, le bilan comprend les seuls résultats validés encore applicables. Le moteur ne lance aucune résolution de l’étape non validée en cours.
+- [ ] Vérifier que les scores validés et applicables s’additionnent tels quels, y compris lorsque deux étapes utilisent des barèmes différents.
+- [ ] Vérifier la validation, l’affichage et la distribution des notes et scores dans les cinq modes de jeu.
 - [ ] Le moteur recueille les likes à la fin d’une session et applique la limite d’un like par joueur pour cette session.
 
 ## 🚧 6. Déboguer le moteur de session
@@ -178,7 +185,7 @@ Tester et corriger en profondeur le déroulement complet, notamment les arrivée
 
 **Validation**
 
-- [ ] Le moteur et le premier plugin fonctionnent ensemble sur un parcours complet.
+- [ ] Le moteur et le premier plugin fonctionnent ensemble sur un parcours complet. Vérifier les [scénarios de référence](contracts/README.md#scénarios-de-référence) qui exigent des réponses à l’aide de doublures tant qu’aucun plugin interactif n’est livré.
 - [ ] Deux sessions qui utilisent le même plugin avancent indépendamment lorsqu’une session rencontre une erreur, dépasse un délai ou saute une étape. Les réponses obsolètes sont ignorées et les résultats provisoires d’une étape sautée sont écartés.
 - [ ] Des connexions réparties entre plusieurs workers reçoivent des vues cohérentes. Après l’arrêt du worker responsable, la session reprend avec son panneau, ses données et le temps restant du chronomètre. Vérifier aussi la reprise après redémarrage avec un seul worker.
 - [ ] Les tests des contrats, du moteur et du plugin vérifient la déduplication et les confirmations après reconnexion, ainsi que l’arrêt anticipé, la marge de réception et la transition de secours du chronomètre. Utiliser des doublures pour les comportements absents de la slide.
