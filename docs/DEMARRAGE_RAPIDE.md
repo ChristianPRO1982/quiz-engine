@@ -69,6 +69,8 @@ docker compose exec quiz-engine alembic current
 
 `upgrade head` applique les migrations manquantes dans l’ordre. Démarrer le service une fois la migration réussie. La révision installée, affichée par `alembic current`, doit correspondre à la révision disponible dans l’image, affichée par `docker compose exec quiz-engine alembic heads`. L’historique Alembic se trouve dans le schéma configuré.
 
+Le [contrat de mise en service des plugins](contracts/engine-plugin_identify.md#contrôles-au-démarrage) décrit le bilan attendu au démarrage et le refus de disponibilité si un contrôle obligatoire échoue. La feuille de route suit l’implémentation de la campagne complète et de la reconstruction du registre.
+
 L’application locale répond sur [http://localhost:8000](http://localhost:8000). Pour consulter les journaux ou arrêter le conteneur :
 
 ```bash

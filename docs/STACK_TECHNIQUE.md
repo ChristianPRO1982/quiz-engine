@@ -2,6 +2,8 @@
 
 Ce document présente la stack de la refonte. Il accompagne la [vision](VISION.md), le [glossaire](VOCABULAIRE.md) et le [cadrage des échanges moteur–plugin](contracts/CADRAGE_ECHANGES.md). Les contrats de préparation disposent d’interfaces Python. Les formats des échanges de session restent à préciser.
 
+La [charte architecturale](CHARTE_ARCHITECTURALE.md) fixe les principes dans lesquels s’inscrivent ces choix techniques.
+
 L’application est conçue comme un monolithe modulaire Python, déployé sur un VPS. Un même backend sert le site, l’API et les connexions temps réel. Les plugins apportent leurs règles et leurs panneaux.
 
 | Besoin | Technologie | Rôle |
@@ -70,13 +72,19 @@ Le déploiement reprend l’organisation de la stack qr-code du VPS :
 
 L’image installe les dépendances à partir du fichier de verrouillage. [Utiliser uv avec Docker](https://docs.astral.sh/uv/guides/integration/docker/)
 
+La mise en service d’un conteneur intervient après une seule campagne de [contrôles des plugins installés](contracts/engine-plugin_identify.md#contrôles-au-démarrage) et la validation de la [reconstruction du registre](MODELE_DONNEES.md#reconstruction-du-registre-au-démarrage). Le choix du mécanisme qui partage ce résultat entre les workers et conditionne leur disponibilité relève de l’implémentation du démarrage.
+
 ## Qualité et releases
 
 uv gère l’environnement Python et les dépendances. pytest et coverage servent aux tests et à la mesure de couverture. Ruff vérifie le lint et le formatage. python-semantic-release gère les versions, le changelog et la publication des releases.
 
-Les vérifications couvrent le moteur, les plugins et des parcours complets avec plusieurs connexions WebSocket. Des tests navigateur vérifient les vues et la reconnexion.
+La CI/CD GitHub exécute les vérifications reproductibles du dépôt. Les parcours à couvrir comprennent les tests unitaires, contractuels, fonctionnels et d’intégration, les analyses statiques et la non-régression. Les futurs essais de session incluent plusieurs connexions WebSocket, la résilience, le rendu et la reconnexion dans le navigateur.
+
+Le démarrage du conteneur contrôle les exigences techniques essentielles dans l’environnement effectivement déployé. Les contrôles restent simples, déterministes et proportionnés. Les tests de CI peuvent exercer ces contrôles, notamment l’agrégation des anomalies et le retour arrière PostgreSQL. La revue architecturale examine les responsabilités et l’intention des contrats, selon la [charte architecturale](CHARTE_ARCHITECTURALE.md#portée-des-contrôles).
 
 ## Versionnement des plugins
+
+La version déclarée d’un plugin et ses effets sur les jeux suivent le [contrat d’identification](contracts/engine-plugin_identify.md#version-du-plugin) et le [contrat de configuration](contracts/engine-plugin_configure.md#compatibilité-après-un-changement-de-version). Les règles ci-dessous portent sur les commits et les releases du projet.
 
 - L’ajout d’un plugin est un `feat` et la correction d’un plugin est un `fix`.
 - Une modification est un `fix` ou un `feat` selon sa nature.

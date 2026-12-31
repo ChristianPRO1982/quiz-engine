@@ -1,6 +1,6 @@
 # Feuille de route de la refonte
 
-Cette feuille de route suit la [vision](VISION.md), le [vocabulaire](VOCABULAIRE.md), la [stack technique](STACK_TECHNIQUE.md) et le [cadrage des échanges moteur–plugin](contracts/CADRAGE_ECHANGES.md). Elle organise le développement du moteur et des plugins en étapes vérifiables.
+Cette feuille de route suit la [charte architecturale](CHARTE_ARCHITECTURALE.md), la [vision](VISION.md), le [vocabulaire](VOCABULAIRE.md), la [stack technique](STACK_TECHNIQUE.md) et le [cadrage des échanges moteur–plugin](contracts/CADRAGE_ECHANGES.md). Elle organise le développement du moteur et des plugins en étapes vérifiables.
 
 Pour Codex : chaque étape porte 🚧 tant que ses validations ne sont pas toutes cochées ; remplacer 🚧 par ✅ lorsque toutes ses validations sont satisfaites et cochées. Si une validation cesse d’être satisfaite, la décocher et remettre 🚧. Ne cocher une validation qu’après vérification. Pour « Après la base du moteur », appliquer la même règle aux cases de cette section.
 
@@ -14,6 +14,7 @@ Formaliser les premiers contrats sous forme d’interfaces et d’objets Python,
 
 **Travail à réaliser**
 
+- [x] Formaliser la charte architecturale, les exigences de mise en service et les règles de compatibilité des versions dans leurs documents de référence.
 - [x] Vérifier la cohérence du cadrage et des contrats existants, notamment les familles, les panneaux, les contestations, les résultats et la reprise ; harmoniser le vocabulaire.
 - [x] Corriger les contradictions et placer chaque règle dans le contrat approprié, sans multiplier les copies ni remettre en cause les décisions déjà prises. Distinguer les points nécessitant un arbitrage des choix techniques qui peuvent être proposés directement.
 - [x] Formaliser en priorité l’identification et la configuration des plugins : déclaration, catalogue des familles, paramètres, vérification et erreurs.
@@ -97,6 +98,9 @@ Le prochain parcours de référence va de la configuration de la slide à la cl�
 
 - [x] Découvrir les plugins de préparation au démarrage, valider leurs déclarations et raccorder la synchronisation du catalogue au démarrage avec PostgreSQL.
 - [x] Vérifier sur PostgreSQL la synchronisation du catalogue au démarrage et le marquage des étapes après un changement de version.
+- [ ] Implémenter et vérifier la [campagne unique par démarrage de conteneur](contracts/engine-plugin_identify.md#contrôles-au-démarrage), avec bilan des anomalies et refus de mise en service en cas d’échec obligatoire.
+- [ ] Faire évoluer le schéma PostgreSQL, puis vérifier la [reconstruction intégrale du registre](MODELE_DONNEES.md#reconstruction-du-registre-au-démarrage) et l’application atomique de la compatibilité des jeux, y compris le retour arrière et la préservation des références et de la modération.
+- [ ] Aligner les déclarations, les états des jeux et l’autorisation de lancement sur le [contrat de compatibilité](contracts/engine-plugin_configure.md#compatibilité-après-un-changement-de-version). Vérifier les versions inchangées, les hausses compatibles, les changements majeurs, les retours à une version antérieure et la reprise des versions libres.
 - [x] Marquer les étapes pour vérification lorsqu’une version de plugin change et préserver la configuration enregistrée si une correction proposée échoue.
 - [x] Exposer à l’éditeur les déclarations, les descriptions de configuration et les erreurs de vérification des plugins.
 - [x] Permettre à un modérateur de valider ou dévalider un plugin et de consulter ou relancer les vérifications des jeux concernés.

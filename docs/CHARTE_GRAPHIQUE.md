@@ -1,5 +1,7 @@
 # Charte graphique et templates génériques
 
+Pour les plugins, cette charte est indicative. Les ressources et composants communs sont recommandés et leur utilisation est facultative, y compris pour les boutons et les formulaires. Les plugins peuvent créer leurs propres vues, styles et animations sans dérogation. Le moteur ne vérifie pas l’adhésion graphique au démarrage. Les exigences techniques et de sécurité des ressources restent applicables selon la [charte architecturale](CHARTE_ARCHITECTURALE.md#dix-principes).
+
 Quiz-Engine reprend les principes d’interface de Lyrics Slide Show et d’Animation Messe. Les deux projets servent de référence pour la barre verticale à gauche, le menu hamburger, la boîte de dialogue et l’organisation des thèmes. Les templates génériques de Quiz-Engine utilisent Jinja conformément à la [stack technique](STACK_TECHNIQUE.md).
 
 ## Maquettes consultables

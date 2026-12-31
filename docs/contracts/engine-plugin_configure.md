@@ -72,7 +72,7 @@ Un jeu peut être sauvegardé même si une étape contient un champ obligatoire 
 Le moteur calcule l’état du jeu dans le catalogue à partir de ses étapes.
 
 - **✔️ Valide** si toutes les étapes sont valides.
-- **⚠️ Orange** si au moins une étape est orange. Une étape est orange quand elle est à vérifier ou à corriger, notamment si un champ obligatoire manque ou si une correction automatique échoue.
+- **⚠️ Orange** si au moins une étape est à vérifier ou à corriger. Une vérification en attente après une mise à jour compatible peut être non bloquante selon les [règles de compatibilité](#compatibilité-après-un-changement-de-version). Un champ obligatoire manquant ou une configuration refusée bloque le lancement.
 - **❌ Rouge** si le jeu utilise un plugin dévalidé ou supprimé. Cet état prime sur l’orange.
 
 Un jeu existant peut conserver et sauvegarder une étape utilisant un plugin dévalidé après sa création. Il ne peut pas lancer de nouvelle session tant que ce plugin est dévalidé.
@@ -81,7 +81,21 @@ Pour vérifier une étape, le moteur transmet au plugin toute sa configuration. 
 
 Lorsqu’une étape échoue à la vérification, le plugin renvoie toutes les erreurs détectées en une fois. Chaque erreur explique ce qu’il faut corriger. Pour une erreur liée à un champ, le plugin renvoie son identifiant technique et le moteur construit l’ancre HTML permettant d’y accéder. Le moteur affiche une liste flottante des erreurs et leur explication au-dessus du champ concerné lorsque celui-ci peut être identifié.
 
-Si un plugin ne répond pas pendant la vérification, la sauvegarde du jeu reste possible. Le délai de réponse est configurable dans `config.ini` et vaut 5 secondes par défaut. Le jeu est indiqué comme « à corriger » et ne peut pas servir à lancer une session. Au redémarrage du déploiement Docker, le moteur repère les plugins dont la version déclarée a changé et marque les étapes de jeu qui les utilisent comme nécessitant une vérification. Un modérateur peut consulter l’état des jeux et lancer une vérification en masse sur l’ensemble du site. Celle-ci traite les étapes marquées parce que leur plugin a changé, éventuellement par lots. Tant qu’une étape est marquée pour vérification, le jeu entier est « à vérifier » et ne peut pas lancer de nouvelle session. L’état du jeu dépend de chacune de ses étapes. Le mécanisme de comparaison et de conservation des versions reste à définir.
+Si un plugin ne répond pas pendant la vérification, la sauvegarde du jeu reste possible. Le délai de réponse est configurable dans `config.ini` et vaut 5 secondes par défaut. Le jeu est indiqué comme « à corriger » et ne peut pas servir à lancer une session. Un modérateur peut consulter l’état des jeux et lancer une vérification en masse sur l’ensemble du site, éventuellement par lots.
+
+## Compatibilité après un changement de version
+
+Lors de la [reconstruction du registre](../MODELE_DONNEES.md#reconstruction-du-registre-au-démarrage), le moteur compare les versions selon le [contrat d’identification](engine-plugin_identify.md#version-du-plugin). Il conserve la version à laquelle la configuration correspond, la trace de sa dernière vérification et le caractère bloquant ou non de la vérification à effectuer.
+
+| Évolution du plugin | Effet sur le lancement d’un jeu concerné |
+| --- | --- |
+| Version inchangée | Aucune nouvelle conséquence. Les vérifications et blocages en cours persistent. |
+| Hausse mineure ou corrective dans la même version majeure | Avertissement avec vérification en attente. L’étape déjà vérifiée reste utilisable pendant l’attente si sa configuration n’a pas changé et si aucune autre règle ne bloque le lancement. |
+| Changement de version majeure ou retour à une version antérieure | Avertissement et lancement bloqué jusqu’à une vérification réussie avec la version installée. |
+| Transition d’une version libre non comparable vers le format actuel | Conservation du jeu et de sa configuration. Le lancement est bloqué jusqu’à une vérification réussie avec la version installée. |
+| Plugin retiré ou dévalidé | Blocage selon les règles de disponibilité. L’entrée dans le registre technique et la décision du modérateur sont traitées séparément. |
+
+Une mise à jour compatible ultérieure ne lève pas un blocage antérieur resté en attente. Un refus de configuration ou un échec de vérification applique les règles habituelles de correction. La vérification réussie de la configuration existante ou d’une correction proposée par le plugin lève le blocage de compatibilité. Le moteur applique ces règles à chaque étape et autorise le lancement du jeu lorsque toutes ses étapes satisfont les conditions requises.
 
 ## Correction après mise à jour d’un plugin
 

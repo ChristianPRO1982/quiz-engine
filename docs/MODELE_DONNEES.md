@@ -52,13 +52,25 @@ Le modèle et le fonctionnement des groupes en mode autonome prennent pour réf�
 
 | Relation proposée | Clés et liens |
 | --- | --- |
-| `plugin_catalog` | Identifiant technique stable, version déclarée, famille et état de validation. L’installation et la découverte du code relèvent du moteur et du déploiement. Une référence reste identifiable après la disparition du plugin pour signaler les jeux concernés. |
+| Registre technique des plugins | Ensemble des plugins réellement installés, avec leurs identifiants, versions et métadonnées courantes. La découverte dans le déploiement fait autorité sur cet ensemble. |
+| Références persistantes des plugins | Identité stable, dernière version connue et décision de modération. Elles restent accessibles aux étapes après le retrait d’un plugin. Le schéma actuel regroupe le registre et ces références dans `plugin_catalog`. |
 | `game` | Un propriétaire obligatoire, personne ou groupe, et les paramètres universels du jeu. La confidentialité (`is_public`) et la validation éditoriale (`editorially_validated`) sont distinctes des partages et de l’état technique. Le transfert change le propriétaire. La suppression du compte ou du groupe propriétaire supprime ses jeux. |
 | `game_transfer_request` | Au plus une demande en attente par jeu, sans échéance. Elle référence exactement une personne ou un groupe destinataire. La demande enregistre les partages dont la suppression a été confirmée par le propriétaire actuel. Une acceptation vérifie cette liste, supprime les partages concernés, remplace le propriétaire et efface la demande dans la même transaction. Une annulation ou la suppression du jeu ou du destinataire efface aussi la demande. |
 | `game_edit_lock` | Au plus un verrou de modification actif par jeu, avec son détenteur et les informations nécessaires au calcul de son expiration après inactivité. |
 | `game_stage` | Une étape appartient à un jeu. Sa position est unique dans ce jeu. Elle référence un plugin et porte sa configuration spécifique en JSONB ainsi que son état et sa version de vérification. |
 
 Un jeu peut avoir plusieurs étapes du même plugin. Le moteur gère l’ordre, les paramètres canoniques, les droits et l’état de vérification. Le plugin valide la signification de ses propres champs. Une mise à jour déclenche une nouvelle vérification selon le [contrat de configuration](contracts/engine-plugin_configure.md). La déclaration courante n’est pas recopiée dans chaque étape.
+
+### Reconstruction du registre au démarrage
+
+Après la découverte et le succès de tous les [contrôles obligatoires](contracts/engine-plugin_identify.md#contrôles-au-démarrage), le moteur reconstruit le registre technique et applique la compatibilité des jeux dans une transaction PostgreSQL unique.
+
+1. Relever les identifiants, les versions précédentes et les décisions de modération utiles à la reconstruction et à la comparaison.
+2. Supprimer l’ensemble des anciennes entrées du registre technique et insérer une entrée pour chaque plugin découvert et contrôlé, même si sa version est inchangée. Un ensemble découvert vide produit un registre technique vide. L’état initial d’un plugin nouvellement installé est dévalidé. Les décisions déjà enregistrées sont conservées.
+3. Appliquer les [règles de compatibilité](contracts/engine-plugin_configure.md#compatibilité-après-un-changement-de-version). Les jeux, leurs étapes, leurs configurations et leurs références persistantes restent disponibles. Un plugin retiré est absent du registre technique et ses références permettent toujours de signaler les jeux bloqués.
+4. Valider la transaction puis autoriser la mise en service. Si une opération échoue, annuler toutes les modifications, préserver l’état antérieur et journaliser le refus de démarrage.
+
+La clé étrangère actuelle de `game_stage.plugin_id` cible `plugin_catalog`. La future migration doit faire porter ce lien sur une référence persistante avant de permettre la suppression de toutes les entrées techniques. Elle doit reprendre les références, les décisions de modération et les versions nécessaires à la comparaison. Le choix du nom et de la structure physique des relations reste au chantier d’implémentation.
 
 ## Sessions, participations et résultats
 

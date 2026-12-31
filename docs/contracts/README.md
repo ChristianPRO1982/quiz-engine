@@ -2,7 +2,7 @@
 
 Ces fichiers décrivent les mécanismes identifiés et les décisions déjà prises. La préparation dispose de contrats techniques en Python. Les formats de session seront affinés à partir des premiers retours d’intégration. Le [cadrage des échanges](CADRAGE_ECHANGES.md) contient les décisions communes et les points à spécifier. Le [glossaire](../VOCABULAIRE.md) définit les termes employés.
 
-Les contrats appliquent les [principes de fonctionnement](../VISION.md#principes-de-fonctionnement) du projet : poursuivre la session autant que possible en signalant les erreurs, et réserver la logique des activités aux plugins.
+Les contrats appliquent la [charte architecturale](../CHARTE_ARCHITECTURALE.md). Elle définit les responsabilités et la place des contrats au sein des références du projet.
 
 Le nom indique l’initiateur, le destinataire et l’objectif de l’échange. Un fichier décrit aussi les réponses à cet échange. Pour chaque session, le moteur communique avec un seul plugin à la fois. Les sessions sont indépendantes et peuvent communiquer simultanément avec leurs plugins respectifs.
 

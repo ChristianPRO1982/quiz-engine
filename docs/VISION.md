@@ -17,11 +17,13 @@ Le moteur connaît le déroulement de la session. Le plugin définit les règles
 
 ## Principes de fonctionnement
 
+La [charte architecturale](CHARTE_ARCHITECTURALE.md) fait référence pour la répartition des responsabilités, la liberté d’implémentation et la conformité aux contrats.
+
 ### Continuer autant que possible
 
 « Show must go on » guide le déroulement des sessions. Lorsqu’une erreur touche une partie des participants ou une partie du jeu, le moteur privilégie la poursuite de ce qui peut encore fonctionner. Les erreurs qui affectent le déroulement ou les résultats restent visibles et sont affichées clairement, pour que les personnes concernées puissent comprendre ce qui s’est produit. Une défaillance graphique laisse la collecte, le chronométrage et la clôture se poursuivre. Le moteur informe l’animateur lorsque la défaillance peut être détectée. Les [contrats de rendu](contracts/plugin-engine_publish_panel.md#défaillance-daffichage) précisent la reprise.
 
-Un dysfonctionnement réel qui empêche le moteur de fonctionner doit le bloquer. Au démarrage, par exemple, une déclaration de plugin invalide ou un plugin qui ne démarre pas empêche le démarrage du moteur, conformément au [contrat d’identification](contracts/engine-plugin_identify.md).
+Au démarrage, un échec obligatoire empêche la mise en service après le bilan des vérifications réalisables. Le [contrat d’identification](contracts/engine-plugin_identify.md#contrôles-au-démarrage) définit ces contrôles.
 
 ### Moteur générique et plugins intelligents
 

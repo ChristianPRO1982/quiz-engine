@@ -4,6 +4,8 @@ Statut : en cours de définition.
 
 ## Échange
 
+Le moteur fait autorité sur le chronomètre officiel et les références temporelles de ses échanges. Les mécanismes temporels internes du plugin, comme un métronome ou une animation, suivent la [charte architecturale](../CHARTE_ARCHITECTURALE.md#autorité-temporelle-et-exemple).
+
 Le plugin définit les panneaux de son activité et expose leurs possibilités de paramétrage. Chaque panneau a sa propre configuration de chronomètre et de transition. Le moteur exécute le chronomètre demandé selon la [nature du panneau](plugin-engine_publish_panel.md#nature-du-panneau) et applique les règles de [fin de chronomètre](engine-plugin_timer_expired.md). Le chronomètre est facultatif pour chaque nature.
 
 ## Paramètres universels

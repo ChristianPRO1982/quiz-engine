@@ -4,7 +4,7 @@ Statut : en cours de définition.
 
 Décrire comment le moteur obtient l’identité, la famille et les capacités déclarées d’un plugin pour le découvrir et le rendre disponible.
 
-Ce contrat spécifie la déclaration, le catalogue des familles et les règles de validation au démarrage. Il suit le [cadrage des échanges](CADRAGE_ECHANGES.md).
+Ce contrat spécifie la déclaration, le catalogue des familles et les règles de validation au démarrage. Il applique la [charte architecturale](../CHARTE_ARCHITECTURALE.md) et le [cadrage des échanges](CADRAGE_ECHANGES.md).
 
 ## Déclaration JSON
 
@@ -29,7 +29,18 @@ L’administrateur ajoute les plugins au déploiement Docker. Leur installation 
 
 ## Délai d’identification
 
-Le moteur utilise le délai de réponse des plugins configuré par `plugin_response_seconds` dans `config.ini` (5 secondes par défaut). Si le plugin ne fournit pas sa déclaration dans ce délai, le moteur interrompt le démarrage de l’application et journalise l’échec en identifiant le plugin ou son point d’entrée.
+Le moteur utilise le délai de réponse des plugins configuré par `plugin_response_seconds` dans `config.ini` (5 secondes par défaut). Si le plugin ne fournit pas sa déclaration dans ce délai, le contrôle d’identification échoue. Le moteur poursuit les contrôles indépendants et refuse la mise en service après le bilan.
+
+## Contrôles au démarrage
+
+Le moteur exécute une seule campagne par démarrage du conteneur, pour l’ensemble des plugins découverts. Avec plusieurs workers, la campagne et la reconstruction du registre sont communes. Aucun worker n’accepte de nouvelle session avant le verdict favorable et la validation de la transaction. La campagne concerne aussi les plugins dévalidés par un modérateur.
+
+1. **Découverte et contrôles statiques.** Recenser les points d’entrée de préparation exposés par le déploiement. Vérifier la présence des points d’entrée, des fichiers, des documents et des ressources que les contrats applicables rendent obligatoires. Pour tout fichier JSON exigé, contrôler sa syntaxe et les contraintes effectivement décrites par le contrat. Pour la déclaration et ses paramètres, vérifier les propriétés obligatoires, types, valeurs contraintes, identifiants uniques, familles, sous-familles, champs canoniques et sources de choix selon leurs contrats. La configuration des formulaires fait partie de la déclaration. Un fichier JSON séparé n’est exigé que si un contrat le prévoit. Lorsque le format d’une ressource manque de précision pour un contrôle automatique, le signaler dans la documentation concernée.
+2. **Tests minimaux d’exécution.** Charger chaque plugin et appeler son point d’entrée d’identification. Vérifier que l’appel répond dans le délai prévu et fournit une déclaration conforme, y compris sa description de configuration. Vérifier la présence des points d’entrée obligatoires du protocole applicable. Un autre appel d’essai exige des entrées définies par le contrat et des effets de bord maîtrisés. Les appels de configuration qui requièrent une étape et les échanges de session sont couverts par leurs vérifications propres et les tests approfondis.
+3. **Bilan et décision.** Poursuivre les contrôles indépendants sur chaque plugin et sur les autres plugins. Journaliser les plugins contrôlés, ceux qui satisfont les contrôles obligatoires et ceux qui y échouent. Pour chaque anomalie, indiquer l’exigence, la nature de l’erreur, le fichier ou le point d’entrée concerné lorsqu’il est identifiable et les contrôles devenus impossibles. Donner un verdict global. Si une exigence obligatoire échoue, refuser la mise en service sans écarter silencieusement le plugin ni commencer la reconstruction du registre.
+4. **Registre et disponibilité.** Après un verdict favorable, exécuter la [reconstruction atomique du registre](../MODELE_DONNEES.md#reconstruction-du-registre-au-démarrage). La mise en service intervient après la validation de la transaction. Un retrait volontaire de plugin relève de la compatibilité des jeux.
+
+Le moteur contrôle aussi la validité des échanges reçus en cours d’exécution, selon leurs contrats. La campagne de démarrage n’est pas rejouée à chaque création ou lancement de session, à chaque panneau ou à chaque appel du plugin. Les critères graphiques et la qualité métier relèvent des autres [niveaux de contrôle](../CHARTE_ARCHITECTURALE.md#portée-des-contrôles).
 
 ## Identité
 
@@ -39,7 +50,9 @@ Chaque plugin déclare obligatoirement un nom affiché de 200 caractères maximu
 
 ## Version du plugin
 
-Chaque plugin déclare une version textuelle libre, limitée à 12 caractères. Le moteur utilise l’identifiant technique et la version du plugin pour ses vérifications au redémarrage. Une version peut par exemple être `1.0.0` ou un libellé libre respectant cette limite. Si la version déclarée change, le moteur considère que le plugin a changé et marque les étapes de jeu qui l’utilisent pour vérification.
+Une nouvelle déclaration fournit une version de la forme `MAJEURE.MINEURE.CORRECTIF`, limitée à 12 caractères. Chaque composante est un entier décimal non négatif, sans zéro initial superflu. Par exemple, `1.10.0` succède à `1.9.4`. La comparaison est numérique, de la composante majeure à la composante corrective. Un changement incompatible des configurations de jeu exige un changement de version majeure. Une hausse mineure ou corrective dans la même version majeure déclare la compatibilité des configurations déjà vérifiées.
+
+Lors de la reprise du registre, une ancienne version enregistrée au bon format suit les mêmes règles de comparaison. Un libellé libre historique est conservé comme référence de la configuration et traité comme non comparable. Les [règles de compatibilité des étapes](engine-plugin_configure.md#compatibilité-après-un-changement-de-version) définissent les conséquences sur le lancement. Les conventions de publication des releases figurent dans la [stack technique](../STACK_TECHNIQUE.md#versionnement-des-plugins).
 
 ## Famille
 
