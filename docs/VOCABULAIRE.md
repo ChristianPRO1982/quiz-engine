@@ -37,11 +37,12 @@ Ce glossaire rassemble les termes retenus pour le cadrage de quiz-engine. La [vi
 | --- | --- |
 | **Étape de session** | Étape du jeu dans le contexte d’une session lancée, avec ses données et son état propres. |
 | **Panneau** | Moment du déroulement d’une étape de session, comme l’accueil, la réponse ou la correction. Un plugin détermine les panneaux de son activité. |
+| **Nature d’un panneau** | Catégorie universelle déclarée par le plugin pour chaque panneau. Les trois natures sont l’affichage simple, l’interaction avec les joueurs et la restitution de résultats. |
 | **Panneau principal / panneau de contrôle / panneau joueur** | Interfaces fournies par le plugin pour un moment du déroulement, destinées respectivement à l’écran principal, au poste de pilotage de l’animateur et aux participants. Chacune peut contenir des sous-panneaux et doit être responsive. |
-| **Transition de panneau** | Passage d’un panneau à un autre au sein d’une étape. À zéro, le chronomètre change d’abord le sous-panneau de l’écran principal. La transition de panneau intervient après la marge de réception. |
+| **Transition de panneau** | Passage d’un panneau à un autre au sein d’une étape, sur commande autorisée ou selon les conditions automatiques applicables au panneau. |
 | **Transition d’étape** | Passage à l’étape de session suivante. |
-| **Chronomètre** | Durée demandée par le plugin pour un panneau. Le moteur en assure le fonctionnement, avec un pré-chronomètre et une marge de réception des réponses. |
-| **Sous-panneau de fin de temps** | État affiché sur l’écran principal lorsque le chronomètre atteint zéro. Les règles de tolérance des réponses sont décrites dans le cadrage des échanges. |
+| **Chronomètre** | Compte à rebours facultatif demandé par le plugin pour un panneau, en secondes entières strictement positives. Le moteur l’exécute selon la nature du panneau. |
+| **Sous-panneau de fin de temps** | État affiché sur l’écran principal lorsque le chronomètre d’un panneau d’interaction atteint zéro. Les règles de tolérance des réponses sont décrites dans le cadrage des échanges. |
 | **Sas** | Espace d’attente fourni par le moteur pour rejoindre une session ou attendre l’étape suivante. |
 | **Clôture de session** | Fin de la session, avec affichage de l’écran commun de fin et application des règles de conservation et d’effacement. |
 

@@ -19,7 +19,9 @@ Avant le saut, le moteur avertit l’animateur que les notes et scores de l’é
 
 ## Déroulement normal
 
-Au passage du panneau de jeu au panneau suivant, le moteur transmet les données au plugin. Le panneau suivant, souvent un panneau de fin, calcule les résultats et les transmet au moteur. Lorsque l’animateur demande ensuite le panneau suivant, le moteur transmet cette demande au plugin. Si le plugin n’a plus de panneau, il indique qu’il a terminé son étape.
+Au passage d’un panneau de collecte au panneau suivant, le moteur transmet les données autorisées au plugin selon les [règles de traitement des tentatives](engine-plugin_handle_action.md). Le backend du plugin résout les réponses et publie les résultats aux moments prévus par son activité, y compris lors de la production ou de la sortie d’un panneau de fin. Le moteur traite les résultats publiés même si la restitution associée est ignorée. La validation et la conservation applicables suivent le [contrat de publication](plugin-engine_publish_data.md).
+
+Le dernier panneau peut être quitté sur commande de l’animateur ou par transition automatique, selon sa nature et ses paramètres. Une restitution finale interdite suit la [transition d’une restitution ignorée](engine-plugin_next_panel.md#restitution-ignorée). Dès que le plugin signale la fin de l’étape, le moteur finalise les résultats et passe à l’étape suivante ou applique les règles de clôture si le parcours est terminé.
 
 ## Résultats et historique
 

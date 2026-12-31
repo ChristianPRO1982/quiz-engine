@@ -14,7 +14,7 @@ En cas d’échec, l’animateur peut rafraîchir pour tenter de relancer l’in
 
 ## Premiers panneaux
 
-Dans sa réponse d’initialisation réussie, le plugin fournit les templates initiaux et les données de rendu Jinja. Comme pour une demande de panneau suivant, le moteur applique les [panneaux par défaut](plugin-engine_publish_panel.md#panneaux-par-défaut) pour les écrans omis. Si les trois templates sont absents, le moteur finalise l’étape sans afficher de panneau. Chaque panneau est un ensemble complet sur une seule page HTML qui peut présenter des sous-panneaux comme des états de cette page, par exemple pour faire évoluer localement la vue d’un QCM à réponse définitive. Tous les panneaux doivent être responsives et s’adapter à la taille de leur écran.
+Dans sa réponse d’initialisation réussie, le plugin fournit les templates initiaux, les données de rendu Jinja et, si un panneau est fourni, sa [nature](plugin-engine_publish_panel.md#nature-du-panneau) et ses paramètres effectifs. Les règles de visibilité et de panneaux par défaut sont les mêmes que pour les panneaux suivants. Une restitution initiale interdite déclenche immédiatement une [demande de panneau suivant](engine-plugin_next_panel.md#restitution-ignorée). Si la réponse valide ne fournit aucun des trois templates, le moteur finalise l’étape.
 
 Les étapes internes de l’initialisation peuvent être inscrites dans un journal technique pour le débogage.
 

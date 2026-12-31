@@ -29,28 +29,27 @@ sequenceDiagram
 
     Animateur->>Moteur: Lancer la session
     Moteur->>Plugin: Initialiser l’étape avec le contexte autorisé
-    Plugin-->>Moteur: Fournir les templates initiaux disponibles et les données de rendu
-    Moteur-->>Animateur: Afficher le panneau de contrôle
-    Moteur-->>Participant: Afficher le panneau joueur
-    loop Pour chaque panneau interactif
-        Participant->>Moteur: Envoyer une tentative
-        Moteur-->>Participant: Confirmer la réception ou signaler un refus
-        Moteur->>Plugin: Transmettre la tentative admissible
-        opt Le plugin publie une mise à jour
-            Plugin-->>Moteur: Fournir la mise à jour et ses destinataires
-            Moteur-->>Participant: Distribuer si autorisé
+    Plugin-->>Moteur: Retourner le premier panneau ou signaler la fin
+    loop Tant que la réponse contient un panneau
+        alt Panneau autorisé
+            Moteur-->>Animateur: Distribuer la vue autorisée
+            Moteur-->>Participant: Distribuer la vue autorisée
+            opt Le panneau collecte des réponses
+                Participant->>Moteur: Envoyer une tentative
+                Moteur-->>Participant: Confirmer la réception ou signaler un refus
+                Moteur->>Plugin: Transmettre la tentative admissible
+            end
+            Moteur->>Moteur: Appliquer la condition de transition
+        else Restitution entièrement interdite
+            Moteur->>Moteur: Écarter les vues sans activer le panneau
         end
+        Moteur->>Plugin: Demander le panneau suivant avec son motif
+        Plugin-->>Moteur: Retourner le panneau suivant ou signaler la fin
     end
-    Moteur->>Plugin: Demander le panneau suivant
-    alt L’étape comporte un autre panneau
-        Plugin-->>Moteur: Fournir les templates disponibles et les données de rendu Jinja
-    else Le plugin a terminé
-        Plugin-->>Moteur: Retourner une réponse valide sans template, avec les derniers résultats s’ils sont fournis
-        Moteur->>Moteur: Finaliser les résultats de l’étape
-    end
+    Moteur->>Moteur: Finaliser les résultats de l’étape
 ```
 
-Le moteur achemine également les actions autorisées de l’animateur. Les joueurs d’une même session partagent le même panneau de jeu. Une vue joueur peut évoluer localement sans déclencher de transition.
+Le moteur traite les résultats publiés dans les réponses selon le [contrat de publication](plugin-engine_publish_data.md). Il achemine également les actions autorisées de l’animateur et distribue les [mises à jour du plugin](plugin-engine_update.md). Les joueurs d’une même session partagent le même panneau de jeu. Une vue joueur peut évoluer localement sans déclencher de transition.
 
 ## Réponses tardives des plugins
 
@@ -62,11 +61,11 @@ Au lancement, la session utilise une copie figée du jeu sauvegardé, comprenant
 
 ## Panneaux et commande suivante
 
-Le plugin définit le nombre et l'ordre de ses panneaux ainsi que leurs vues animateur et joueur. Une question peut par exemple proposer un accueil, un panneau de réponse chronométré puis un panneau de fin affichant les scores ; d'autres activités peuvent avoir plus ou moins de panneaux.
+Le plugin définit le parcours de son activité et fournit chaque panneau avec sa [nature](plugin-engine_publish_panel.md#nature-du-panneau), ses paramètres et ses vues. Il peut omettre des panneaux facultatifs ou choisir les suivants en fonction de l’activité.
 
 Lorsque l’animateur demande « suivant », le moteur transmet la demande au plugin. Le plugin indique le panneau à afficher ou signale qu’il n’a plus de panneau. Le moteur vérifie et effectue la transition ; lorsque le plugin n’a plus de panneau, il passe à l’étape de session suivante. Le plugin définit le parcours de son activité sans modifier directement l’état de la session.
 
-L’avancement après toutes les réponses attendues et son délai tampon éventuel sont décrits dans le [contrat de demande du chronomètre](plugin-engine_request_timer.md#arrêt-anticipé). Si le panneau de score intermédiaire est désactivé, le plugin peut signaler qu’il n’a plus de panneau. L’ordre, la déduplication et la concurrence des événements restent à spécifier.
+L’avancement après toutes les réponses attendues et son délai tampon éventuel sont décrits dans le [contrat de demande du chronomètre](plugin-engine_request_timer.md#arrêt-anticipé). Le moteur vérifie l’autorisation des restitutions et [demande la suite](engine-plugin_next_panel.md#restitution-ignorée) lorsqu’il doit ignorer un panneau. Une session peut se dérouler sans intervention de l’animateur si chaque panneau activé dispose d’une condition automatique de transition qui se réalise. Cette possibilité dépend du parcours et du paramétrage des panneaux.
 
 ## Paramètres universels de score
 
@@ -97,7 +96,7 @@ Le moteur orchestre le recalcul et fournit à chaque plugin concerné les résul
 
 ## Chronomètre
 
-Le moteur est responsable du fonctionnement du chronomètre pendant l'activité. Le plugin peut demander son déclenchement et définir sa durée et les conséquences de son expiration. Le chronomètre est visible sur l’écran principal. À zéro, cet écran change de sous-panneau. À la fin de la durée effective du sous-panneau de fin de temps, le JavaScript de l’écran principal envoie au moteur une consigne de passage à la suite, qui fait avancer l’étape au panneau suivant. Le contrat devra préciser les identifiants, l'annulation, les reprises, les doublons et l'ordre des événements concurrents.
+Le moteur exécute le [chronomètre facultatif demandé pour chaque panneau](plugin-engine_request_timer.md#phases-et-affichage). L’affichage simple et la restitution autorisée avancent à l’échéance côté moteur. Pour un panneau d’interaction chronométré, le [contrat de fin de chronomètre](engine-plugin_timer_expired.md) définit le sous-panneau, la marge de réception et le secours serveur.
 
 ### Arrivée en cours d'activité
 
@@ -127,11 +126,11 @@ L'animateur peut rattacher deux participations à un même participant, par exem
 
 ### Ouverture et fermeture des réponses
 
-Un panneau de réponse ouvre la période pendant laquelle le moteur reçoit les tentatives. Le passage à un autre panneau ferme cette acceptation, y compris si l'animateur avance avant la fin du chronomètre : aucune nouvelle réponse n'est alors acceptée pour le panneau précédent. Le sous-panneau de fin de temps ne ferme pas la période de réception, qui reste régie par la marge de tolérance configurée.
+Un panneau d’interaction qui collecte des réponses ouvre sa propre période de réception. Le [contrat de transmission des actions](engine-plugin_handle_action.md) rattache chaque tentative à son panneau et précise la fermeture de cette période.
 
 ### Tolérance et panneau de fin de temps
 
-La période d’acceptation après l’échéance est une marge destinée à absorber la latence réseau ; le joueur doit donner sa réponse avant la fin du chronomètre. Deux paramètres du moteur, configurables avant le lancement de Docker dans un fichier de configuration, sont exprimés en dixièmes de seconde : la durée de réception des réponses après l'échéance et la durée d'affichage du panneau de fin de temps. Les valeurs initialement envisagées sont de 20 dixièmes chacune. La durée effective d’affichage du sous-panneau est la plus longue des deux durées configurées. La réception des réponses s’arrête à la fin de la marge de réception, même si l’affichage continue. La marge de secours du moteur commence à la fin de la durée effective d’affichage.
+Pour un panneau d’interaction, la période d’acceptation après l’échéance absorbe la latence réseau. Le joueur doit donner sa réponse avant la fin du chronomètre. Deux paramètres du moteur, configurables avant le lancement de Docker, sont exprimés en dixièmes de seconde : la marge de réception des réponses et la durée d’affichage du sous-panneau de fin de temps. Les valeurs initialement envisagées sont de 20 dixièmes chacune. Le [contrat de fin de chronomètre](engine-plugin_timer_expired.md#interaction-avec-les-joueurs) décrit leur articulation avec le secours serveur.
 
 À l’expiration du chronomètre, l’écran principal affiche le sous-panneau de fin de temps pendant sa durée effective. Les joueurs disposent d’écrans distincts : cet affichage ne détermine pas à lui seul si une réponse est acceptée. Le moteur reçoit les tentatives parvenues au serveur jusqu'à la fin de la durée effective d'acceptation, borne incluse. Il conserve le temps réel de réception et transmet aussi un temps retenu pour l'évaluation : temps écoulé plafonné à la durée du chronomètre. Avec un chronomètre de 10 secondes et une tolérance de 2 secondes, une réponse reçue à 9,9 s est retenue à 9,9 s ; celles reçues de 10 s à 12 s inclus sont retenues à 10 s.
 
@@ -142,9 +141,36 @@ Chaque tentative reçue est examinée individuellement au regard de son temps de
 - Définir les champs et unités des scores et des notes ainsi que les règles d’agrégation des scores, notamment quand plusieurs plugins produisent des résultats qui ne sont pas directement comparables. La mesure des compétences ne se réduit pas nécessairement à un nombre de bonnes réponses : ses modalités restent à préciser.
 - Définir les données de joueurs accessibles à chaque plugin et à chaque destinataire, selon le principe du besoin de connaître.
 - Définir la granularité et les métadonnées des contenus opaques afin de permettre l'effacement ou la pseudonymisation d'une personne sans devoir interpréter un bloc regroupant plusieurs personnes.
-- Préciser le partage des responsabilités pour les transitions de panneau et d'étape, y compris la commande anticipée de l'animateur.
+- Préciser les formats des échanges de transition et de remise des historiques par panneau de collecte.
 - Définir la reprise après interruption, l'ordre et la déduplication des actions, ainsi que les garanties du chronomètre.
 - Éprouver les futurs contrats sur une slide, une question avec correction et une restitution de scores globaux, en tenant compte du panneau de jeu commun.
+
+## Parcours de référence
+
+Une seule étape de session utilise un plugin fictif qui propose deux questions. Les durées sont des exemples de paramétrage.
+
+| Panneau | Nature | Durée indicative |
+| --- | --- | ---: |
+| Annonce du QCM | Affichage simple | 1 s |
+| Informations complémentaires facultatives | Affichage simple | 3 s |
+| Présentation de la question 1 | Affichage simple | 5 s |
+| Présentation de la question 1 et des réponses | Affichage simple | 2 s |
+| Jeu — question 1 | Interaction avec les joueurs | 30 s, délai tampon de 5 s |
+| Présentation de la question 2 | Affichage simple | 5 s |
+| Présentation de la question 2 et des réponses | Affichage simple | 2 s |
+| Jeu — question 2 | Interaction avec les joueurs | 30 s, délai tampon de 5 s |
+| Podium | Restitution de résultats | Sans chronomètre ou durée facultative |
+
+| Variante | Comportement attendu |
+| --- | --- |
+| Le plugin omet les informations complémentaires. | Le moteur poursuit avec le panneau effectivement retourné. |
+| L’animateur avance pendant une présentation. | Le moteur quitte le panneau avant l’échéance. Un déclenchement concurrent ne produit qu’une transition. |
+| Le plugin insère plusieurs restitutions entre les questions. | Les permissions s’appliquent à chacune. Les restitutions entièrement interdites sont ignorées successivement, sans chronomètre ni commande de l’animateur. La deuxième collecte dispose de son propre historique. |
+| Le podium final est interdit. | Le moteur demande immédiatement la suite. La réponse valide sans template finalise l’étape et fait avancer la session. |
+| Le podium est autorisé sans chronomètre. | Il reste affiché jusqu’à la commande de l’animateur. |
+| Le podium est autorisé avec un chronomètre. | Le moteur demande la suite à l’échéance, même si le podium est le dernier panneau. Avec des conditions automatiques sur tous les panneaux activés, le parcours peut se dérouler sans intervention. |
+| L’écran principal se déconnecte pendant une présentation chronométrée. | Le moteur déclenche la transition à l’échéance. Pendant une interaction chronométrée, le secours serveur reste applicable. |
+| Une restitution publiée avec des résultats est ignorée. | Le moteur traite les résultats publiés selon leurs règles de validation et de conservation, même si aucune vue de restitution n’a été livrée. |
 
 ## Inventaire proposé des données universelles
 

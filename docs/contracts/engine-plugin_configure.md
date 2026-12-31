@@ -53,6 +53,8 @@ Sans borne définie par le plugin, un champ numérique accepte tout entier que l
 
 Le moteur définit les conditions d’affichage de ses champs canoniques. Lorsque l’option du chronomètre est cochée, il affiche la durée du compte à rebours et le délai tampon, en secondes. À la création du jeu, la durée prend par défaut la valeur prévue dans `config.ini` et le délai tampon vaut 0 seconde par défaut. Lorsque l’option est décochée, ces deux champs sont masqués et leurs valeurs sont conservées. Si le créateur recoche l’option, il retrouve les durées qu’il avait saisies. Le [contrat de demande du chronomètre](plugin-engine_request_timer.md#paramètres-universels) définit la valeur initiale de la case selon la famille et le mode du jeu.
 
+En session, chaque panneau peut demander une durée et des conditions de transition distinctes. Le délai tampon s’applique uniquement à un panneau d’interaction pour lequel le plugin demande l’avancement après toutes les réponses attendues. La représentation de plusieurs réglages de chronomètre en préparation et leur association aux panneaux d’un parcours dynamique restent à préciser.
+
 ### Champs déclarés par le plugin
 
 La description JSON peut conditionner la visibilité d’un champ à la valeur d’une case à cocher ou d’une liste déroulante. Seuls ces deux types de champs peuvent servir de condition. Le moteur évalue les conditions déclarées à l’ouverture de l’éditeur et lorsque le créateur modifie une valeur qui les commande. Un champ masqué à l’ouverture ou masqué à nouveau prend la valeur par défaut déclarée dans le JSON. S’il redevient visible, il affiche cette valeur plutôt que celle saisie avant son masquage.

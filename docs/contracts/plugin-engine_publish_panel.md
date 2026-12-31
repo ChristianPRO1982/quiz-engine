@@ -10,11 +10,40 @@ Le plugin fournit le HTML, le CSS et le JavaScript de ses panneaux, séparément
 
 La vue joueur peut évoluer localement sans changement du panneau commun, par exemple après une réponse définitive. Le moteur orchestre les transitions de panneaux et d’étapes. Le plugin peut aussi fournir le HTML des éléments propres au panneau pour le suivi de l’animateur.
 
+## Nature du panneau
+
+Chaque panneau déclare explicitement sa nature lorsqu’il est transmis au moteur, à l’initialisation comme lors d’une transition. La nature est indépendante de la famille et de la sous-famille du plugin, ainsi que du rôle éventuel du panneau dans la fin de l’étape.
+
+| Propriété | Affichage simple | Interaction avec les joueurs | Restitution de résultats |
+| --- | --- | --- | --- |
+| Identifiant | `simple_display` | `player_interaction` | `results_display` |
+| Chronomètre facultatif, en secondes entières | Oui | Oui | Oui, si le panneau est autorisé |
+| Avancement manuel par l’animateur | Oui | Oui | Oui, si le panneau est autorisé |
+| Avancement automatique à l’échéance | Oui | Oui | Oui, si le panneau est autorisé |
+| Collecte des réponses | Non | Selon les droits et les paramètres du panneau | Non |
+| Avancement après toutes les réponses attendues | Non | Sur demande du plugin et selon les règles de sa famille | Non |
+| Délai tampon | Non | Selon le paramétrage | Non |
+| Pré-chronomètre, sous-panneau de fin de temps et marge de réception | Non | Selon le contrat de chronométrage interactif | Non |
+| Visibilité | Permissions ordinaires | Permissions ordinaires | Contrôle de la visibilité des résultats |
+| Peut être le dernier panneau de l’étape | Oui | Oui | Oui |
+
+Le [contrat de chronométrage](plugin-engine_request_timer.md) précise les règles applicables.
+
+Le plugin est responsable de la déclaration. Le moteur applique les règles de la nature déclarée sans rechercher d’indices dans le HTML, le CSS, le JavaScript ou le contenu métier. Une restitution déclarée comme affichage simple constitue une erreur du plugin et reçoit le traitement de l’affichage simple.
+
+## Visibilité des restitutions
+
+Le moteur contrôle la livraison de chaque vue de restitution avant de la transmettre, à toute position dans l’étape. Il applique les [paramètres de score de la session et les droits de l’écran de contrôle](CADRAGE_ECHANGES.md#paramètres-universels-de-score). Si le panneau est autorisé, le moteur l’active, distribue les vues autorisées et applique son éventuel chronomètre. Si le panneau entier est interdit, il [demande immédiatement le panneau suivant](engine-plugin_next_panel.md#restitution-ignorée). Le calcul et la validation des résultats suivent le [contrat de publication](plugin-engine_publish_data.md), indépendamment de la livraison des vues.
+
+### À arbitrer
+
+La nature seule ne distingue pas les réponses, les notes et les scores, ni une restitution intermédiaire d’une restitution finale. Il reste à définir les métadonnées nécessaires pour appliquer les règles existantes aux vues mixtes et la condition de maintien du panneau quand seule sa vue de contrôle est autorisée.
+
 ## Panneaux par défaut
 
 Une réponse valide associe chaque template fourni à son écran : écran principal, écran de contrôle ou écran joueur. Le plugin fournit un dictionnaire de données pour le rendu Jinja des templates qu’il transmet.
 
-- Lorsque le plugin fournit au moins un template, le moteur affiche le panneau par défaut sur chaque écran dont le template est omis. Pour l’écran joueur, ce panneau est le panneau d’attente. L’omission suffit à sélectionner le panneau par défaut.
+- Lorsque le plugin fournit au moins un template et que le panneau est activé, le moteur affiche le panneau par défaut sur chaque écran autorisé dont le template est omis. Pour l’écran joueur, ce panneau est le panneau d’attente. L’omission suffit à sélectionner le panneau par défaut. Le filtrage d’une vue fournie reste distinct de son omission.
 - Lorsque la réponse valide ne fournit aucun des trois templates, le plugin signale la fin de l’étape.
 - Une réponse mal formée ou un template invalide constitue une erreur de plugin. Le moteur signale l’erreur à l’animateur selon le contrat de l’échange concerné.
 

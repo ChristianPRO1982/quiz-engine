@@ -155,6 +155,7 @@ Construire le lancement d’une session à partir d’une copie figée du jeu sa
 
 - [ ] Une session utilisant le premier plugin peut être animée avec des participants.
 - [ ] Les actions et mises à jour traversent les contrats, les vues reçoivent les données autorisées et la session atteint sa clôture.
+- [ ] Le [parcours de référence](contracts/CADRAGE_ECHANGES.md#parcours-de-référence) et ses variantes sont vérifiés en exécution, notamment les collectes distinctes, les restitutions ignorées et l’avancement automatique.
 
 ## 🚧 6. Déboguer le moteur de session
 

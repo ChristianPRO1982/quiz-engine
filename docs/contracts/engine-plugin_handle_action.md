@@ -10,6 +10,8 @@ Le moteur reçoit les tentatives dans les délais autorisés et les transmet au 
 
 Le plugin interprète les tentatives et décide de la réponse retenue. Un plugin à clic définitif peut, par exemple, retenir des tentatives identiques avec le temps le moins favorable et considérer une réponse différente comme une anomalie. La règle et son traitement lui appartiennent.
 
+Seul un [panneau d’interaction](plugin-engine_publish_panel.md#nature-du-panneau) peut collecter des réponses. Le moteur conserve chaque tentative admissible avec la participation et l’identifiant du panneau de collecte, de façon à distinguer plusieurs collectes pour la même étape. À la résolution, il peut fournir au plugin l’historique complet des tentatives admissibles du panneau concerné, avec leur ordre et leurs temps de réception, selon les permissions et règles de conservation. Le format et les modalités de remise de ces historiques restent à préciser. Les autres actions autorisées, dont la contestation, suivent leurs propres règles.
+
 ## Identifiant et renvoi d’une action
 
 Chaque envoi de réponse possède un identifiant unique. Si le navigateur renvoie le même message, notamment après une coupure avant confirmation, il conserve cet identifiant. Le moteur reconnaît le renvoi comme la même action afin de ne pas créer une nouvelle tentative pour le plugin. Si la réponse a déjà été enregistrée mais que sa confirmation a été perdue, le moteur renvoie cette confirmation lorsque c’est possible, y compris après le passage au panneau suivant. Un nouveau clic constitue une nouvelle tentative avec un nouvel identifiant ; le plugin l’interprète selon ses règles.
@@ -34,6 +36,6 @@ La reprise automatique de ces cas dans les scores officiels n’est pas possible
 
 ## Limites temporelles et reprise
 
-Le passage à un autre panneau ferme la réception pour le panneau précédent, avec une période de réception pendant le sous-panneau de fin de temps, où la tolérance définie dans le [cadrage](CADRAGE_ECHANGES.md#tolérance-et-panneau-de-fin-de-temps) s’applique. Après cette limite, la tentative est refusée et n’est pas transmise pour évaluation. Cette règle s’applique aussi à un nouvel essai après un échec d’enregistrement.
+La réception est ouverte pour le panneau de collecte concerné selon ses paramètres. À l’échéance d’un chronomètre interactif, elle se poursuit jusqu’à la fin de la [marge de réception](CADRAGE_ECHANGES.md#tolérance-et-panneau-de-fin-de-temps). Une transition avant cette limite ferme la réception pour le panneau quitté. Une nouvelle tentative hors de la période autorisée est refusée et n’est pas transmise pour évaluation, y compris après un échec d’enregistrement. La retransmission d’une confirmation pour une tentative déjà enregistrée reste possible selon les règles de renvoi.
 
 Après reconnexion, le participant retrouve sa participation et l’état correspondant à l’activité. Les modalités techniques de restauration des coches et du sous-panneau correspondant restent à définir. Les modalités techniques des identifiants, de la déduplication, de l’ordre et de la concurrence restent à spécifier.

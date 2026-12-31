@@ -20,7 +20,7 @@ Les échanges d’identification et de configuration disposent d’[interfaces e
 | Moment | Contrat | Échange |
 | --- | --- | --- |
 | Ouverture de l’étape | [Initialiser une étape](engine-plugin_initialize.md) | Le moteur transmet la configuration figée et le contexte autorisé. Le plugin retourne les templates initiaux disponibles et les données de rendu. |
-| Affichage | [Fournir un panneau et ses vues](plugin-engine_publish_panel.md) | Le plugin fournit les vues du panneau. Le moteur les distribue aux destinataires autorisés. |
+| Affichage | [Fournir un panneau et ses vues](plugin-engine_publish_panel.md) | Le plugin déclare la nature et les paramètres du panneau et fournit ses vues. Le moteur applique les permissions avant de les distribuer. |
 | Interaction | [Transmettre une action](engine-plugin_handle_action.md) | Le moteur identifie la participation et transmet l’action ou la tentative admissible. Le plugin en détermine le sens. |
 | Interaction | [Transmettre une mise à jour](plugin-engine_update.md) | Le plugin fournit une mise à jour. Le moteur la distribue selon les permissions. |
 | Chronométrage | [Demander un chronomètre](plugin-engine_request_timer.md) | Le plugin demande les mécanismes de chronométrage applicables au panneau. Le moteur les exécute. |
@@ -38,5 +38,6 @@ L’intégration de la slide dans le moteur de préparation permet de vérifier 
 - Fournir les vues d’une slide, puis vérifier que le moteur complète un écran omis, termine l’étape sur une réponse valide sans template et signale une réponse invalide.
 - Vérifier les motifs de transition et le traitement d’une réponse tardive lors d’un changement de panneau ou d’un saut d’étape.
 - Éprouver la déduplication, la restauration des vues et du chronomètre après une coupure, ainsi que la coordination entre workers, lors de l’intégration du moteur de session.
+- Éprouver le [parcours de référence](CADRAGE_ECHANGES.md#parcours-de-référence), notamment les collectes distinctes, les restitutions ignorées et l’avancement automatique même après la déconnexion de l’écran principal.
 
 Les retours complètent les contrats concernés à mesure que ces scénarios sont exercés. Le moteur de préparation et le premier plugin peuvent s’appuyer sur les contrats de préparation actuels.
