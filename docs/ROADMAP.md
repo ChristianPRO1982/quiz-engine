@@ -52,9 +52,9 @@ Construire le socle technique et la préparation d’un jeu. Le moteur permet de
 
 **Travail à réaliser**
 
-Cette étape construit un moteur sans plugin livré et valide uniquement le mode autonome, avec comptes et groupes locaux. L’intégration des identités externes et des groupes partagés de cARThographie sera traitée ultérieurement. Les tests peuvent utiliser des doublures pour vérifier les contrats. Le premier plugin slide reste prévu à l’étape 3. Les cases cochées au niveau du service signalent le code présent dans le nouveau socle. Les vérifications PostgreSQL et les parcours via la nouvelle interface sont suivis séparément.
+Cette étape construit un moteur sans plugin livré et valide le mode autonome, avec comptes et groupes locaux. L’intégration des identités externes et des groupes partagés de cARThographie sera traitée ultérieurement. Des doublures permettent de tester le moteur avant la slide. Les cases de réalisation et les validations distinguent les capacités disponibles et les scénarios vérifiés.
 
-Le prochain parcours de référence va de la configuration de la slide à la clôture d’une session aux étapes 3 à 6. Les évolutions des comptes, des groupes et de la présentation sont priorisées selon les besoins du mode autonome et de ce parcours.
+Le prochain parcours de référence va de la configuration de la slide à la clôture d’une session aux étapes 3 à 6. Avant de livrer la slide, vérifier le démarrage et la compatibilité des plugins selon les contrats en vigueur. Les évolutions des comptes, des groupes et de la présentation suivent les besoins du mode autonome et de ce parcours.
 
 - [x] Retirer l’application historique et le prototype. Créer un point d’entrée FastAPI et un accueil Jinja2 propres à la refonte.
 - [x] Raccorder les services de préparation et de comptes à une nouvelle API et mettre en place les premiers écrans du parcours autonome.
@@ -64,8 +64,8 @@ Le prochain parcours de référence va de la configuration de la slide à la cl�
 - [x] Mettre en place les modèles et les migrations Alembic du socle de préparation, avec un schéma PostgreSQL configurable pour le mode autonome.
 - [x] Rejouer les tests des migrations Alembic du nouveau socle sur PostgreSQL, avec un schéma personnalisé et une base contenant un autre schéma.
 - [x] Préparer le stockage des comptes autonomes, des délais de récupération et des traces de modération.
-- [ ] Compléter et vérifier les migrations supplémentaires nécessaires aux fonctionnalités restantes, y compris l’évolution d’une base existante.
 - [x] Ajouter la migration du catalogue pour la propriété par un membre ou un groupe, la visibilité, les favoris et le compteur de likes.
+- [x] Ajouter les migrations de [validation éditoriale et des transferts](MODELE_DONNEES.md#migration-de-la-validation-éditoriale-et-des-partages), avec conservation des partages existants à la mise à niveau.
 
 **Comptes et accès**
 
@@ -76,8 +76,9 @@ Le prochain parcours de référence va de la configuration de la slide à la cl�
 - [x] Relier les points d’accès de préparation à l’identité authentifiée et refuser les comptes locaux désactivés, bloqués ou dont la session a été invalidée.
 - [x] Raccorder le profil, la question secrète et la suppression du compte à l’API et aux formulaires.
 - [ ] Terminer les parcours de profil, de modification des informations et de la question secrète, et de suppression volontaire du compte avec confirmation.
-- [ ] Finaliser le parcours de connexion en plusieurs temps, les cas d’erreur et de récupération, ainsi que l’attribution du rôle de modérateur.
-- [ ] Vérifier de bout en bout les parcours de comptes, de récupération, de modération et leurs droits dans le navigateur.
+- [x] Mettre en place la connexion en plusieurs temps et la [commande d’attribution du premier rôle de modérateur](AJOUTER_MODERATEUR.md).
+- [x] Vérifier dans le navigateur l’inscription, la connexion, la déconnexion et la validation d’un plugin par un modérateur.
+- [ ] Vérifier les cas d’erreur, la récupération, le mot de passe provisoire, la modification et la suppression du profil ainsi que l’attribution du rôle par un modérateur dans le navigateur. Corriger les écarts constatés.
 
 **Jeux, droits et étapes**
 
@@ -88,7 +89,7 @@ Le prochain parcours de référence va de la configuration de la slide à la cl�
 - [x] Construire les réglages du jeu, dont la visibilité du score, le mode de note, le libellé de session et les permissions de conservation et d’envoi. Signaler une restitution finale placée avant une autre étape.
 - [ ] Finaliser la vue d’ensemble du jeu selon la charte.
 - [x] Mettre en place le catalogue paginé avec recherche, tri mémorisé et filtres Tous, Favoris et groupes.
-- [x] Vérifier les parcours de confidentialité, de partage, de validation éditoriale et de suppression dans le navigateur, ainsi que l’évolution d’une base existante avec ses partages.
+- [x] Vérifier dans le navigateur la lecture seule par un invité, le passage en jeu privé, la validation éditoriale, la modification des partages et la suppression du jeu.
 - [x] Vérifier la demande de transfert sans échéance, l’avertissement sur les droits supprimés définitivement et leur suppression uniquement à l’acceptation. Vérifier la conservation des droits en attente et après annulation.
 - [ ] Finaliser l’éditeur selon la charte : navigation, affichage des états et erreurs, champs canoniques et conditionnels, verrou configurable et indication de son expiration.
 - [x] Ajouter le choix entre sauvegarde automatique et explicite, conserver cette préférence dans le navigateur et protéger les modifications non sauvegardées.
@@ -96,29 +97,27 @@ Le prochain parcours de référence va de la configuration de la slide à la cl�
 
 **Plugins et contrats**
 
-- [x] Découvrir les plugins de préparation au démarrage, valider leurs déclarations et raccorder la synchronisation du catalogue au démarrage avec PostgreSQL.
-- [x] Vérifier sur PostgreSQL la synchronisation du catalogue au démarrage et le marquage des étapes après un changement de version.
+- [x] Découvrir les plugins de préparation au démarrage, contrôler leurs déclarations avec le modèle Python actuel et synchroniser le catalogue dans PostgreSQL.
+- [x] Vérifier sur PostgreSQL le fonctionnement de la synchronisation actuelle et du marquage des étapes à revérifier après un changement de version.
 - [ ] Implémenter et vérifier la [campagne unique par démarrage de conteneur](contracts/engine-plugin_identify.md#contrôles-au-démarrage), avec bilan des anomalies et refus de mise en service en cas d’échec obligatoire.
 - [ ] Faire évoluer le schéma PostgreSQL, puis vérifier la [reconstruction intégrale du registre](MODELE_DONNEES.md#reconstruction-du-registre-au-démarrage) et l’application atomique de la compatibilité des jeux, y compris le retour arrière et la préservation des références et de la modération.
 - [ ] Aligner les déclarations, les états des jeux et l’autorisation de lancement sur le [contrat de compatibilité](contracts/engine-plugin_configure.md#compatibilité-après-un-changement-de-version). Vérifier les versions inchangées, les hausses compatibles, les changements majeurs, les retours à une version antérieure et la reprise des versions libres.
-- [x] Marquer les étapes pour vérification lorsqu’une version de plugin change et préserver la configuration enregistrée si une correction proposée échoue.
+- [x] Préserver la configuration enregistrée si une correction proposée échoue.
 - [x] Exposer à l’éditeur les déclarations, les descriptions de configuration et les erreurs de vérification des plugins.
 - [x] Permettre à un modérateur de valider ou dévalider un plugin et de consulter ou relancer les vérifications des jeux concernés.
 - [x] Appliquer les délais de réponse configurables lors de la vérification et de la correction et gérer les plugins indisponibles ou dévalidés, tout en permettant la sauvegarde prévue.
 - [ ] Vérifier les options canoniques, les valeurs par défaut et les sources de choix avec les familles et modes de jeu prévus. Aligner la préparation sur les 5 secondes par défaut du délai tampon lorsque le plugin autorise des réponses modifiables et demande l’arrêt anticipé, en conservant les valeurs déjà enregistrées.
-- [ ] Prendre en charge plusieurs champs canoniques de chronomètre par étape, leur association aux panneaux et la demande de la durée par défaut. Fournir et vérifier les éléments Jinja du moteur ainsi qu’un exemple facultatif de réglages et de vues avec leurs libellés.
+- [ ] Aligner la préparation sur les [champs canoniques de chronomètre](contracts/engine-plugin_configure.md#champs-canoniques-du-moteur), y compris plusieurs réglages par étape et le recours à la durée par défaut du moteur.
 
 **Interfaces et traductions**
 
 - [x] Créer la page d’accueil avec les accès Jeux et Sessions, le menu hamburger et la confirmation de déconnexion.
 - [x] Partager la navigation et les dialogues de l’accueil avec Jeux et Sessions, et proposer les trois maquettes de session. Les écrans d’animation et de joueur utilisent un cadre allégé.
 - [x] Aligner la navigation commune sur LSS avec les préférences de thème et de langue, les liens de confidentialité, le pied du menu et les actions flottantes.
+- [x] Dédier des pages au compte et aux groupes, et regrouper les commandes et les indicateurs de modération sur l’accueil des modérateurs.
 - [ ] Valider le contenu de la page de confidentialité avant publication.
-
 - [x] Appliquer les variables des thèmes à la présentation de la préparation et ajouter la recherche dans la liste des jeux.
-
-- [x] Prévoir la compilation des catalogues .po dans le Dockerfile et vérifier la commande de compilation.
-- [x] Vérifier la compilation des catalogues lors de la construction de l’image Docker du nouveau socle.
+- [x] Compiler les catalogues `.po` du moteur lors de la construction de l’image Docker.
 - [ ] Rendre traduisibles tous les textes des interfaces de préparation, y compris les messages, erreurs et textes fournis par les plugins, et compiler leurs catalogues pour l’exécution.
 - [ ] Finaliser les composants et templates selon la [charte graphique](CHARTE_GRAPHIQUE.md), puis vérifier les parcours, l’accessibilité et la reconnexion dans le navigateur.
 
@@ -134,7 +133,8 @@ Au fil des modifications de l’API et de l’éditeur, séparer les responsabil
 - [x] Le moteur utilise les capacités déclarées par les plugins sans intégrer de règles propres à une activité.
 - [x] Les migrations de la préparation fonctionnent sur PostgreSQL avec le schéma configuré et permettent de faire évoluer une base existante.
 - [ ] Les textes d’interface de la préparation sont traduisibles et les catalogues `.po` sont compilés pour l’exécution.
-- [ ] L’[identification d’un plugin](contracts/engine-plugin_identify.md#délai-didentification) qui ne répond pas échoue dans le délai configurable et bloque le démarrage du moteur avec un diagnostic. Vérifier ce cas avec une doublure avant de livrer la slide.
+- [ ] Les [contrôles au démarrage](contracts/engine-plugin_identify.md#contrôles-au-démarrage) s’exécutent une fois par conteneur et produisent un bilan. Une identification hors délai ou tout autre échec obligatoire empêche la mise en service. Vérifier ces cas avec des doublures.
+- [ ] Le registre est reconstruit en une transaction qui applique les [règles de compatibilité](contracts/engine-plugin_configure.md#compatibilité-après-un-changement-de-version). Un échec laisse les données précédentes intactes et empêche la mise en service.
 
 ## 🚧 3. Développer le premier plugin
 
@@ -161,7 +161,6 @@ Avant de développer le moteur de session, définir les mécanismes de coordinat
 - [ ] Définir comment le moteur désigne le worker responsable d’une session, transmet les actions et les mises à jour quand les connexions sont réparties et empêche un ancien responsable d’appliquer un événement après une reprise.
 - [ ] Définir les données à persister pour restaurer le contexte de la session et du plugin actif, les participations, le panneau, les actions et les résultats provisoires. Préciser comment retrouver le temps restant du chronomètre et rétablir les vues lors de la reconnexion.
 - [ ] Formaliser en premier les objets et interfaces Python nécessaires à la slide en session. Couvrir l’initialisation, les vues, le panneau suivant et la fin d’étape. Préciser l’identification des échanges pour rejeter les réponses devenues obsolètes après une transition ou une relance.
-
 - [x] Cadrer la séparation entre collecte en direct et résolution, l’enveloppe des événements et les permissions des trois écrans dans les [contrats de session](contracts/README.md#session).
 - [ ] Formaliser le protocole WebSocket et le rejeu ordonné avec reprise du flux, la déclaration des besoins de diffusion et la frontière de résolution. Aligner les réglages de préparation et de lancement sur les cinq modes. Préciser la reprise de l’affichage d’une étape non validée selon les [points ouverts](contracts/README.md#arbitrages-et-formats-ouverts).
 
@@ -177,6 +176,7 @@ Construire le lancement d’une session à partir d’une copie figée du jeu sa
 
 - [ ] Une session peut être lancée avec des participants à partir d’un jeu sauvegardé contenant une slide. Les vues apparaissent sur les écrans prévus et l’animateur peut avancer jusqu’à l’écran générique de fin de session.
 - [ ] Une personne peut rejoindre une session autorisée d’un jeu privé sans obtenir le droit de consulter le contenu de préparation.
+- [ ] Chaque panneau applique ses réglages de chronomètre, y compris la durée par défaut demandée au moteur. Fournir et vérifier les [éléments Jinja du moteur](contracts/plugin-engine_request_timer.md#affichage-du-chronomètre-officiel) et proposer un exemple d’intégration facultatif pour les plugins.
 - [ ] Les actions et mises à jour traversent les contrats. Le moteur remet l’historique à la résolution à chaque fermeture de panneau de réponse, sans appel au backend par tentative. Les trois écrans reçoivent les seules données autorisées.
 - [ ] Vérifier la navigation entre étapes et la validation de la dernière liste à l’entrée dans le panneau de fin atteint, y compris dans un parcours à branches et quand aucune vue ne présente les résultats. Vérifier qu’une relance explicite d’une étape validée archive ses anciens résultats, recalcule les totaux sans eux et intègre les nouveaux à leur validation.
 - [ ] Lors d’un arrêt anticipé demandé par l’animateur, le bilan comprend les seuls résultats validés encore applicables. Le moteur ne lance aucune résolution de l’étape non validée en cours.
