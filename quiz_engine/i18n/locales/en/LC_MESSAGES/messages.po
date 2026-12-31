@@ -251,3 +251,101 @@ msgstr "Roles"
 
 msgid "Attribuer le rôle de modérateur"
 msgstr "Grant moderator role"
+
+msgid "Confidentialité"
+msgstr "Visibility"
+
+msgid "Jeu validé"
+msgstr "Editorially validated"
+
+msgid "Jeu non validé"
+msgstr "Not editorially validated"
+
+msgid "Enregistrer la confidentialité et la validation"
+msgstr "Save visibility and validation"
+
+msgid "Lecture seule"
+msgstr "Read only"
+
+msgid "Modification"
+msgstr "Editing"
+
+msgid "Retirer le droit"
+msgstr "Remove access"
+
+msgid "Nom du groupe"
+msgstr "Group name"
+
+msgid "Pseudo du destinataire"
+msgstr "Recipient’s username"
+
+msgid "Transférer à cette personne"
+msgstr "Transfer to this person"
+
+msgid "Groupe destinataire"
+msgstr "Recipient group"
+
+msgid "Transférer à ce groupe"
+msgstr "Transfer to this group"
+
+msgid "Supprimer le jeu"
+msgstr "Delete game"
+
+msgid "Demandes de transfert"
+msgstr "Transfer requests"
+
+msgid "Partage inactif"
+msgstr "Inactive share"
+
+
+msgid "Une demande de transfert est déjà en attente pour ce jeu."
+msgstr "A transfer request is already pending for this game."
+
+
+msgid "Demande de transfert envoyée."
+msgstr "Transfer requested."
+
+msgid "Accepter le transfert"
+msgstr "Accept transfer"
+
+msgid "Accepter définitivement la propriété de ce jeu ?"
+msgstr "Permanently accept ownership of this game?"
+
+msgid "Propriété transférée."
+msgstr "Ownership transferred."
+
+msgid "Annuler la demande"
+msgstr "Cancel request"
+
+msgid "Supprimer définitivement ce jeu et toutes ses sessions ?"
+msgstr "Permanently delete this game and all its sessions?"
+
+msgid "Donner les droits de gestion du groupe"
+msgstr "Grant group management rights"
+
+msgid "Retirer les droits de gestion du groupe"
+msgstr "Remove group management rights"
+
+msgid "Vérifie et confirme la suppression définitive des droits concernés."
+msgstr "Review and confirm the permanent removal of the affected permissions."
+
+msgid "Les droits concernés ont changé. Le propriétaire doit renouveler la demande."
+msgstr "The affected permissions have changed. The owner must submit a new request."
+
+msgid "Les droits liés à la propriété prennent fin à l’acceptation du transfert."
+msgstr "Rights attached to the current ownership end when the transfer is accepted."
+
+msgid "Les droits suivants seront supprimés définitivement à l’acceptation :"
+msgstr "The following permissions will be permanently removed when the transfer is accepted:"
+
+msgid "Personne"
+msgstr "Person"
+
+msgid "Groupe"
+msgstr "Group"
+
+msgid "Demander le transfert"
+msgstr "Request transfer"
+
+msgid "Droits de partage supprimés définitivement à l’acceptation :"
+msgstr "Sharing permissions permanently removed on acceptance:"

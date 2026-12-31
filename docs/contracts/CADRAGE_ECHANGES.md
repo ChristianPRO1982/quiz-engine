@@ -18,15 +18,17 @@ Les contrats définissent le protocole entre le moteur et un plugin. Le moteur �
 
 ## Échanges de session
 
-L’[inventaire des contrats](README.md#session) détaille les échanges et renvoie à leurs règles. Ce diagramme montre le parcours courant d’une étape jusqu’à sa finalisation.
+L’[inventaire des contrats](README.md#session) détaille les échanges. Le diagramme illustre une étape interactive simple où le panneau de réponse est suivi d’une restitution facultative.
 
 ```mermaid
 sequenceDiagram
-    actor Animateur
-    actor Participant
+    actor Joueur
     participant Moteur
-    participant Plugin
+    participant Backend as Backend du plugin
+    participant Controle as Écran de contrôle
+    participant Principal as Écran principal
 
+<<<<<<< HEAD
     Animateur->>Moteur: Lancer la session
     Moteur->>Plugin: Initialiser l’étape avec le contexte autorisé
     Plugin-->>Moteur: Retourner le premier panneau ou signaler la fin
@@ -42,18 +44,43 @@ sequenceDiagram
             Moteur->>Moteur: Appliquer la condition de transition
         else Restitution entièrement interdite
             Moteur->>Moteur: Écarter les vues sans activer le panneau
+=======
+    Moteur->>Backend: Initialiser l’étape
+    Backend-->>Moteur: Fournir les vues et les besoins de diffusion
+    loop Collecte en direct
+        Joueur->>Moteur: Envoyer une tentative
+        alt Tentative admissible
+            Moteur->>Moteur: Horodater et enregistrer
+            Moteur-->>Joueur: Confirmer l’enregistrement
+            Moteur-->>Controle: Diffuser l’événement
+            opt Diffusion demandée et permise par le mode de jeu
+                Moteur-->>Principal: Diffuser l’événement
+            end
+        else Tentative refusée
+            Moteur-->>Joueur: Signaler le refus technique
+>>>>>>> c0fa3f1d19c4960204ae4d5a378aceb93c28a590
         end
         Moteur->>Plugin: Demander le panneau suivant avec son motif
         Plugin-->>Moteur: Retourner le panneau suivant ou signaler la fin
     end
+<<<<<<< HEAD
     Moteur->>Moteur: Finaliser les résultats de l’étape
 ```
 
 Le moteur traite les résultats publiés dans les réponses selon le [contrat de publication](plugin-engine_publish_data.md). Il achemine également les actions autorisées de l’animateur et distribue les [mises à jour du plugin](plugin-engine_update.md). Les joueurs d’une même session partagent le même panneau de jeu. Une vue joueur peut évoluer localement sans déclencher de transition.
+=======
+    Moteur->>Moteur: Fermer la collecte selon les conditions autorisées
+    Moteur->>Backend: Transmettre l’historique pour la résolution
+    Backend-->>Moteur: Fournir les résultats et les vues éventuelles
+    Moteur->>Moteur: Appliquer les règles universelles de résultats et de transition
+```
+
+Le [contrat des actions](engine-plugin_handle_action.md) détaille la collecte et la diffusion. Le [contrat de fin d’étape](engine-plugin_finalize.md) situe la résolution dans le déroulement du jeu. Le moteur achemine aussi les commandes autorisées de l’animateur. Les joueurs partagent le même panneau de jeu et leurs vues peuvent évoluer localement.
+>>>>>>> c0fa3f1d19c4960204ae4d5a378aceb93c28a590
 
 ## Réponses tardives des plugins
 
-Si une réponse d’un plugin arrive après que le moteur est passé à une autre étape de session, le moteur l’ignore. Le rattachement et l’identification des échanges nécessaires à cette vérification restent à définir dans les contrats techniques.
+Le moteur applique la réponse d’un plugin uniquement si la demande correspondante est encore valable. Chaque échange est identifiable et rattaché à sa session, à son étape et, le cas échéant, à l’occurrence du panneau. Un dépassement de délai peut laisser la demande valable selon le contrat concerné. Si la session change de panneau ou d’étape, ou si une relance remplace la demande, le moteur ignore les réponses rendues obsolètes pour éviter qu’elles modifient une vue, déclenchent une transition ou altèrent des résultats. Le format des identifiants et les règles de concurrence restent à définir dans les contrats techniques.
 
 ## Jeu et session
 
@@ -61,32 +88,31 @@ Au lancement, la session utilise une copie figée du jeu sauvegardé, comprenant
 
 ## Panneaux et commande suivante
 
+<<<<<<< HEAD
 Le plugin définit le parcours de son activité et fournit chaque panneau avec sa [nature](plugin-engine_publish_panel.md#nature-du-panneau), ses paramètres et ses vues. Il peut omettre des panneaux facultatifs ou choisir les suivants en fonction de l’activité.
 
 Lorsque l’animateur demande « suivant », le moteur transmet la demande au plugin. Le plugin indique le panneau à afficher ou signale qu’il n’a plus de panneau. Le moteur vérifie et effectue la transition ; lorsque le plugin n’a plus de panneau, il passe à l’étape de session suivante. Le plugin définit le parcours de son activité sans modifier directement l’état de la session.
 
 L’avancement après toutes les réponses attendues et son délai tampon éventuel sont décrits dans le [contrat de demande du chronomètre](plugin-engine_request_timer.md#arrêt-anticipé). Le moteur vérifie l’autorisation des restitutions et [demande la suite](engine-plugin_next_panel.md#restitution-ignorée) lorsqu’il doit ignorer un panneau. Une session peut se dérouler sans intervention de l’animateur si chaque panneau activé dispose d’une condition automatique de transition qui se réalise. Cette possibilité dépend du parcours et du paramétrage des panneaux.
+=======
+Le moteur suit les sections lorsqu’elles existent et la position de la session dans le parcours. Le plugin définit les panneaux de son activité et leurs vues. Le moteur traite l’avancement des panneaux et la [navigation dans les deux sens entre les étapes](engine-plugin_next_panel.md#navigation-entre-les-étapes). L’[arrêt anticipé et le délai tampon](plugin-engine_request_timer.md#arrêt-anticipé) restent régis par le contrat du chronomètre.
+>>>>>>> c0fa3f1d19c4960204ae4d5a378aceb93c28a590
 
 ## Paramètres universels de score
 
-Le jeu définit par défaut si les scores sont visibles. La session reprend ce choix et l’animateur peut le modifier au lancement, sauf si le jeu interdit la visualisation des scores pour ses sessions. Les réglages choisis au lancement restent figés pendant la session. La visibilité concerne le jeu en cours et la restitution finale : si l’affichage est permis pendant le jeu, il l’est aussi pour le final. Les scores peuvent être masqués pendant le jeu et affichés au final.
-
-Le jeu prévoit également un paramètre concernant l’enregistrement du score ou l’utilisation de la seule note. Trois choix sont prévus : score par défaut, note seule par défaut, ou note seule obligatoire. Dans le dernier cas, la session ne peut pas modifier ce choix. En mode « note seule obligatoire », les scores sont également masqués pendant la session et au final. En mode « note seule par défaut », l’animateur peut choisir d’activer les scores au lancement de la session. Les effets techniques précis des deux autres choix restent à préciser.
-
-Si un plugin est configuré pour afficher le résultat final, aucune étape ne peut être placée après lui. Une incohérence avec cette règle rend le jeu ⚠️ avec un encadré orange : il peut être sauvegardé, mais ne peut pas lancer de session tant que l’incohérence subsiste.
-
+Les [cinq modes de jeu](../VISION.md#paramètres-de-score-du-jeu-et-de-la-session) déterminent les résultats pris en compte et leur affichage automatique. Le mode examen se distingue des deux modes interrogation par la distribution des notes confiée à l’animateur. Sa politique de diffusion des réponses en cours figure dans le [contrat des actions](engine-plugin_handle_action.md#diffusion-par-écran).
 
 ## Rendu des panneaux
 
-Un panneau désigne un moment du déroulement d’une étape. Ses vues joueur et animateur sont les interfaces affichées à chaque rôle pour ce même panneau.
+Un panneau désigne un moment du déroulement d’une étape. Les vues principale, de contrôle et joueur présentent le même panneau à leurs destinataires respectifs.
 
-Le moteur [demande le panneau suivant](engine-plugin_next_panel.md#échange) au plugin avec toutes les données universelles actualisées que sa famille est autorisée à recevoir. Le plugin génère le HTML du panneau et le transmet au moteur. Pour un même panneau, tous les joueurs reçoivent le même rendu fourni par le plugin, notamment afin de préserver la cohérence avec l’écran de l’animateur. Le plugin conçoit entièrement le panneau et peut y prévoir des emplacements faisant référence à des données universelles, comme le score personnel. Le smartphone reçoit le HTML commun et uniquement les données universelles propres à ce joueur ; un langage de gabarit ou un autre mécanisme commun permet de les afficher. Les données individuelles pourront inclure des comparaisons propres au joueur, comme ses adversaires les plus proches et le meilleur joueur ou score. Leur contenu et leurs permissions restent à définir. Le choix du langage et les modalités exactes de rendu et de protection des données restent à définir. Le risque lié aux champs libres est présenté dans le panneau « cookies et avertissements » accessible au participant à tout moment. Pour un panneau commun, le plugin peut faire évoluer localement une vue joueur sans changer de panneau. Par exemple, après un clic définitif, la vue affiche immédiatement un état d’attente, transmet la réponse au moteur puis affiche « réponse prise en compte » lorsque le moteur confirme sa réception. Le passage à un autre panneau reste orchestré par le moteur. La restauration de cet état local après rechargement ou reconnexion reste à spécifier. La technique de livraison reste à spécifier.
+Le [contrat de rendu](plugin-engine_publish_panel.md) précise comment le moteur reçoit et distribue les vues. Le plugin peut faire évoluer localement une vue sans transition de panneau, par exemple pour afficher une attente après confirmation de l’enregistrement. Le risque lié aux champs libres est présenté dans le panneau « cookies et avertissements ».
 
 ## Suivi par l'animateur
 
-Le moteur fournit une partie générale stable du suivi, indépendante des panneaux des plugins, avec les données universelles de la session, notamment la liste des joueurs en jeu et des joueurs retirés, ainsi que les notes totales et les scores totaux selon les règles de visibilité. Lorsque les scores sont masqués pour les participants, l’animateur peut les voir dans son panneau de contrôle, sauf si le jeu impose leur masquage. Dans ce cas, l’examinateur n’y a pas accès non plus. Les joueurs retirés et leurs données restent disponibles jusqu’à la fin de la session ; leur présentation reste à concevoir. Les joueurs bannis sont supprimés et ne sont plus comptabilisés. Aucun suivi périodique de l’état de connexion n’est imposé. Une partie variable présente les éléments propres au panneau ; ses interfaces doivent être aussi uniformes que possible pour préserver la fluidité de l’expérience. Pour chaque panneau, le plugin indique les éléments supplémentaires à afficher : le moteur sait présenter les données universelles demandées et intègre le HTML du plugin pour les réponses dont le contenu lui est opaque. Le suivi porte sur le panneau de l'étape en cours ; il ne permet pas de consulter les réponses des étapes précédentes.
+Le moteur fournit les indicateurs universels de fonctionnement, comme le nombre de joueurs présents, en attente ou ayant répondu, le nombre de tentatives reçues et le temps restant lorsque sa diffusion est autorisée. Il distingue les joueurs en jeu, retirés et bannis selon les règles de participation. Il fournit aussi les notes et scores totaux selon les [paramètres de score du jeu et de la session](../VISION.md#paramètres-de-score-du-jeu-et-de-la-session).
 
-Exemple de QCM : sur le panneau d'attente, le suivi montre les scores généraux si le plugin ne demande rien d'autre ; sur le panneau de réponse, le plugin peut demander au moteur d’afficher le nombre de joueurs ayant répondu sur le nombre attendu ; le chronomètre reste visible sur l’écran principal ; sur le panneau de fin, il peut fournir le HTML des réponses reçues. Sans panneau de fin, ces réponses ne sont pas affichées après le panneau de réponse. Le contenu dépend des consignes du plugin ; un plugin mal développé peut proposer un affichage inadapté. Les permissions restent appliquées par le moteur.
+Le suivi porte sur l’étape en cours. Les [règles de diffusion](engine-plugin_handle_action.md#diffusion-par-écran) précisent l’accès de l’animateur aux tentatives de cette étape, notamment en mode examen. Le plugin représente les contenus de son activité. La répartition des réponses par choix, les pourcentages de réussite, les moyennes des notes, les classements et les podiums relèvent des plugins. Pendant la collecte, seules les représentations compatibles avec les règles de diffusion et l’absence d’évaluation en direct sont possibles.
 
 ## Recalcul après bannissement
 
@@ -134,11 +160,11 @@ Pour un panneau d’interaction, la période d’acceptation après l’échéan
 
 À l’expiration du chronomètre, l’écran principal affiche le sous-panneau de fin de temps pendant sa durée effective. Les joueurs disposent d’écrans distincts : cet affichage ne détermine pas à lui seul si une réponse est acceptée. Le moteur reçoit les tentatives parvenues au serveur jusqu'à la fin de la durée effective d'acceptation, borne incluse. Il conserve le temps réel de réception et transmet aussi un temps retenu pour l'évaluation : temps écoulé plafonné à la durée du chronomètre. Avec un chronomètre de 10 secondes et une tolérance de 2 secondes, une réponse reçue à 9,9 s est retenue à 9,9 s ; celles reçues de 10 s à 12 s inclus sont retenues à 10 s.
 
-Chaque tentative reçue est examinée individuellement au regard de son temps de réception, y compris si elle est envoyée après l’affichage du panneau de fin de temps. Le moteur confirme la réception d’une tentative dans les délais ou informe le joueur qu’elle est arrivée trop tard. Le plugin interprète les tentatives reçues dans les délais. Après la limite d’acceptation, la réponse est refusée et signalée trop tard au joueur. Elle ne fait pas partie des tentatives transmises pour l’évaluation, même si le retard est dû au réseau. La représentation exacte du temps retenu absent et le traitement de la réponse hors délai restent à définir. Les temps sont mesurés à partir des références serveur ; leur précision et les règles de concurrence restent à spécifier.
+Chaque tentative reçue est examinée individuellement au regard de son temps de réception, y compris si elle est envoyée après l’affichage du panneau de fin de temps. Le moteur confirme la réception d’une tentative dans les délais ou informe le joueur qu’elle est arrivée trop tard. Les tentatives enregistrées dans les délais font partie de l’historique transmis au plugin à la résolution. Après la limite d’acceptation, la réponse est refusée et signalée trop tard au joueur. Elle ne fait pas partie des tentatives transmises pour l’évaluation, même si le retard est dû au réseau. La représentation exacte du temps retenu absent et le traitement de la réponse hors délai restent à définir. Les temps sont mesurés à partir des références serveur ; leur précision et les règles de concurrence restent à spécifier.
 
 ## Points à décider
 
-- Définir les champs et unités des scores et des notes ainsi que les règles d’agrégation des scores, notamment quand plusieurs plugins produisent des résultats qui ne sont pas directement comparables. La mesure des compétences ne se réduit pas nécessairement à un nombre de bonnes réponses : ses modalités restent à préciser.
+- Définir les champs et unités des scores et des notes. La mesure des compétences ne se réduit pas nécessairement à un nombre de bonnes réponses : ses modalités restent à préciser.
 - Définir les données de joueurs accessibles à chaque plugin et à chaque destinataire, selon le principe du besoin de connaître.
 - Définir la granularité et les métadonnées des contenus opaques afin de permettre l'effacement ou la pseudonymisation d'une personne sans devoir interpréter un bloc regroupant plusieurs personnes.
 - Préciser les formats des échanges de transition et de remise des historiques par panneau de collecte.
@@ -188,11 +214,7 @@ Une capsule de réponse est une enveloppe universelle contenant une valeur opaqu
 
 ### Tentatives de réponse
 
-Le moteur reçoit les tentatives dans la période prévue et les transmet au plugin. Leur ordre et leurs temps de réception doivent être disponibles conformément aux règles de conservation de la session. Le moteur établit l’identité de la participation et applique les limites temporelles de réception. Il ne décide pas si une seconde tentative est une réponse valide, une modification ou une triche. Le plugin interprète les tentatives et définit la réponse métier retenue.
-
-Le comportement « un clic définitif » relève du plugin. À titre d’exemple, un plugin peut retenir deux tentatives identiques avec le temps le moins favorable et considérer une seconde réponse différente comme une triche. Le traitement et une éventuelle sanction relèvent de ce plugin. Ce comportement ne s’impose pas aux autres plugins.
-
-En cas de rechargement ou de reconnexion, le participant doit retrouver sa participation et l’état correspondant à l’activité en cours. Les modalités de restauration de l’état local de la vue restent à définir.
+Le [contrat des actions](engine-plugin_handle_action.md#enveloppe-des-événements-en-direct) définit l’enveloppe commune et la conservation de l’historique. Une tentative enregistrée est distincte d’une réponse métier retenue par le plugin à la résolution.
 
 ## Notes et scores
 
@@ -200,7 +222,7 @@ Pour chaque résultat noté, le plugin calcule et transmet une note obtenue enti
 
 Une activité peut ne pas être notée. `0/0` peut le représenter et `1/0` peut représenter un bonus. Le type de réponse ne détermine pas automatiquement la notation : une réponse textuelle peut être évaluée ou non par le plugin. Le créateur choisit et équilibre les barèmes. Un assistant qui signalerait des déséquilibres reste une piste future.
 
-Le plugin définit le calcul métier du score. La valeur utilisée pour le calcul lié au temps et le score résultant sont entiers. Le moteur peut mesurer le temps avec la précision prévue par les contrats ; aucune formule universelle ni méthode d’arrondi n’est imposée.
+Le plugin détermine le score métier de son étape. Le moteur mesure le temps et applique les règles universelles de totalisation des scores d’étape autorisés, selon le [contrat de publication](plugin-engine_publish_data.md).
 
 ## Données individuelles et recalcul
 

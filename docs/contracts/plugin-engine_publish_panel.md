@@ -4,7 +4,7 @@ Statut : en cours de définition.
 
 ## Échange
 
-Le plugin fournit au moteur les panneaux de son activité et leurs vues. Le moteur utilise les mêmes règles de rendu pour l’[initialisation](engine-plugin_initialize.md) et les [panneaux suivants](engine-plugin_next_panel.md). Les panneaux sont responsives et peuvent contenir des sous-panneaux. Un panneau et ses sous-panneaux constituent un ensemble complet sur une seule page HTML ; les sous-panneaux représentent des états de cette page.
+Le plugin fournit au moteur les panneaux de son activité et leurs vues. Le moteur utilise les mêmes règles de rendu pour l’[initialisation](engine-plugin_initialize.md) et les [panneaux suivants](engine-plugin_next_panel.md). Chaque vue s’adapte à son écran et peut contenir des sous-panneaux. Une vue et ses sous-panneaux forment une seule page HTML. Les sous-panneaux représentent des états de cette page.
 
 Le plugin fournit le HTML, le CSS et le JavaScript de ses panneaux, séparément lorsque cela est possible. À chaque changement de panneau, il fournit à nouveau le HTML, le CSS et le JavaScript nécessaires au nouveau panneau. Un panneau peut utiliser le CSS et le JavaScript du site et ne pas nécessiter de CSS ou de JavaScript propre au plugin. Lors d’un changement de panneau, le moteur retire le CSS propre au panneau précédent et son JavaScript cesse de fonctionner. Les actions JavaScript encore en cours liées à ce panneau, notamment ses minuteurs et ses écoutes d’événements, sont arrêtées. Le mécanisme technique reste à définir. Le développement du plugin doit veiller à leur bon fonctionnement avec le moteur et les autres éléments de l’interface. Pour un même panneau de jeu, les participants reçoivent le rendu commun prévu par le plugin ; le moteur transmet à chaque participant uniquement les données individuelles qu’il est autorisé à recevoir. Le plugin peut calculer pour tous les joueurs des statistiques destinées à être partagées, y compris un affichage de tous les joueurs. Le moteur distribue ces informations selon les destinataires autorisés. Le plugin peut prévoir dans ses vues des emplacements pour afficher les données universelles autorisées.
 
@@ -49,11 +49,11 @@ Une réponse valide associe chaque template fourni à son écran : écran princi
 
 ## Contestation
 
-Les contestations relèvent des familles qui permettent des actions des participants. Le moteur désactive le bouton par défaut pour chaque panneau. Lors du développement du plugin, chaque panneau qui en a besoin doit en demander explicitement l’affichage au moteur. Pendant la session, le moteur l’affiche uniquement dans le panneau joueur qui le demande et si l’option est activée pour l’étape. Cette règle s’applique aussi à un éventuel panneau de correction ajouté par le plugin.
+Les contestations relèvent des familles qui permettent des actions des participants. Le moteur désactive le bouton par défaut pour chaque panneau. Lors du développement du plugin, chaque panneau qui en a besoin doit en demander explicitement l’affichage au moteur. Pendant la session, le moteur l’affiche uniquement dans la vue joueur qui le demande et si l’option est activée pour l’étape. Cette règle s’applique aussi à un éventuel panneau de correction ajouté par le plugin.
 
 Le bouton permet au participant de signaler une contestation pour l’étape sans saisir de motif. Il peut l’annuler tant qu’un panneau qui affiche le bouton est en cours. Le [contrat de configuration](engine-plugin_configure.md#option-de-contestation) définit le réglage de l’étape.
 
-Pendant la session, l’animateur peut consulter depuis son panneau de contrôle la liste des joueurs ayant maintenu une contestation, avec leur nom. Le rapport général les indique également.
+Pendant la session, l’animateur peut consulter depuis sa vue de contrôle la liste des joueurs ayant maintenu une contestation, avec leur nom. Le rapport général les indique également.
 
 À la clôture de la session, lorsqu’une contrainte d’anonymisation s’applique, la contestation concernée est entièrement supprimée : il ne reste aucune indication de cette contestation. Les autres contestations de l’étape sont conservées selon leurs propres règles ; le rapport indique que l’étape est contestée tant qu’au moins une contestation subsiste. La contestation ne bloque pas l’avancement : elle sert de repère ou de support à une discussion orale. Le [contrat de transition](engine-plugin_next_panel.md#échange) décrit l’information transmise au plugin et les corrections qu’il peut proposer.
 
@@ -74,7 +74,15 @@ Après FIN 1, le moteur transmet le booléen de contestation dans sa demande de 
 
 ## Reconnexion
 
-Après une reconnexion, le moteur renvoie le panneau en cours si le navigateur le demande. Un simple signal de présence d’un navigateur qui possède déjà le panneau actuel ne déclenche pas son téléchargement. Si la session est passée à un autre panneau pendant la déconnexion, le navigateur reçoit le panneau actuel. Les modalités de synchronisation de l’état restent à définir.
+Après une reconnexion, le moteur renvoie le panneau en cours si le navigateur le demande. Un simple signal de présence d’un navigateur qui possède déjà le panneau actuel ne déclenche pas son téléchargement. Si la session est passée à un autre panneau, le navigateur reprend au panneau actuel.
+
+Pendant la collecte, l’écran principal et l’écran de contrôle peuvent recevoir un rejeu ordonné de l’historique de l’étape dans le périmètre autorisé par le [contrat des événements](engine-plugin_handle_action.md#diffusion-par-écran). Les mêmes règles valent pour l’envoi initial et pour le rejeu, y compris les restrictions du mode examen et l’effacement après bannissement. Le moteur délimite la portion rejouée et reprend le flux avec les événements ultérieurs, y compris ceux reçus pendant la resynchronisation. La vue doit pouvoir reconstruire son état sans omission ni double application et sans prendre un événement d’un ancien panneau pour un événement du panneau courant. Le protocole de reprise et ses repères restent à formaliser.
+
+Le JavaScript du plugin reconstruit sa représentation à partir des événements et de la vue du panneau en cours. Le moteur ne conserve aucun état graphique propre au plugin et la reconnexion ne demande aucun appel à son backend pour refabriquer cet état. La session continue pendant cette opération. La reprise de la vue joueur suit le [contrat des actions](engine-plugin_handle_action.md#retour-au-participant).
+
+## Défaillance d’affichage
+
+Une animation ou un JavaScript du plugin peut échouer sans bloquer la réception, l’enregistrement des réponses, le chronomètre ni la résolution. Les autres écrans continuent autant que possible et la session ne se met pas automatiquement en pause. Le moteur signale une défaillance détectable sur l’écran de contrôle pour permettre à l’animateur d’intervenir. Si l’écran principal ne transmet plus la consigne de transition, le [secours du chronomètre](engine-plugin_timer_expired.md) s’applique.
 
 ## À préciser
 

@@ -9,9 +9,9 @@ Le moteur transmet la demande de panneau suivant au plugin de l’étape en cour
 - Si la réponse valide contient au moins un template, elle déclare la [nature du panneau](plugin-engine_publish_panel.md#nature-du-panneau) et ses paramètres effectifs. Le moteur applique les permissions, utilise les données de rendu Jinja et complète les écrans autorisés dont le template est omis avec leurs [panneaux par défaut](plugin-engine_publish_panel.md#panneaux-par-défaut).
 - Si la réponse valide ne contient aucun template, le plugin indique qu’il a terminé l’étape. Le moteur [finalise l’étape](engine-plugin_finalize.md) et effectue la transition, sans envoyer d’appel de finalisation au plugin.
 
-Dans les deux cas, la réponse peut aussi contenir une [liste complète de notes et scores](plugin-engine_publish_data.md). Une réponse qui ne contient pas cette liste conserve la dernière liste de résultats reçue pour l’étape.
+Après la clôture de la collecte, la réponse peut aussi contenir une [liste complète de notes et scores](plugin-engine_publish_data.md). Une réponse qui ne contient pas cette liste conserve la dernière liste de résultats reçue pour l’étape.
 
-À chaque demande de panneau suivant, le moteur transmet automatiquement au plugin toutes les données universelles actualisées que sa famille est autorisée à recevoir. Le plugin suit l’état d’avancement de son activité afin de déterminer le panneau à proposer. Les modalités de conservation et de reprise de cet état restent à définir.
+À chaque demande de panneau suivant, le moteur transmet au plugin les données universelles actualisées que sa famille est autorisée à recevoir. Chaque transition qui ferme un panneau de réponse transmet en plus l’historique des tentatives enregistrées jusqu’à cette fermeture pour la [résolution](engine-plugin_finalize.md#déroulement-normal). Pendant l’ouverture d’un panneau de réponse, les tentatives en cours ne déclenchent pas d’évaluation. Le plugin suit l’état d’avancement de son activité afin de déterminer le panneau à proposer. Les modalités de conservation et de reprise de cet état restent à définir.
 
 Lorsque la [contestation](plugin-engine_publish_panel.md#contestation) est proposée et activée, chaque demande de panneau suivant inclut un booléen indiquant si au moins une contestation de l’étape est active. Il vaut faux en l’absence de contestation active, y compris si toutes ont été rétractées. Le moteur transmet ce signal sans nom de joueur. Le plugin décide comment l’utiliser. Il peut, par exemple, proposer un panneau de correction à l’animateur et republier une [liste complète de résultats](plugin-engine_publish_data.md).
 
@@ -42,11 +42,17 @@ Lorsqu’une restitution est interdite dans son ensemble, le moteur écarte ses 
 
 Après un clic, le bouton « suivant » est désactivé et grisé pendant une seconde par défaut. Cette durée est configurable dans `config.ini`. Le bouton redevient actif à l’expiration de ce délai même si le plugin n’a pas encore répondu. La commande de [saut d’étape](engine-plugin_finalize.md#saut-détape) est accessible séparément, notamment en cas de problème avec le plugin. Les deux commandes ne sont pas placées côte à côte.
 
+## Navigation entre les étapes
+
+Dans une étape, l’animateur peut seulement avancer d’un panneau à l’autre. Il peut avancer ou reculer entre les étapes. Lorsqu’il revient sur une étape dont les résultats sont validés, le moteur affiche son dernier panneau. Les notes et scores y suivent les [paramètres du jeu et de la session](../VISION.md#paramètres-de-score-du-jeu-et-de-la-session) et les règles du mode de jeu. La consultation ne rouvre pas la collecte. Une étape validée peut être relancée sur demande explicite de l’animateur.
+
+La [relance d’une étape](engine-plugin_finalize.md#validation-des-résultats-et-relance) est une commande distincte de la navigation.
+
 ## Délai de réponse
 
-Si le plugin ne répond pas dans le délai prévu, le moteur affiche « délai de réponse trop long » et encourage l’animateur à passer au panneau suivant. Une réponse tardive reste prise en compte tant que l’animateur n’a pas effectué d’action. Le délai suit le fonctionnement de l’[initialisation](engine-plugin_initialize.md), avec 5 secondes par défaut et une configuration dans `config.ini`.
+Si le plugin ne répond pas dans le délai prévu, le moteur affiche « délai de réponse trop long » et encourage l’animateur à passer au panneau suivant. Une réponse tardive reste prise en compte tant qu’aucune intervention de l’animateur n’a remplacé ou annulé la demande. Le délai suit le fonctionnement de l’[initialisation](engine-plugin_initialize.md), avec 5 secondes par défaut et une configuration dans `config.ini`.
 
-Une réponse du plugin reçue après que le moteur est passé à une autre étape est ignorée.
+Le moteur ignore toute réponse devenue obsolète selon le [cadrage des réponses tardives](CADRAGE_ECHANGES.md#réponses-tardives-des-plugins).
 
 Si le plugin signale une erreur ou renvoie une réponse invalide, le moteur signale l’erreur à l’animateur et laisse le panneau actuel affiché pendant que l’animateur décide quoi faire.
 

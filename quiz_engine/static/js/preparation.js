@@ -19,6 +19,9 @@ const messages = {
   not_found: tr("Cet élément est indisponible."),
   invalid_values: tr("Vérifie les informations du formulaire."),
   plugin_error: tr("Le plugin n’a pas pu décrire cette configuration."),
+  transfer_review_required: tr("Vérifie et confirme la suppression définitive des droits concernés."),
+  transfer_sharing_changed: tr("Les droits concernés ont changé. Le propriétaire doit renouveler la demande."),
+  transfer_pending: tr("Une demande de transfert est déjà en attente pour ce jeu."),
   recovery_failed: tr("La réponse est incorrecte ou le compte est indisponible."),
 };
 
@@ -151,7 +154,7 @@ async function loadLibrary() {
   show("library", true);
   show("editor", false);
   renderLibraryFilters();
-  await renderLibrary();
+  await Promise.all([renderLibrary(), renderTransfers()]);
 }
 
 function renderLibraryFilters() {
@@ -356,8 +359,17 @@ bindLogout(handle(async () => {
   await start();
 }));
 const createGameDialog = byId("create-game-dialog");
+function updateCreationVisibility() {
+  const form = byId("creation");
+  const owner = libraryGroups.find((group) => group.id === Number(form.elements.owner_group_id.value));
+  const visibility = form.elements.is_public;
+  visibility.disabled = owner ? !owner.administer : false;
+  if (visibility.disabled) visibility.value = "true";
+}
+byId("game-owner")?.addEventListener("change", updateCreationVisibility);
 byId("create-game-open")?.addEventListener("click", () => {
   byId("create-game-error").textContent = "";
+  updateCreationVisibility();
   createGameDialog.showModal();
 });
 for (const id of ["create-game-close", "create-game-cancel"]) {
@@ -369,7 +381,7 @@ submit("creation", async (values) => {
     created = await api("/games", "POST", {
       title: values.title,
       owner_group_id: values.owner_group_id ? Number(values.owner_group_id) : null,
-      is_public: values.is_public === "true",
+      is_public: values.is_public !== "false",
     });
   } catch (error) {
     byId("create-game-error").textContent = error.message;
@@ -382,16 +394,20 @@ submit("creation", async (values) => {
 
 async function openGame(id) {
   game = await api(`/games/${id}`);
-  writeAccess = true;
-  try {
-    const lock = await api(gamePath() + "/lock", "POST");
-    expectLock(lock.remaining);
-  } catch (error) {
-    if (![403, 409].includes(error.status) && !error.message.includes(tr("verrouillé"))) throw error;
-    writeAccess = false;
-    notify(error.message);
+  writeAccess = false;
+  lockUntil = 0;
+  if (game.can_edit) {
+    try {
+      const lock = await api(gamePath() + "/lock", "POST");
+      writeAccess = true;
+      expectLock(lock.remaining);
+    } catch (error) {
+      if (![403, 409].includes(error.status)) throw error;
+      notify(error.message);
+    }
   }
   show("library", false);
+  show("connected", true);
   show("editor", true);
   show("stage-form", false);
   draft = false;
@@ -401,8 +417,18 @@ async function openGame(id) {
 async function renderGame() {
   game = await api(gamePath());
   byId("game-title").textContent = game.title;
+  byId("game-proprietor").querySelector("span").textContent = game.owner_name ?? "";
+  show("game-proprietor", Boolean(game.owner_name));
+  writeAccess = writeAccess && game.can_edit;
   show("settings-panel", writeAccess);
-  show("contributors-panel", game.owner);
+  show("autosave-setting", writeAccess);
+  show("save-stage", writeAccess);
+  byId("game-access").textContent = [
+    game.is_public ? tr("Public") : tr("Privé"),
+    game.editorially_validated ? tr("Jeu validé") : tr("Jeu non validé"),
+    ...(!writeAccess ? [tr("Lecture seule")] : []),
+  ].join(" · ");
+  await renderSharing();
   if (!settingsDraft) {
     const labels = new Set([...game.session_labels, game.settings.session_label]);
     byId("settings").elements.session_label.replaceChildren(...Array.from(labels, (label) => {
@@ -426,15 +452,16 @@ async function renderGame() {
   );
   byId("add-stage").querySelector("button").disabled = available.length === 0;
   show("add-stage", writeAccess && catalogue.length > 0);
-  show("empty-catalog", !available.length);
+  show("empty-catalog", writeAccess && !available.length);
   const list = byId("stage-list");
   list.replaceChildren(...game.stages.map((stage, index) => {
     const plugin = catalogue.find((entry) => entry.id === stage.plugin_id);
     const misplacedFinal = game.misplaced_final_stages.includes(stage.id);
-    const status = plugin?.available && plugin.validated
-      ? misplacedFinal ? "invalid" : stage.state
-      : "unavailable";
-    const row = element("li", `${pluginName(stage.plugin_id)} — ${statuses[status]}`);
+    const status = misplacedFinal ? "invalid" : stage.state;
+    const label = `${stage.plugin_name || pluginName(stage.plugin_id)} — ${statuses[status] || statuses.unavailable}`;
+    const row = element("li");
+    if (writeAccess) row.append(element("span", label));
+    else row.append(button(label, () => editStage(stage)));
     row.dataset.state = status;
     const errors = element("ul");
     if (misplacedFinal) errors.append(element("li", tr("La restitution finale doit être la dernière étape.")));
@@ -470,7 +497,13 @@ async function moveStage(index, by) {
 async function leaveGame() {
   if (saving) return false;
   if ((draft || settingsDraft) && !await confirmAction(tr("Quitter cette étape sans sauvegarder les modifications ?"))) return false;
-  if (game && writeAccess) await api(gamePath() + "/lock", "DELETE");
+  if (game && writeAccess) {
+    try {
+      await api(gamePath() + "/lock", "DELETE");
+    } catch (error) {
+      if (![403, 404].includes(error.status)) throw error;
+    }
+  }
   clearTimeout(autoTimer);
   draft = settingsDraft = false;
   return true;
@@ -551,6 +584,9 @@ async function refreshFields() {
       label.append(input);
       return label;
     }));
+    for (const control of byId("fields").querySelectorAll("input, select, textarea")) {
+      control.disabled = !writeAccess;
+    }
   } finally {
     defining = false;
   }
@@ -562,13 +598,19 @@ async function editStage(stage) {
   editing = stage;
   working = { ...stage.values };
   draft = false;
-  await refreshFields();
+  try {
+    await refreshFields();
+  } catch (error) {
+    if (writeAccess || error.status !== 404) throw error;
+    const savedValues = element("pre", JSON.stringify(stage.values, null, 2));
+    byId("fields").replaceChildren(savedValues);
+  }
   show("stage-form", true);
   renderFieldErrors();
 }
 submit("add-stage", ({plugin_id}) => editStage({ plugin_id, values: {} }));
 async function saveEditedStage() {
-  if (defining || saving) return;
+  if (!writeAccess || defining || saving) return;
   clearTimeout(autoTimer);
   saving = true;
   const inputs = byId("fields");
@@ -686,20 +728,123 @@ submit("settings", async (data) => {
   await renderGame();
   notify(tr("Réglages enregistrés."));
 });
-submit("contributors", async ({username, action}) => {
-  if (action === "transfer") {
-    if (draft || settingsDraft || saving) {
-      notify(tr("Sauvegarde l’étape en cours avant de transférer ce jeu."));
-      return;
-    }
-    if (!await confirmAction(`Transférer définitivement ce jeu à ${username} ?`)) return;
-    await api(gamePath() + "/transfer", "POST", {username});
-    await loadLibrary();
-  } else {
-    await api(gamePath() + `/contributors?enabled=${action === "grant"}`, "PUT", {username});
-  }
+async function updateIndividualShare(username, permission) {
+  const enabled = permission !== "none";
+  const params = new URLSearchParams({enabled, permission: enabled ? permission : "read"});
+  await api(gamePath() + "/contributors?" + params, "PUT", {username});
+}
+
+async function updateGroupShare(name, permission) {
+  await api(gamePath() + "/group-sharing", "PUT", {name, permission});
+}
+
+async function renderSharing() {
+  const canManage = game.owner || game.can_share_individually;
+  show("contributors-panel", canManage);
+  if (!canManage) return;
+  const collective = game.owner_group_id !== null;
+  show("game-governance", game.owner);
+  show("contributors", game.can_share_individually);
+  show("group-access", game.owner && collective);
+  show("game-transfer-person", game.owner);
+  show("delete-game", game.owner);
+  show("game-transfer-group", game.owner);
+  byId("game-governance").elements.is_public.value = String(game.is_public);
+  byId("game-governance").elements.editorially_validated.checked = game.editorially_validated;
+  const shares = await api(gamePath() + "/sharing");
+  const rows = [
+    ...shares.people.map(({username, permission}) => ({
+      name: username, permission, active: !collective, revoke: updateIndividualShare,
+    })),
+    ...shares.groups.map(({name, permission}) => ({
+      name, permission, active: collective, revoke: updateGroupShare,
+    })),
+  ];
+  byId("existing-shares").replaceChildren(...rows.map(({name, permission, active, revoke}) => {
+    const right = active ? tr(permission === "read" ? "Lecture seule" : "Modification") : tr("Partage inactif");
+    const row = element("li", `${name} · ${right} `);
+    row.append(button(tr("Retirer le droit"), async () => {
+      await revoke(name, "none");
+      await renderSharing();
+    }));
+    return row;
+  }));
+}
+
+submit("contributors", async ({username, permission}) => {
+  await updateIndividualShare(username, permission);
+  await renderSharing();
   notify(tr("Droits mis à jour."));
 });
+submit("group-access", async ({name, permission}) => {
+  await updateGroupShare(name, permission);
+  await renderSharing();
+  notify(tr("Droit du groupe mis à jour."));
+});
+submit("game-governance", async (values) => {
+  const choices = {
+    is_public: values.is_public === "true",
+    editorially_validated: values.editorially_validated === "on",
+  };
+  const changes = Object.fromEntries(Object.entries(choices).filter(([key, value]) => game[key] !== value));
+  if (Object.keys(changes).length) await api(gamePath() + "/governance", "PATCH", changes);
+  await renderGame();
+  notify(tr("Droits mis à jour."));
+});
+async function transferGame(target) {
+  if (draft || settingsDraft || saving) {
+    notify(tr("Sauvegarde l’étape en cours avant de transférer ce jeu."));
+    return;
+  }
+  const path = gamePath() + "/transfer";
+  const impact = await api(path + "/preview", "POST", target);
+  const message = [tr("Les droits liés à la propriété prennent fin à l’acceptation du transfert.")];
+  if (impact.shares.length) {
+    message.push(tr("Les droits suivants seront supprimés définitivement à l’acceptation :"));
+    for (const share of impact.shares) {
+      const kind = tr(share.kind === "person" ? "Personne" : "Groupe");
+      const permission = tr(share.permission === "read" ? "Lecture seule" : "Modification");
+      message.push(`• ${kind} · ${share.name} · ${permission}`);
+    }
+  }
+  if (!await confirmAction(message.join("\n"), tr("Demander le transfert"))) return;
+  await api(path, "POST", {...target, confirmed_impact: impact});
+  if (!(await leaveGame())) return;
+  await loadLibrary();
+  notify(tr("Demande de transfert envoyée."));
+}
+submit("game-transfer-person", ({username}) => transferGame({username}));
+submit("game-transfer-group", ({group_name}) => transferGame({group_name}));
+
+async function renderTransfers() {
+  const transfers = libraryConnected ? await api("/transfers") : [];
+  show("pending-transfers", transfers.length > 0);
+  byId("transfer-list").replaceChildren(...transfers.map((transfer) => {
+    const row = element("li", `${transfer.title} → ${transfer.recipient} `);
+    const path = `/games/${transfer.game_id}/transfer/${transfer.id}`;
+    if (transfer.can_accept) row.append(button(tr("Accepter le transfert"), async () => {
+      const message = [tr("Accepter définitivement la propriété de ce jeu ?")];
+      if (transfer.shares_to_remove) {
+        message.push(`${tr("Droits de partage supprimés définitivement à l’acceptation :")} ${transfer.shares_to_remove}`);
+      }
+      if (!await confirmAction(message.join("\n"))) return;
+      await api(path + "/accept?confirm_removals=true", "POST");
+      await loadLibrary();
+      notify(tr("Propriété transférée."));
+    }));
+    if (transfer.can_cancel) row.append(button(tr("Annuler la demande"), async () => {
+      await api(path, "DELETE");
+      await renderTransfers();
+    }));
+    return row;
+  }));
+}
+byId("delete-game")?.addEventListener("click", handle(async () => {
+  if (saving || !await confirmAction(tr("Supprimer définitivement ce jeu et toutes ses sessions ?"))) return;
+  await api(gamePath(), "DELETE");
+  settingsDraft = false;
+  await loadLibrary();
+}));
 
 async function loadGroups() {
   const groups = await api("/groups");
@@ -707,13 +852,14 @@ async function loadGroups() {
   const ownerOptions = [{id: "", name: tr("Mon compte")}, ...groups];
   byId("game-owner")?.replaceChildren(...ownerOptions.map((owner) => new Option(owner.name, owner.id)));
   byId("group-list")?.replaceChildren(...groups.map((group) => element("li", group.name)));
-  for (const id of ["group-members", "group-access"]) {
-    byId(id)?.elements.group.replaceChildren(...groups.map((group) => {
+  if (byId("group-members")) {
+    const managedGroups = groups.filter(({administer}) => administer);
+    byId("group-members").elements.group.replaceChildren(...managedGroups.map((group) => {
       const option = element("option", group.name);
       option.value = group.id;
       return option;
     }));
-    show(id, groups.length > 0);
+    show("group-members", managedGroups.length > 0);
   }
 }
 submit("groups", async (data) => {
@@ -723,12 +869,10 @@ submit("groups", async (data) => {
   notify(tr("Groupe créé."));
 });
 submit("group-members", async ({group, username, action}) => {
-  await api(`/groups/${group}/members?enabled=${action === "grant"}`, "PUT", {username});
+  const params = new URLSearchParams({enabled: action !== "revoke"});
+  if (action.endsWith("administer")) params.set("administer", action === "administer");
+  await api(`/groups/${group}/members?` + params, "PUT", {username});
   notify(tr("Membres du groupe mis à jour."));
-});
-submit("group-access", async ({group, permission}) => {
-  await api(gamePath() + `/groups/${group}?permission=${permission}`, "PUT");
-  notify(tr("Droit du groupe mis à jour."));
 });
 
 async function loadModerationIndicators() {

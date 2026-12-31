@@ -4,11 +4,33 @@ Statut : en cours de définition.
 
 ## Échange
 
-Le moteur transmet au plugin de l’étape de session les actions de l’animateur et les tentatives des participants autorisées pour cette activité. Il établit l’identité de la participation et rattache l’action à son contexte de session, d’étape et de panneau. Les modalités exactes de l’enveloppe restent à définir.
+Pendant la collecte en direct, le moteur identifie la participation, contrôle la validité technique de l’événement et sa recevabilité, l’horodate sur le serveur et enregistre chaque tentative admissible avant de la confirmer et de la diffuser. Les commandes universelles sont exécutées par le moteur. Les actions propres à l’activité, par exemple une commande d’animation, suivent les échanges autorisés avec le plugin. Les tentatives de réponse en direct suivent le circuit décrit ci-dessous.
 
-Le moteur reçoit les tentatives dans les délais autorisés et les transmet au plugin. L’ordre et les temps de réception nécessaires au traitement restent disponibles selon les règles de conservation de la session. Le moteur confirme la réception dans les délais ou informe le participant qu’elle est trop tardive. La confirmation de réception ne détermine pas le résultat métier.
+## Enveloppe des événements en direct
 
-Le plugin interprète les tentatives et décide de la réponse retenue. Un plugin à clic définitif peut, par exemple, retenir des tentatives identiques avec le temps le moins favorable et considérer une réponse différente comme une anomalie. La règle et son traitement lui appartiennent.
+L’enveloppe identifie la session, la participation du joueur, l’étape de session, l’occurrence du panneau et l’événement. Elle porte le type technique de l’événement, l’horodatage serveur de réception, les repères nécessaires à son ordre et son contenu opaque (`payload`). Pour une réponse chronométrée, le moteur fournit aussi le [temps retenu](CADRAGE_ECHANGES.md#tolérance-et-panneau-de-fin-de-temps) lorsque le contrat le prévoit. L’identité de la participation provient du contexte autorisé de la connexion. Les identifiants fournis par le client sont contrôlés, notamment contre la session et le panneau qui acceptent encore les réponses.
+
+Le plugin définit le contenu métier. Une valeur JSON peut représenter un choix, plusieurs choix, un nombre, du texte, des coordonnées ou une combinaison. L’enveloppe distingue une réponse absente d’un contenu JSON `null` autorisé et permet au moteur de reconnaître une tentative sans déterminer sa validité métier. Les noms et types exacts des champs du protocole restent à formaliser. Ils suivront les identifiants du [modèle de données](../MODELE_DONNEES.md#sessions-participations-et-résultats) et les conventions de nommage du projet.
+
+## Collecte et historique
+
+Le moteur conserve l’ordre et le temps de réception de toutes les tentatives enregistrées pour chaque participation et chaque étape, y compris les modifications de réponse. Par exemple, A à 3 secondes, C à 7 secondes et B à 12 secondes donnent trois entrées. Le moteur transmet l’historique complet enregistré jusqu’à la fermeture de chaque panneau de réponse à la [résolution](engine-plugin_finalize.md#déroulement-normal), selon les permissions et les règles de conservation et d’effacement. Le backend du plugin détermine quelles tentatives, quels changements et quels temps exploiter. Le moteur fournit l’historique sans en dériver une réponse finale, une meilleure réponse ou une dernière réponse retenue.
+
+Pendant la collecte, le frontend du plugin peut interpréter les événements autorisés pour mettre à jour l’affichage. Le backend du plugin n’est pas appelé pour interpréter chaque tentative. Les tentatives en cours ne donnent lieu à aucun calcul de note ou de score, ni à un retour d’évaluation vers le joueur. Le moteur assure en parallèle les indications techniques, le chronométrage et la détection des conditions de clôture.
+
+## Diffusion par écran
+
+Le moteur applique ces règles à l’envoi et au rejeu. Les événements de réponse sont diffusés après leur enregistrement.
+
+| Écran | Règle pendant la collecte en direct |
+| --- | --- |
+| Principal | Reçoit les événements de réponse uniquement si le plugin a déclaré ce besoin et si le mode de jeu l’autorise. En mode examen, le moteur ne les envoie pas. Dans un QCM autorisé, le frontend du plugin peut, par exemple, déplacer un point associé au joueur et au choix contenu dans l’événement. La représentation visible peut faire partie de la mécanique de l’activité. |
+| De contrôle | En V1, l’écran de contrôle autorisé reçoit systématiquement les événements de réponse, dans tous les modes de jeu. En mode examen, ils sont masqués par défaut. L’animateur dispose d’une commande à bascule pour les afficher ou les masquer pour chaque étape. Ce masquage relève de l’interface et ne retire pas l’accès de l’examinateur. La commande ne change rien aux flux des autres écrans. |
+| Joueur | Reçoit les accusés de réception, les informations de chronométrage, l’état de l’étape, les transitions et les autres données techniques autorisées. Pendant la collecte, il ne reçoit ni les réponses des autres joueurs, ni de retour métier sur celles-ci, ni l’évaluation de ses propres réponses. |
+
+Les règles de diffusion ci-dessus portent sur les événements de réponse. Les notes, scores et résultats suivent leurs [règles de visibilité](../VISION.md#paramètres-de-score-du-jeu-et-de-la-session).
+
+En V1, le mode examen organise l’affichage des réponses pendant l’épreuve. Il ne garantit pas que l’examinateur soit privé d’accès aux réponses en cours.
 
 Seul un [panneau d’interaction](plugin-engine_publish_panel.md#nature-du-panneau) peut collecter des réponses. Le moteur conserve chaque tentative admissible avec la participation et l’identifiant du panneau de collecte, de façon à distinguer plusieurs collectes pour la même étape. À la résolution, il peut fournir au plugin l’historique complet des tentatives admissibles du panneau concerné, avec leur ordre et leurs temps de réception, selon les permissions et règles de conservation. Le format et les modalités de remise de ces historiques restent à préciser. Les autres actions autorisées, dont la contestation, suivent leurs propres règles.
 
@@ -26,13 +48,11 @@ La présentation dépend du panneau. Un QCM à réponse définitive peut affiche
 
 ## Notifications du participant
 
-Le participant dispose d’une zone commune de notification, sous la forme d’une barre immuable en haut de l’interface. Une notification contient un code et un message à afficher dans cette barre. Le panneau joueur peut interpréter le code pour afficher cette notification ou une variation, selon le développement du plugin. La barre reste en place lorsque le panneau change.
+Le participant dispose d’une zone commune de notification, sous la forme d’une barre immuable en haut de l’interface. Une notification contient un code et un message à afficher dans cette barre. La vue joueur peut interpréter le code pour afficher cette notification ou une variation, selon le développement du plugin. La barre reste en place lorsque le panneau change.
 
-## Échec de transmission au plugin
+## Erreurs de diffusion ou de résolution
 
-Si le moteur a enregistré une réponse mais ne parvient pas à la transmettre au plugin, il signale l’erreur à l’animateur et la session continue autant que possible. Les erreurs constatées pour l’étape sont notifiées avec les détails disponibles, aussi précisément que possible : la participation concernée, la réponse, le temps et les score et note potentiels lorsqu’ils sont disponibles.
-
-La reprise automatique de ces cas dans les scores officiels n’est pas possible selon la règle actuelle. Leur traitement reste à décider à partir de cas réels. Les informations affichées respectent les permissions et les règles de conservation de la session.
+Un échec de diffusion vers un écran laisse la tentative enregistrée et n’empêche pas la collecte. Le moteur peut la retransmettre selon les [règles de reconnexion](plugin-engine_publish_panel.md#reconnexion). Si la résolution échoue, appliquer les règles d’erreur et de relance de la [transition](engine-plugin_next_panel.md#délai-de-réponse) et de la [fin d’étape](engine-plugin_finalize.md#absence-de-réponse-du-plugin). Le moteur signale les erreurs détectables à l’animateur avec les informations disponibles et autorisées.
 
 ## Limites temporelles et reprise
 

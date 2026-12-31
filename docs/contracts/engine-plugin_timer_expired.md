@@ -12,7 +12,7 @@ Le moteur déclenche lui-même la transition dès l’échéance du panneau acti
 
 ### Interaction avec les joueurs
 
-Quand le chronomètre atteint zéro, l’écran principal change de sous-panneau. La marge de réception des réponses reste ouverte. Le sous-panneau reste affiché pendant la plus longue des deux durées : durée d’affichage configurée ou marge de réception. À la fin de cette durée effective, le JavaScript de l’écran principal envoie au moteur une consigne de passage à la suite, qui fait avancer l’étape au panneau suivant.
+Quand le chronomètre atteint zéro, l’écran principal change de sous-panneau. La marge de réception des réponses reste ouverte. Le sous-panneau reste affiché pendant la plus longue des deux durées : durée d’affichage configurée ou marge de réception. À la fin de cette durée effective, le JavaScript de l’écran principal envoie au moteur une consigne de passage à la suite, qui fait avugin déclare ses besoiancer l’étape au panneau suivant.
 
 Si le moteur ne reçoit pas la consigne, notamment en cas de fermeture, de déconnexion ou de défaillance du JavaScript de l’écran principal, il déclenche lui-même le passage au panneau suivant après une marge de secours de 2 secondes suivant la fin de la durée effective d’affichage. Cette marge de secours est configurable. Une consigne tardive visant un panneau déjà quitté est ignorée.
 

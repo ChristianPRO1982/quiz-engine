@@ -1,6 +1,7 @@
 """Transactional operations for game preparation."""
 
 import logging
+from dataclasses import dataclass
 from datetime import timedelta
 from uuid import UUID
 
@@ -93,11 +94,12 @@ def create_game(
         raise ValueError("Game title is required")
     if session.get(Account, actor_id) is None:
         raise AccessDenied("Account not found")
-    if (
-        owner_group_id is not None
-        and session.get(GroupMembership, (owner_group_id, actor_id)) is None
-    ):
-        raise AccessDenied("Group membership required")
+    if owner_group_id is not None:
+        member = session.get(GroupMembership, (owner_group_id, actor_id))
+        if member is None:
+            raise AccessDenied("Group membership required")
+        if not is_public and not member.is_group_admin:
+            raise AccessDenied("Only group administrators may choose confidentiality")
     game = Game(
         owner_id=actor_id if owner_group_id is None else None,
         owner_group_id=owner_group_id,
@@ -109,13 +111,40 @@ def create_game(
     return game
 
 
-def manages_game(session: Session, game: Game, actor_id: UUID) -> bool:
-    if game.owner_id == actor_id:
-        return True
+def membership_context(session: Session, actor_id: UUID, shared_groups: bool):
+    if not shared_groups:
+        return GroupMembership.__table__, actor_id
+    member_id = session.scalar(
+        sa.select(Account.shared_user_id).where(Account.id == actor_id)
+    )
+    membership = sa.table(
+        "g_group_user",
+        sa.column("group_id"),
+        sa.column("member_id"),
+        sa.column("is_group_admin"),
+        schema="common",
+    )
+    return membership, member_id
+
+
+def owner_group_membership(
+    session: Session, game: Game, actor_id: UUID, *, shared_groups: bool = False
+) -> tuple[bool, bool]:
     if game.owner_group_id is None:
-        return False
-    member = session.get(GroupMembership, (game.owner_group_id, actor_id))
-    return member is not None and member.is_group_admin
+        return False, False
+    table, member_id = membership_context(session, actor_id, shared_groups)
+    admin = session.scalar(
+        sa.select(table.c.is_group_admin).where(
+            table.c.group_id == game.owner_group_id, table.c.member_id == member_id
+        )
+    )
+    return admin is not None, admin is True
+
+
+def manages_game(session: Session, game: Game, actor_id: UUID) -> bool:
+    return (
+        game.owner_id == actor_id or owner_group_membership(session, game, actor_id)[1]
+    )
 
 
 def public_game():
@@ -125,13 +154,21 @@ def public_game():
     return sa.and_(Game.is_public, sa.or_(Game.owner_id.is_not(None), open_owner))
 
 
-def catalog_game_access(actor_id: UUID | None, *, moderator: bool):
+def catalog_game_access(
+    actor_id: UUID | None,
+    *,
+    moderator: bool,
+    membership=GroupMembership.__table__,
+    member_id: UUID | None = None,
+):
     if actor_id is None:
         return sa.false()
     if moderator:
         return sa.true()
-    group_ids = sa.select(GroupMembership.group_id).where(
-        GroupMembership.member_id == actor_id
+    if membership is GroupMembership.__table__:
+        member_id = actor_id
+    group_ids = sa.select(membership.c.group_id).where(
+        membership.c.member_id == member_id
     )
     contributor = sa.exists().where(
         GameContributor.game_id == Game.id, GameContributor.account_id == actor_id
@@ -142,8 +179,8 @@ def catalog_game_access(actor_id: UUID | None, *, moderator: bool):
     return sa.or_(
         Game.owner_id == actor_id,
         Game.owner_group_id.in_(group_ids),
-        contributor,
-        group_grant,
+        sa.and_(Game.owner_id.is_not(None), contributor),
+        sa.and_(Game.owner_group_id.is_not(None), group_grant),
     )
 
 
@@ -171,9 +208,7 @@ def catalog_page(
         Game.description,
         Game.like_count,
         favorite.label("favorite"),
-        sa.func.coalesce(
-            catalog_game_access(actor_id, moderator=moderator), sa.false()
-        ).label("can_open"),
+        sa.true().label("can_open"),
     ).where(catalog_visibility(actor_id, moderator=moderator))
     if favorites_only:
         if actor_id is None:
@@ -189,6 +224,7 @@ def catalog_page(
             sa.or_(
                 Game.owner_group_id == group_id,
                 sa.exists().where(
+                    Game.owner_group_id.is_not(None),
                     GameGroupGrant.game_id == Game.id,
                     GameGroupGrant.group_id == group_id,
                 ),
@@ -221,23 +257,29 @@ def set_contributor(
     contributor_id: UUID,
     *,
     enabled: bool,
+    permission: str = "contribute",
 ) -> None:
-    """Grant or revoke editing rights as the owner or a moderator."""
-    game = session.scalar(sa.select(Game).where(Game.id == game_id).with_for_update())
+    """Set an individual grant, including revocation of a legacy grant."""
+    game = session.get(Game, game_id, with_for_update=True)
     if game is None:
         raise LookupError("Game not found")
-    is_moderator = session.get(AccountRole, (actor_id, "moderator")) is not None
-    if not manages_game(session, game, actor_id) and not is_moderator:
-        raise AccessDenied("Only the owner or a moderator may manage contributors")
-    if contributor_id == game.owner_id:
-        raise ValueError("The owner already has editing rights")
+    moderator = session.get(AccountRole, (actor_id, "moderator")) is not None
+    if not manages_game(session, game, actor_id) and not (
+        moderator and game.owner_id is not None
+    ):
+        raise AccessDenied("Only the owner or a moderator may manage individual grants")
+    if enabled and (game.owner_id is None or contributor_id == game.owner_id):
+        raise ValueError("This game cannot be shared with this account")
     if session.get(Account, contributor_id) is None:
         raise LookupError("Contributor account not found")
     if enabled:
         session.execute(
             insert(GameContributor)
-            .values(game_id=game_id, account_id=contributor_id)
-            .on_conflict_do_nothing()
+            .values(game_id=game_id, account_id=contributor_id, permission=permission)
+            .on_conflict_do_update(
+                index_elements=[GameContributor.game_id, GameContributor.account_id],
+                set_={"permission": permission},
+            )
         )
     else:
         session.execute(
@@ -253,35 +295,13 @@ def list_games(
     session: Session, actor_id: UUID, *, shared_groups: bool = False
 ) -> list[Game]:
     """List games the account owns or can access through a grant."""
-    member_id = actor_id
-    membership = GroupMembership.__table__
-    if shared_groups:
-        member_id = session.scalar(
-            sa.select(Account.shared_user_id).where(Account.id == actor_id)
-        )
-        membership = sa.table(
-            "g_group_user",
-            sa.column("group_id"),
-            sa.column("member_id"),
-            schema="common",
-        )
-    contributor = sa.exists().where(
-        GameContributor.game_id == Game.id, GameContributor.account_id == actor_id
-    )
-    group_access = sa.exists(
-        sa.select(1)
-        .select_from(GameGroupGrant)
-        .join(membership, membership.c.group_id == GameGroupGrant.group_id)
-        .where(GameGroupGrant.game_id == Game.id, membership.c.member_id == member_id)
-    )
-    group_owner = sa.exists().where(
-        membership.c.group_id == Game.owner_group_id,
-        membership.c.member_id == member_id,
-    )
+    membership, member_id = membership_context(session, actor_id, shared_groups)
     statement = (
         sa.select(Game)
         .where(
-            sa.or_(Game.owner_id == actor_id, contributor, group_access, group_owner)
+            catalog_game_access(
+                actor_id, moderator=False, membership=membership, member_id=member_id
+            )
         )
         .options(selectinload(Game.stages))
         .order_by(Game.title, Game.id)
@@ -289,62 +309,74 @@ def list_games(
     return list(session.scalars(statement))
 
 
+@dataclass(frozen=True)
+class GamePermissions:
+    read: bool = False
+    write: bool = False
+    administer: bool = False
+    moderate: bool = False
+
+
+def game_permissions(
+    session: Session, game: Game, actor_id: UUID | None, *, shared_groups: bool = False
+) -> GamePermissions:
+    public = game.is_public and (
+        game.owner_group_id is None
+        or session.get(Group, game.owner_group_id).status == "open"
+    )
+    if actor_id is None:
+        return GamePermissions(read=public)
+    member, group_admin = owner_group_membership(
+        session, game, actor_id, shared_groups=shared_groups
+    )
+    administer = game.owner_id == actor_id or group_admin
+    moderate = session.get(AccountRole, (actor_id, "moderator")) is not None
+    if administer or moderate:
+        return GamePermissions(
+            read=True, write=True, administer=administer, moderate=moderate
+        )
+
+    if game.owner_id is not None:
+        grant = session.get(GameContributor, (game.id, actor_id))
+        permission = grant.permission if grant else None
+    elif member:
+        permission = "contribute"
+    else:
+        membership, member_id = membership_context(session, actor_id, shared_groups)
+        permission = session.scalar(
+            sa.select(GameGroupGrant.permission)
+            .join(membership, membership.c.group_id == GameGroupGrant.group_id)
+            .where(
+                GameGroupGrant.game_id == game.id,
+                membership.c.member_id == member_id,
+            )
+            .order_by((GameGroupGrant.permission == "contribute").desc())
+            .limit(1)
+        )
+    return GamePermissions(
+        read=public or permission is not None,
+        write=permission == "contribute" and not game.editorially_validated,
+    )
+
+
 def game_for_actor(
     session: Session,
     game_id: UUID,
-    actor_id: UUID,
+    actor_id: UUID | None,
     *,
     write: bool = False,
     shared_groups: bool = False,
 ) -> Game:
-    game = session.scalar(
-        sa.select(Game)
-        .where(Game.id == game_id)
-        .options(selectinload(Game.stages))
-        .with_for_update()
+    statement = (
+        sa.select(Game).where(Game.id == game_id).options(selectinload(Game.stages))
     )
+    if write:
+        statement = statement.with_for_update()
+    game = session.scalar(statement)
     if game is None:
         raise LookupError("Game not found")
-    if game.owner_id == actor_id:
-        return game
-    if session.get(GameContributor, (game_id, actor_id)) is not None:
-        return game
-    member_id = actor_id
-    membership = GroupMembership.__table__
-    if shared_groups:
-        member_id = session.scalar(
-            sa.select(Account.shared_user_id).where(Account.id == actor_id)
-        )
-        if member_id is None:
-            raise AccessDenied("Shared identity is missing")
-        membership = sa.table(
-            "g_group_user",
-            sa.column("group_id"),
-            sa.column("member_id"),
-            schema="common",
-        )
-    if game.owner_group_id is not None and session.scalar(
-        sa.select(
-            sa.exists().where(
-                membership.c.group_id == game.owner_group_id,
-                membership.c.member_id == member_id,
-            )
-        )
-    ):
-        return game
-    if not write and session.get(AccountRole, (actor_id, "moderator")) is not None:
-        return game
-    grant = session.scalar(
-        sa.select(GameGroupGrant.permission)
-        .join(membership, membership.c.group_id == GameGroupGrant.group_id)
-        .where(
-            GameGroupGrant.game_id == game_id,
-            membership.c.member_id == member_id,
-            *([GameGroupGrant.permission == "contribute"] if write else []),
-        )
-        .limit(1)
-    )
-    if grant is None:
+    permissions = game_permissions(session, game, actor_id, shared_groups=shared_groups)
+    if not (permissions.write if write else permissions.read):
         raise AccessDenied("Game access denied")
     return game
 
@@ -360,7 +392,7 @@ def acquire_lock(
         remaining = (
             lock.last_activity_at + timedelta(seconds=timeout) - now
         ).total_seconds()
-        if remaining > 0:
+        if remaining > 0 and game_permissions(session, game, lock.holder_id).write:
             raise Locked(int(remaining) + 1)
     if lock is None:
         lock = GameEditLock(game_id=game.id, holder_id=actor_id, last_activity_at=now)
