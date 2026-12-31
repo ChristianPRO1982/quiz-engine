@@ -99,8 +99,13 @@ Le prochain parcours de référence va de la configuration de la slide à la cl�
 
 - [x] Découvrir les plugins de préparation au démarrage, contrôler leurs déclarations avec le modèle Python actuel et synchroniser le catalogue dans PostgreSQL.
 - [x] Vérifier sur PostgreSQL le fonctionnement de la synchronisation actuelle et du marquage des étapes à revérifier après un changement de version.
+- [x] Appliquer le délai configurable à l’identification d’un plugin et refuser le démarrage lorsqu’elle expire.
+- [x] Poursuivre les contrôles d’identification après une erreur de chargement ou de déclaration, vérifier les méthodes obligatoires de préparation et journaliser un bilan avant de refuser le démarrage.
 - [ ] Implémenter et vérifier la [campagne unique par démarrage de conteneur](contracts/engine-plugin_identify.md#contrôles-au-démarrage), avec bilan des anomalies et refus de mise en service en cas d’échec obligatoire.
+- [x] Ajouter une table technique distincte, initialisée à partir des plugins disponibles, en conservant les références et décisions de modération. Vérifier la migration et son retour arrière sur PostgreSQL.
 - [ ] Faire évoluer le schéma PostgreSQL, puis vérifier la [reconstruction intégrale du registre](MODELE_DONNEES.md#reconstruction-du-registre-au-démarrage) et l’application atomique de la compatibilité des jeux, y compris le retour arrière et la préservation des références et de la modération.
+- [x] Formaliser et tester la comparaison numérique des versions et le classement des versions libres historiques comme non comparables.
+- [x] Tester les conséquences d’un changement de version sur une vérification en attente, y compris le maintien d’un blocage antérieur.
 - [ ] Aligner les déclarations, les états des jeux et l’autorisation de lancement sur le [contrat de compatibilité](contracts/engine-plugin_configure.md#compatibilité-après-un-changement-de-version). Vérifier les versions inchangées, les hausses compatibles, les changements majeurs, les retours à une version antérieure et la reprise des versions libres.
 - [x] Préserver la configuration enregistrée si une correction proposée échoue.
 - [x] Exposer à l’éditeur les déclarations, les descriptions de configuration et les erreurs de vérification des plugins.
@@ -123,7 +128,8 @@ Le prochain parcours de référence va de la configuration de la slide à la cl�
 
 **Vérifications et maintenance**
 
-- [ ] Rétablir sur `rebuild/quiz-engine` les vérifications GitHub Actions avec Ruff, pytest et PostgreSQL, sans déclencher de publication ni de déploiement.
+- [x] Configurer sur `rebuild/quiz-engine` les vérifications GitHub Actions avec Ruff, pytest et PostgreSQL, sans publication ni déploiement.
+- [ ] Vérifier leur exécution sur GitHub après le prochain push ou la prochaine pull request vers cette branche.
 
 Au fil des modifications de l’API et de l’éditeur, séparer les responsabilités par domaine lorsque la croissance de `quiz_engine/preparation/api.py` ou de `quiz_engine/static/js/preparation.js` gêne leur maintenance.
 

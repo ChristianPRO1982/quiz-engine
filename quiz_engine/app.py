@@ -107,8 +107,14 @@ def create_app() -> FastAPI:
         raise ValueError(
             "Session labels require a valid gender and the default partie."
         )
+    plugin_timeout = config.getfloat(
+        "preparation", "plugin_response_seconds", fallback=5.0
+    )
+    if plugin_timeout <= 0:
+        raise ValueError("The plugin response deadline must be positive.")
     app.state.preparation_registry = PreparationRegistry.discover(
-        choice_sources={"session_labels": tuple(app.state.session_labels)}
+        choice_sources={"session_labels": tuple(app.state.session_labels)},
+        timeout_seconds=plugin_timeout,
     )
     app.state.timer_default_seconds = config.getint(
         "preparation", "timer_default_seconds", fallback=30
@@ -118,11 +124,6 @@ def create_app() -> FastAPI:
     app.state.edit_lock_seconds = config.getint(
         "preparation", "edit_lock_seconds", fallback=600
     )
-    app.state.preparation_registry.timeout_seconds = config.getfloat(
-        "preparation", "plugin_response_seconds", fallback=5.0
-    )
-    if app.state.preparation_registry.timeout_seconds <= 0:
-        raise ValueError("The plugin response deadline must be positive.")
     if app.state.edit_lock_seconds < 1:
         raise ValueError("The preparation edit lock duration must be positive.")
     templates = Jinja2Templates(directory=PACKAGE / "templates")

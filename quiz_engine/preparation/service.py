@@ -27,6 +27,7 @@ from quiz_engine.preparation.models import (
     Group,
     GroupMembership,
     PluginCatalog,
+    PluginInstallation,
 )
 from quiz_engine.preparation.registry import PreparationRegistry
 
@@ -427,6 +428,7 @@ def synchronize_catalog(session: Session, registry: PreparationRegistry) -> None
         sa.text("SELECT pg_advisory_xact_lock(hashtext(:key))"),
         {"key": "quiz_engine.preparation.plugin_catalog"},
     )
+    session.execute(sa.delete(PluginInstallation))
     session.execute(sa.update(PluginCatalog).values(available=False))
     for declaration in registry.declarations.values():
         previous = session.get(PluginCatalog, declaration.id)
@@ -450,6 +452,13 @@ def synchronize_catalog(session: Session, registry: PreparationRegistry) -> None
                     "family": declaration.family,
                     "available": True,
                 },
+            )
+        )
+        session.execute(
+            insert(PluginInstallation).values(
+                plugin_id=declaration.id,
+                version=declaration.version,
+                family=declaration.family,
             )
         )
 

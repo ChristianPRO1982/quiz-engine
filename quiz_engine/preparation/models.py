@@ -161,6 +161,16 @@ class PluginCatalog(PreparationBase):
     validated: Mapped[bool] = mapped_column(server_default=sa.false())
 
 
+class PluginInstallation(PreparationBase):
+    __tablename__ = "plugin_installation"
+
+    plugin_id: Mapped[str] = mapped_column(
+        sa.ForeignKey(f"{APP_SCHEMA}.plugin_catalog.plugin_id"), primary_key=True
+    )
+    version: Mapped[str]
+    family: Mapped[str]
+
+
 class Game(PreparationBase):
     __tablename__ = "game"
     __table_args__ = (

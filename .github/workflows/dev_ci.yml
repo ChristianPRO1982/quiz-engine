@@ -2,9 +2,9 @@ name: Vérification du moteur
 
 on:
   push:
-    branches: ["dev"]
+    branches: ["dev", "rebuild/quiz-engine"]
   pull_request:
-    branches: ["dev"]
+    branches: ["dev", "rebuild/quiz-engine"]
 
 permissions:
   contents: read

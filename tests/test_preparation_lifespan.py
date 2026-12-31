@@ -14,7 +14,7 @@ from test_preparation_service import ExamplePlugin
 from alembic import command
 from quiz_engine.app import create_app
 from quiz_engine.preparation.database import DatabaseSettings, preparation_engine
-from quiz_engine.preparation.models import PluginCatalog
+from quiz_engine.preparation.models import PluginCatalog, PluginInstallation
 from quiz_engine.preparation.registry import PreparationRegistry
 
 
@@ -52,6 +52,8 @@ def test_catalog_is_synchronized_on_startup(postgres, tmp_path, monkeypatch):  #
                     assert plugin.available is True
                     assert plugin.validated is False
                     assert plugin.version == "1"
+                    installed = session.get(PluginInstallation, "example")
+                    assert installed.version == "1"
 
         asyncio.run(run_lifespan())
     finally:

@@ -190,6 +190,12 @@ def test_migration_and_game_round_trip(postgres, tmp_path, monkeypatch, users, g
             )
         tables = sa.inspect(engine).get_table_names(schema=schema)
         assert "alembic_version" in tables
+        assert "plugin_installation" in tables
+        with engine.connect() as connection:
+            rows = connection.exec_driver_sql(
+                f"SELECT plugin_id, version, family FROM {schema}.plugin_installation"
+            ).all()
+        assert rows == [("existing", "1", "presentation")]
         assert ("account_profile" in tables) == (users == "local")
         assert ("g_group_user" in tables) == (groups == "local")
         assert ("account_credentials" in tables) == (users == "local")
