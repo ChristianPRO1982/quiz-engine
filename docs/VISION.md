@@ -233,9 +233,9 @@ En V1, le plugin qui pose une question affiche lui-même les résultats propres 
 
 ## Paramètres de score du jeu et de la session
 
-Les cinq modes déterminent quels résultats le moteur prend en compte et quand ils sont affichés automatiquement aux participants.
+Les cinq modes déterminent quels résultats le moteur prend en compte et quand ils sont affichés automatiquement aux participants et sur l’écran principal. Les mêmes règles s’appliquent aux deux pour les restitutions intermédiaires et finales.
 
-| Mode | À chaque étape validée | À la fin de la session |
+| Mode | Restitution intermédiaire à chaque étape validée | Restitution finale en fin de session |
 | --- | --- | --- |
 | Jeu | Note et score | Note et score |
 | Jeu avec résultats à la fin | Aucun résultat affiché | Note et score |
@@ -243,7 +243,7 @@ Les cinq modes déterminent quels résultats le moteur prend en compte et quand 
 | Interrogation avec résultats à la fin | Aucun résultat affiché | Note seule |
 | Examen | Aucun résultat affiché | Aucun résultat affiché |
 
-Les deux modes interrogation et le mode examen utilisent les notes seules. Le moteur n’enregistre pas de score dans ces modes. En mode examen, les notes sont validées selon le déroulement normal et l’animateur gère leur distribution. Les modalités de consultation et de distribution par l’animateur suivent les permissions et les règles de conservation de la session. Le masquage des résultats laisse le panneau de fin actif pour assurer leur validation.
+Les deux modes interrogation et le mode examen utilisent les notes seules. Le moteur n’enregistre pas de score dans ces modes. En mode examen, les notes sont validées selon le déroulement normal et l’animateur gère leur distribution. Les modalités de consultation et de distribution par l’animateur suivent les permissions et les règles de conservation de la session. Le moteur valide les résultats au panneau de fin même lorsque la restitution est interdite aux joueurs et à l’écran principal, puis applique les [règles de transition](contracts/engine-plugin_next_panel.md#restitution-ignorée).
 
 Si un plugin est configuré pour afficher le résultat final, il doit constituer la dernière étape du jeu. Sinon, le jeu est signalé ⚠️ avec un encadré orange. Le jeu reste sauvegardable et la session ne peut être lancée qu’après correction.
 

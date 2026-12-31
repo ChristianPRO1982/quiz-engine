@@ -33,11 +33,17 @@ Le plugin est responsable de la déclaration. Le moteur applique les règles de 
 
 ## Visibilité des restitutions
 
-Le moteur contrôle la livraison de chaque vue de restitution avant de la transmettre, à toute position dans l’étape. Il applique les [paramètres de score de la session et les droits de l’écran de contrôle](CADRAGE_ECHANGES.md#paramètres-universels-de-score). Si le panneau est autorisé, le moteur l’active, distribue les vues autorisées et applique son éventuel chronomètre. Si le panneau entier est interdit, il [demande immédiatement le panneau suivant](engine-plugin_next_panel.md#restitution-ignorée). Le calcul et la validation des résultats suivent le [contrat de publication](plugin-engine_publish_data.md), indépendamment de la livraison des vues.
+Pour chaque panneau de nature « restitution de résultats », le plugin déclare aussi un type de restitution. Deux types sont possibles : **intermédiaire** pour les résultats affichés en cours de session et **finale** pour les résultats affichés à la fin de la session. Cette déclaration est distincte du statut de panneau de fin d’une étape. Ses identifiants techniques et sa représentation dans les échanges restent à préciser.
+
+Pour les restitutions intermédiaires comme finales, l’écran principal suit les mêmes règles d’affichage automatique que les joueurs selon le [tableau des cinq modes](../VISION.md#paramètres-de-score-du-jeu-et-de-la-session).
+
+Le moteur utilise la nature et le type de restitution déclarés pour décider de l’affichage selon le mode de jeu, sans exiger une déclaration des catégories d’informations contenues dans chaque vue. Il contrôle la livraison des vues avant leur transmission, à toute position dans l’étape, et applique les [paramètres de score de la session et les droits de l’écran de contrôle](CADRAGE_ECHANGES.md#paramètres-universels-de-score). Si la restitution est autorisée aux joueurs et à l’écran principal, le moteur active le panneau, distribue les vues autorisées et applique son éventuel chronomètre. Si elle leur est interdite, il transmet la restitution à l’écran de contrôle puis [demande immédiatement le panneau suivant](engine-plugin_next_panel.md#restitution-ignorée). Le calcul et la validation des résultats suivent le [contrat de publication](plugin-engine_publish_data.md), indépendamment de leur affichage.
+
+L’animateur reçoit toujours la restitution sur son écran de contrôle, y compris en mode examen. En mode examen, le panneau de restitution de l’écran de contrôle est replié à chaque nouveau panneau de chaque étape.
 
 ### À arbitrer
 
-La nature seule ne distingue pas les réponses, les notes et les scores, ni une restitution intermédiaire d’une restitution finale. Il reste à définir les métadonnées nécessaires pour appliquer les règles existantes aux vues mixtes et la condition de maintien du panneau quand seule sa vue de contrôle est autorisée.
+Les identifiants techniques et la représentation du type de restitution dans les échanges restent à préciser.
 
 ## Vues par défaut
 
@@ -45,7 +51,7 @@ Une réponse valide associe chaque template fourni à son écran : écran princi
 
 - Lorsqu’un panneau est activé, le moteur affiche la vue par défaut sur chaque écran autorisé dont le template est omis. La vue joueur par défaut est une vue d’attente. L’omission suffit à sélectionner la vue par défaut. Le filtrage d’une vue fournie reste distinct de son omission.
 - Lorsque la réponse valide ne fournit aucun des trois templates ni désignation de panneau de fin, le plugin signale la fin de l’étape.
-- Un [panneau de fin désigné](engine-plugin_finalize.md#validation-des-résultats-et-relance) peut ne fournir aucun template. Le moteur valide ses résultats et applique les règles de visibilité et de transition. Si une restitution est entièrement interdite, il suit les règles de [restitution ignorée](engine-plugin_next_panel.md#restitution-ignorée).
+- Un [panneau de fin désigné](engine-plugin_finalize.md#validation-des-résultats-et-relance) peut ne fournir aucun template. Le moteur valide ses résultats et applique les règles de visibilité et de transition. Si une restitution est interdite aux joueurs et à l’écran principal, il suit les règles de [restitution ignorée](engine-plugin_next_panel.md#restitution-ignorée).
 - Une réponse mal formée ou un template invalide constitue une erreur de plugin. Le moteur signale l’erreur à l’animateur selon le contrat de l’échange concerné.
 
 ## Contestation

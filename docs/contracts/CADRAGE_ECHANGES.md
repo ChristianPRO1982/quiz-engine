@@ -53,8 +53,9 @@ sequenceDiagram
                 end
                 Moteur->>Moteur: Fermer la collecte selon les conditions autorisées
             end
-        else Restitution entièrement interdite
-            Moteur->>Moteur: Écarter les vues sans activer le panneau
+        else Restitution interdite aux joueurs et à l’écran principal
+            Moteur-->>Controle: Transmettre la restitution
+            Moteur->>Moteur: Écarter les autres vues et demander immédiatement la suite
         end
         Moteur->>Backend: Demander le panneau suivant avec son motif et l’historique si une collecte vient de fermer
         Backend-->>Moteur: Retourner le panneau suivant ou signaler la fin, avec les résultats éventuels
@@ -171,12 +172,12 @@ Une seule étape de session utilise un plugin fictif qui propose deux questions.
 | --- | --- |
 | Le plugin omet les informations complémentaires. | Le moteur poursuit avec le panneau effectivement retourné. |
 | L’animateur avance pendant une présentation. | Le moteur quitte le panneau avant l’échéance. Un déclenchement concurrent ne produit qu’une transition. |
-| Le plugin insère plusieurs restitutions entre les questions. | Les permissions s’appliquent à chacune. Les restitutions entièrement interdites sont ignorées successivement, sans chronomètre ni commande de l’animateur. La deuxième collecte dispose de son propre historique. |
+| Le plugin insère plusieurs restitutions entre les questions. | Les permissions s’appliquent à chacune. Pour celles qui sont interdites aux joueurs et à l’écran principal, le moteur transmet la restitution à l’écran de contrôle puis demande immédiatement la suite, sans chronomètre ni commande de l’animateur. La deuxième collecte dispose de son propre historique. |
 | Le podium final est interdit. | Le moteur valide les résultats au panneau de fin désigné, puis demande immédiatement la suite. Une réponse valide sans template ni désignation de panneau de fin termine l’étape et fait avancer la session. |
 | Le podium est autorisé sans chronomètre. | Il reste affiché jusqu’à la commande de l’animateur. |
 | Le podium est autorisé avec un chronomètre. | Le moteur demande la suite à l’échéance, même si le podium est le dernier panneau. Avec des conditions automatiques sur tous les panneaux activés, le parcours peut se dérouler sans intervention. |
 | L’écran principal se déconnecte pendant une présentation chronométrée. | Le moteur déclenche la transition à l’échéance. Pendant une interaction chronométrée, le secours serveur reste applicable. |
-| Une restitution publiée avec des résultats est ignorée. | Le moteur traite les résultats publiés selon leurs règles de validation et de conservation, même si aucune vue de restitution n’a été livrée. |
+| Une restitution publiée avec des résultats est interdite aux joueurs et à l’écran principal. | Le moteur transmet la restitution à l’écran de contrôle et traite les résultats publiés selon leurs règles de validation et de conservation. |
 
 ## Inventaire proposé des données universelles
 
