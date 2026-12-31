@@ -33,6 +33,8 @@ Le moteur fait autorité sur le [chronomètre officiel](contracts/plugin-engine_
 
 Un plugin fictif de reconnaissance de signatures rythmiques peut synchroniser un métronome graphique, un compteur de battements et une animation au rythme qu’il génère. Ses compteurs internes peuvent utiliser les millisecondes. Le moteur gère indépendamment la durée officielle du panneau, exprimée en secondes entières, la réception des réponses et la transition. Le plugin peut représenter le chronomètre officiel à partir de l’état fourni par le moteur. Cet exemple illustre la frontière entre les deux composants.
 
+Le plugin programme l’affichage de ses propres chronomètres et celui du chronomètre officiel. Pour ce dernier, il utilise l’élément Jinja fourni et imposé par le moteur selon le [contrat de chronométrage](contracts/plugin-engine_request_timer.md#phases-et-affichage).
+
 ## Hiérarchie des références
 
 1. La **charte architecturale** et la philosophie du projet fixent les principes.

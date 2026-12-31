@@ -227,7 +227,7 @@ Les familles déterminent les règles du moteur applicables aux plugins. Les sou
 | Contribution | Brainstorming, formulaire, sondage ou vote. |
 | Restitution | Graphique de réponses, correction, rapport individuel, classement ou podium. |
 
-En V1, l’animateur compose l’intégralité du parcours en choisissant et en ordonnant les étapes fournies par les plugins. Un podium apparaît seulement si l’animateur ajoute une étape de podium. Un devoir de classe peut ainsi se terminer après la dernière question ou sa correction, puis afficher l’écran générique de fin.
+En V1, le créateur compose le parcours en choisissant et en ordonnant les étapes fournies par les plugins. Chaque plugin définit les panneaux de son activité et peut notamment proposer un podium intermédiaire au sein de son étape, sans étape de podium distincte. Pour une restitution finale de la session, le créateur peut ajouter une étape utilisant un plugin de restitution adapté, par exemple un podium final avec son animation. Un devoir de classe peut aussi se terminer après la dernière question ou sa correction, puis afficher l’écran générique de fin.
 
 En V1, le plugin qui pose une question affiche lui-même les résultats propres à cette question, par exemple la répartition des votes. Un plugin de restitution ou de graphique utilise les données générales que le moteur peut fournir, comme la liste des joueurs, leur score total ou leur note globale. Il ne lit pas le contenu opaque d’un autre plugin. Les informations visibles suivent les permissions de la session et, après la clôture, les règles de conservation et de pseudonymisation définies plus haut.
 
@@ -245,7 +245,7 @@ Les cinq modes déterminent quels résultats le moteur prend en compte et quand 
 
 Les deux modes interrogation et le mode examen utilisent les notes seules. Le moteur n’enregistre pas de score dans ces modes. En mode examen, les notes sont validées selon le déroulement normal et l’animateur gère leur distribution. Les modalités de consultation et de distribution par l’animateur suivent les permissions et les règles de conservation de la session. Le moteur valide les résultats au panneau de fin même lorsque la restitution est interdite aux joueurs et à l’écran principal, puis applique les [règles de transition](contracts/engine-plugin_next_panel.md#restitution-ignorée).
 
-Si un plugin est configuré pour afficher le résultat final, il doit constituer la dernière étape du jeu. Sinon, le jeu est signalé ⚠️ avec un encadré orange. Le jeu reste sauvegardable et la session ne peut être lancée qu’après correction.
+Si un plugin est configuré pour afficher le résultat final de la session, il doit constituer la dernière étape du jeu. Cette règle concerne la restitution finale de la session. Les restitutions intermédiaires propres aux activités peuvent apparaître au cours du parcours. Si une étape suit la restitution finale, le jeu est signalé ⚠️ avec un encadré orange. Il reste sauvegardable et la session ne peut être lancée qu’après correction.
 
 
 ## Note et score

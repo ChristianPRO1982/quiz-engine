@@ -6,12 +6,12 @@ Statut : en cours de définition.
 
 Le moteur fait autorité sur le chronomètre officiel et les références temporelles de ses échanges. Les mécanismes temporels internes du plugin, comme un métronome ou une animation, suivent la [charte architecturale](../CHARTE_ARCHITECTURALE.md#autorité-temporelle-et-exemple).
 
-Le plugin définit les panneaux de son activité et expose leurs possibilités de paramétrage. Chaque panneau a sa propre configuration de chronomètre et de transition. Le moteur exécute le chronomètre demandé selon la [nature du panneau](plugin-engine_publish_panel.md#nature-du-panneau) et applique les règles de [fin de chronomètre](engine-plugin_timer_expired.md). Le chronomètre est facultatif pour chaque nature.
+Le plugin définit les panneaux de son activité et expose leurs possibilités de paramétrage. Chaque panneau a sa propre configuration de chronomètre et de transition. Le plugin peut demander un chronomètre du moteur en précisant sa durée ou en laissant le moteur utiliser la valeur par défaut configurée. Sans demande pour le panneau, le moteur ne démarre aucun chronomètre officiel pour celui-ci. Le moteur exécute le chronomètre demandé selon la [nature du panneau](plugin-engine_publish_panel.md#nature-du-panneau) et applique les règles de [fin de chronomètre](engine-plugin_timer_expired.md). Le chronomètre est facultatif pour chaque nature.
 
 ## Paramètres universels
 
 - Lorsque le plugin expose le chronomètre, son option est activée par défaut pour la famille activité interactive et désactivée par défaut pour les familles présentation, contribution et restitution. Le mode examen désactive l’option par défaut pour toutes les familles. Le créateur peut l’activer pour limiter le temps par question.
-- La durée du chronomètre est obligatoire lorsqu’il est activé et s’exprime en secondes entières strictement positives. Cette unité ne change pas la précision des horodatages ni celle des marges techniques de réception.
+- La durée effective du chronomètre est obligatoire lorsqu’il est activé et s’exprime en secondes entières strictement positives. Si le plugin demande la valeur par défaut, le moteur la détermine à partir de sa configuration avant de démarrer le chronomètre. Cette unité ne change pas la précision des horodatages ni celle des marges techniques de réception.
 - Le pré-chronomètre ne comporte pas de paramètre dans le jeu. Sa durée reste configurée côté moteur dans `config.ini`.
 - Lorsque le plugin autorise des réponses modifiables et demande l’arrêt anticipé après toutes les réponses attendues, le délai tampon est paramétrable par le plugin et vaut 5 secondes par défaut dans ce cas. Le délai tampon canonique vaut 0 seconde par défaut hors de ce cas. La session utilise la valeur retenue selon le [contrat de configuration](engine-plugin_configure.md#champs-canoniques-du-moteur).
 
@@ -35,7 +35,17 @@ Lorsque le chronomètre interactif est utilisé, son déroulement comporte trois
 
 Le moteur gère ces phases. Les réponses des participants ne sont pas acceptées pendant le pré-chronomètre. Le chronomètre paramétré démarre automatiquement à la fin du pré-chronomètre.
 
-Pour chaque panneau chronométré, le plugin prévoit l’affichage du chronomètre dans la vue principale à l’aide d’un emplacement universel, par exemple un élément Jinja ou une balise universelle. Le mécanisme exact reste à définir.
+### Affichage du chronomètre officiel
+
+Le moteur impose un point d’intégration Jinja et une mécanique commune de mise à jour du chronomètre officiel dans la vue principale. Le plugin choisit les éléments HTML, le style et les animations qui représentent le temps restant. Il peut afficher un texte, un secteur circulaire qui se réduit, les deux ou une autre représentation. Le client commun met directement à jour le texte lorsque le plugin désigne l’élément correspondant dans son template Jinja. Pour une représentation graphique ou une animation, le JavaScript du plugin utilise les valeurs fournies par le client commun. Les noms et formats du point d’intégration Jinja et de l’interface JavaScript commune restent à définir.
+
+Le serveur fournit au client commun l’état du chronomètre, son échéance et les références temporelles nécessaires pour afficher le temps restant. Le client commun se synchronise à l’ouverture du panneau, à la réception d’un changement d’état et à la reconnexion. Il calcule la valeur d’affichage à partir de ces références et communique au plugin la valeur courante, puis ses changements en secondes entières, par exemple `30`, `29`, `28`. Chaque mise à jour est rattachée au chronomètre du panneau actif. Le client écarte les mises à jour devenues obsolètes après une transition.
+
+Les valeurs affichées servent à la présentation. Le moteur garde l’autorité sur l’échéance, la clôture de la collecte et les transitions selon le [contrat de fin de chronomètre](engine-plugin_timer_expired.md).
+
+Le dépôt fournira un exemple d’intégration des éléments Jinja du moteur, des libellés et des réglages dans les vues et la configuration du plugin. Cet exemple sera facultatif et servira de référence pour une présentation harmonisée. L’élément Jinja du chronomètre officiel reste imposé.
+
+Le plugin peut aussi définir ses propres chronomètres, comptes à rebours et réglages. Il fournit alors les champs de paramétrage nécessaires à l’interface de préparation, le HTML et le CSS de leur affichage et le JavaScript nécessaire à leur fonctionnement. Il programme leur affichage dans ses vues. Ces mécanismes internes respectent la [charte architecturale](../CHARTE_ARCHITECTURALE.md#autorité-temporelle-et-exemple) et l’autorité du moteur sur le chronomètre officiel et les transitions universelles.
 
 ## Arrêt anticipé
 

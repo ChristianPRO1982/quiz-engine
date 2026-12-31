@@ -106,6 +106,7 @@ Le prochain parcours de référence va de la configuration de la slide à la cl�
 - [x] Permettre à un modérateur de valider ou dévalider un plugin et de consulter ou relancer les vérifications des jeux concernés.
 - [x] Appliquer les délais de réponse configurables lors de la vérification et de la correction et gérer les plugins indisponibles ou dévalidés, tout en permettant la sauvegarde prévue.
 - [ ] Vérifier les options canoniques, les valeurs par défaut et les sources de choix avec les familles et modes de jeu prévus. Aligner la préparation sur les 5 secondes par défaut du délai tampon lorsque le plugin autorise des réponses modifiables et demande l’arrêt anticipé, en conservant les valeurs déjà enregistrées.
+- [ ] Prendre en charge plusieurs champs canoniques de chronomètre par étape, leur association aux panneaux et la demande de la durée par défaut. Fournir et vérifier les éléments Jinja du moteur ainsi qu’un exemple facultatif de réglages et de vues avec leurs libellés.
 
 **Interfaces et traductions**
 
