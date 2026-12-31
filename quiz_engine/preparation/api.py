@@ -13,11 +13,12 @@ from sqlalchemy import func, or_, select, text
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
-from quiz_engine.contracts.preparation import StageConfiguration, TimerConfiguration
+from quiz_engine.contracts.preparation import StageConfiguration
 from quiz_engine.preparation import accounts, service
 from quiz_engine.preparation.models import (
     Account,
     AccountCredentials,
+    AccountIdentity,
     AccountProfile,
     AccountRecoveryRequest,
     AccountRole,
@@ -167,8 +168,7 @@ class GameTransferSubmission(GameTransfer):
 class GameSettings(GameInput):
     session_label: Text
     description: str | None = None
-    score_mode: Literal["score_default", "grade_default", "grade_only"]
-    score_visibility: Literal["live_and_final", "final_only", "hidden", "forbidden"]
+    game_mode: Literal["game", "game_final", "assessment", "assessment_final", "exam"]
     allow_result_retention: bool = False
     allow_result_email: bool = False
 
@@ -472,16 +472,13 @@ def describe(
         description.validate_choice_sources(registry.choice_sources)
     except Exception as exc:
         raise HTTPException(502, "plugin_error") from exc
-    values, hidden = description.effective_values(data.values, use_defaults=True)
-    for field in description.fields:
-        if field.option == "timer" and field.id not in values:
-            values[field.id] = TimerConfiguration.initial(
-                row.family,
-                is_exam=game.score_mode != "score_default",
-                default_duration_seconds=request.app.state.timer_default_seconds,
-            ).to_transport_dict()
-        if field.option in {"contest", "final_results"}:
-            values.setdefault(field.id, field.option == "contest")
+    values, hidden = service.initial_stage_values(
+        description,
+        data.values,
+        family=row.family,
+        is_exam=game.game_mode == "exam",
+        default_duration_seconds=request.app.state.timer_default_seconds,
+    )
     fields = description.to_transport_dict()["fields"]
     for field in fields:
         if source := field.pop("choice_source", None):
@@ -528,6 +525,7 @@ def save_stage(
         data.plugin_id,
         data.values,
         stage_id,
+        default_duration_seconds=request.app.state.timer_default_seconds,
     )
     verify_pending(db, game, request, skip=stage.id)
     payload = stage_data(stage)
@@ -575,8 +573,6 @@ def update_game(
         data.session_label != game.session_label
     ):
         raise HTTPException(422, "invalid_values")
-    if data.score_mode == "grade_only":
-        data.score_visibility = "forbidden"
     for key, value in data.model_dump().items():
         setattr(game, key, value.strip() if key == "title" else value)
     verify_pending(db, game, request)
@@ -744,9 +740,24 @@ def moderation_indicators(actor: Actor, db: Database) -> dict[str, int]:
 
 
 @router.get("/moderation/recovery")
-def recovery_queue(actor: Actor, db: Database) -> list[dict]:
+def recovery_queue(request: Request, actor: Actor, db: Database) -> list[dict]:
     require_moderator(db, actor)
-    rows = db.execute(recovery_accounts())
+    rows = list(db.execute(recovery_accounts()))
+    ids = [profile.account_id for profile, _ in rows]
+    protected = set(
+        db.scalars(
+            select(Account.id).where(
+                Account.id.in_(ids), Account.shared_user_id.is_not(None)
+            )
+        )
+    )
+    protected.update(
+        db.scalars(
+            select(AccountIdentity.account_id).where(
+                AccountIdentity.account_id.in_(ids), AccountIdentity.provider != "local"
+            )
+        )
+    )
     return [
         {
             "id": profile.account_id,
@@ -755,6 +766,14 @@ def recovery_queue(actor: Actor, db: Database) -> list[dict]:
             "last_name": profile.last_name,
             "email": profile.email,
             "blocked_at": credential.blocked_at,
+            "blocked_retention_days": request.app.state.blocked_retention_days,
+            "deletion_deadline": (
+                credential.blocked_at
+                + timedelta(days=request.app.state.blocked_retention_days)
+                if credential.blocked_at is not None
+                and profile.account_id not in protected
+                else None
+            ),
             "reason": credential.blocked_reason,
         }
         for profile, credential in rows

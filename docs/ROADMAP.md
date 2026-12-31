@@ -72,13 +72,13 @@ Le prochain parcours de référence va de la configuration de la slide à la cl�
 - [x] Créer un compte autonome et vérifier ses identifiants avec Argon2 au niveau du service ; conserver les compteurs d’erreurs et les pauses.
 - [x] Prévoir la récupération par question secrète, la demande d’aide, le déblocage par un modérateur et le mot de passe provisoire au niveau du service.
 - [x] Traiter en mode autonome l’expiration des mots de passe provisoires, la suppression des comptes restés bloqués et l’expiration des traces de modération, au démarrage puis périodiquement.
-- [ ] Arbitrer le lien entre blocage de sécurité et suppression automatique après 62 jours, puisqu’un tiers peut provoquer un blocage et entraîner la perte des jeux du compte et de leurs sessions. Examiner une décision de suppression distincte du blocage ou des protections contre cet abus, puis adapter et vérifier le parcours retenu.
+- [x] Conserver en installation autonome la suppression automatique des comptes bloqués après un délai configurable dans `config.ini` (62 jours par défaut). Exclure les comptes liés à une identité ou un utilisateur externe. Utiliser ce même délai pour la maintenance et l’échéance affichée aux modérateurs ; signaler le risque de blocage provoqué par un tiers.
 - [x] Relier les points d’accès de préparation à l’identité authentifiée et refuser les comptes locaux désactivés, bloqués ou dont la session a été invalidée.
 - [x] Raccorder le profil, la question secrète et la suppression du compte à l’API et aux formulaires.
-- [ ] Terminer les parcours de profil, de modification des informations et de la question secrète, et de suppression volontaire du compte avec confirmation.
+- [x] Terminer les parcours de profil, de modification des informations et de la question secrète, et de suppression volontaire du compte avec confirmation.
 - [x] Mettre en place la connexion en plusieurs temps et la [commande d’attribution du premier rôle de modérateur](AJOUTER_MODERATEUR.md).
 - [x] Vérifier dans le navigateur l’inscription, la connexion, la déconnexion et la validation d’un plugin par un modérateur.
-- [ ] Vérifier les cas d’erreur, la récupération, le mot de passe provisoire, la modification et la suppression du profil ainsi que l’attribution du rôle par un modérateur dans le navigateur. Corriger les écarts constatés.
+- [x] Vérifier les cas d’erreur, la récupération, le mot de passe provisoire, la modification et la suppression du profil ainsi que l’attribution du rôle par un modérateur dans le navigateur. Corriger les écarts constatés.
 
 **Jeux, droits et étapes**
 
@@ -129,8 +129,9 @@ Le prochain parcours de référence va de la configuration de la slide à la cl�
 - [x] Permettre à un modérateur de valider ou dévalider un plugin et de consulter ou relancer les vérifications des jeux concernés.
 - [x] Appliquer les délais de réponse configurables lors de la vérification et de la correction et gérer les plugins indisponibles ou dévalidés, tout en permettant la sauvegarde prévue.
 - [x] Tester le calcul initial du délai tampon selon les capacités de modification et d’avancement transmises au moteur, ainsi que la conservation d’une valeur enregistrée.
-- [ ] Vérifier les options canoniques, les valeurs par défaut et les sources de choix avec les familles et modes de jeu prévus. Aligner la préparation sur les 5 secondes par défaut du délai tampon lorsque le plugin autorise des réponses modifiables et demande l’arrêt anticipé, en conservant les valeurs déjà enregistrées.
-- [ ] Aligner la préparation sur les [champs canoniques de chronomètre](contracts/engine-plugin_configure.md#champs-canoniques-du-moteur), y compris plusieurs réglages par étape et le recours à la durée par défaut du moteur.
+- [x] Vérifier les options canoniques, les valeurs par défaut et les sources de choix avec les familles et modes de jeu prévus. Aligner la préparation sur les 5 secondes par défaut du délai tampon lorsque le plugin autorise des réponses modifiables et demande l’arrêt anticipé, en conservant les valeurs déjà enregistrées.
+- [x] Aligner la préparation sur les [champs canoniques de chronomètre](contracts/engine-plugin_configure.md#champs-canoniques-du-moteur), y compris plusieurs réglages par étape et le recours à la durée par défaut du moteur.
+- [x] Remplacer les anciens réglages de score par les cinq modes de jeu et migrer les jeux existants. Vérifier les défauts de chronomètre selon le mode, dont le mode examen.
 
 **Interfaces et traductions**
 

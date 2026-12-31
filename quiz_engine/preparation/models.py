@@ -179,13 +179,9 @@ class Game(PreparationBase):
         ),
         sa.CheckConstraint("like_count >= 0", name="like_count_nonnegative"),
         sa.CheckConstraint(
-            "score_mode IN ('score_default', 'grade_default', 'grade_only')",
-            name="score_mode",
-        ),
-        sa.CheckConstraint(
-            "score_visibility IN "
-            "('live_and_final', 'final_only', 'hidden', 'forbidden')",
-            name="score_visibility",
+            "game_mode IN ('game', 'game_final', 'assessment', "
+            "'assessment_final', 'exam')",
+            name="game_mode",
         ),
         sa.CheckConstraint(
             "NOT allow_result_email OR allow_result_retention", name="email_retention"
@@ -204,8 +200,7 @@ class Game(PreparationBase):
     title: Mapped[str]
     description: Mapped[str | None] = mapped_column(sa.Text)
     session_label: Mapped[str] = mapped_column(server_default="partie")
-    score_mode: Mapped[str] = mapped_column(server_default="score_default")
-    score_visibility: Mapped[str] = mapped_column(server_default="hidden")
+    game_mode: Mapped[str] = mapped_column(server_default="game_final")
     allow_result_retention: Mapped[bool] = mapped_column(server_default=sa.false())
     allow_result_email: Mapped[bool] = mapped_column(server_default=sa.false())
     created_at: Mapped[datetime] = mapped_column(

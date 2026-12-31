@@ -309,12 +309,22 @@ async function start() {
 }
 
 const login = byId("login");
+let temporaryAvailable = false;
+function showPasswordMode(temporary) {
+  login.elements.temporary.checked = temporary;
+  show("replacement", temporary);
+  login.elements.new_password.required = temporary;
+  show("temporary-instructions", temporary);
+  show("current-password-instructions", temporaryAvailable && !temporary);
+  show("use-current-password", temporaryAvailable && temporary);
+}
 function resetLogin() {
   login.reset();
+  temporaryAvailable = false;
   login.elements.identifier.readOnly = false;
   show("password-step", false);
   show("identify", true);
-  show("replacement", false);
+  showPasswordMode(false);
 }
 byId("identify")?.addEventListener("click", handle(async () => {
   if (!login.elements.identifier.reportValidity()) return;
@@ -324,22 +334,25 @@ byId("identify")?.addEventListener("click", handle(async () => {
     return;
   }
   login.elements.identifier.readOnly = true;
-  login.elements.temporary.checked = state.temporary;
-  show("replacement", state.temporary);
+  temporaryAvailable = state.temporary;
+  showPasswordMode(state.temporary);
   show("password-step", true);
   show("identify", false);
   login.elements.password.focus();
   if (state.temporary) notify(tr("Un mot de passe provisoire est attendu. Décoche cette option pour utiliser ton mot de passe actuel."));
 }));
 byId("change-identifier")?.addEventListener("click", resetLogin);
-login?.elements.temporary.addEventListener("change", () => {
-  show("replacement", login.elements.temporary.checked);
-});
+byId("use-current-password")?.addEventListener("click", () => showPasswordMode(false));
 submit("login", async (values) => {
-  await api("/login", "POST", {
-    ...values, temporary: login.elements.temporary.checked,
-    new_password: values.new_password || null,
-  });
+  try {
+    await api("/login", "POST", {
+      ...values, temporary: login.elements.temporary.checked,
+      new_password: values.new_password || null,
+    });
+  } catch (error) {
+    if (temporaryAvailable && !login.elements.temporary.checked) showPasswordMode(true);
+    throw error;
+  }
   resetLogin();
   await start();
 });
@@ -699,10 +712,18 @@ function populateForm(id, values) {
 }
 
 byId("profile-panel")?.addEventListener("toggle", handle(async () => {
-  if (byId("profile-panel").open) populateForm("profile", await api("/profile"));
+  if (!byId("profile-panel").open) return;
+  const controls = Array.from(byId("profile").elements);
+  controls.forEach((control) => { control.disabled = true; });
+  try {
+    populateForm("profile", await api("/profile"));
+  } finally {
+    controls.forEach((control) => { control.disabled = false; });
+  }
 }));
 submit("profile", async (data) => {
   await api("/profile", "PUT", data);
+  await start();
   notify(tr("Profil enregistré."));
 });
 submit("secret-question", async (data) => {
@@ -887,16 +908,18 @@ async function loadRecoveryQueue() {
   const queue = await api("/moderation/recovery");
   byId("moderation-recovery").replaceChildren(...queue.map((account) => {
     const row = element("li", `${account.username} — ${account.first_name} ${account.last_name} `);
-    if (account.blocked_at) {
+    if (account.blocked_at && account.deletion_deadline) {
       const start = Date.parse(account.blocked_at);
-      const duration = 62 * 86400000;
-      const deadline = start + duration;
+      const duration = account.blocked_retention_days * 86400000;
+      const deadline = Date.parse(account.deletion_deadline);
       const progress = element("progress");
       progress.max = duration;
       progress.value = Math.max(0, Math.min(duration, Date.now() - start));
       const remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 86400000));
       progress.setAttribute("aria-label", tr("Temps écoulé depuis le blocage"));
       row.append(element("p", `${account.reason || tr("Compte bloqué")} · échéance ${new Date(deadline).toLocaleDateString()} · ${remaining} j`), progress);
+    } else if (account.blocked_at) {
+      row.append(element("p", account.reason || tr("Compte bloqué")));
     }
     if (account.email) row.append(button(tr("Voir l’e-mail"), () => showMessage("Adresse e-mail", account.email)));
     for (const temporary of [false, true]) {

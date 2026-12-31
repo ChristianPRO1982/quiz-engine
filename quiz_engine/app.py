@@ -38,18 +38,29 @@ WIKI_URL = "https://github.com/ChristianPRO1982/quiz-engine/wiki"
 logger = logging.getLogger(__name__)
 
 
-def _maintain_accounts(engine: Engine) -> None:
+def _maintain_accounts(
+    engine: Engine, settings: DatabaseSettings, blocked_retention_days: int
+) -> None:
     with Session(engine) as session, session.begin():
-        maintain_local_accounts(session)
+        maintain_local_accounts(
+            session, settings=settings, blocked_retention_days=blocked_retention_days
+        )
 
 
-async def _maintenance_loop(engine: Engine, stop: asyncio.Event) -> None:
+async def _maintenance_loop(
+    engine: Engine,
+    stop: asyncio.Event,
+    settings: DatabaseSettings,
+    blocked_retention_days: int,
+) -> None:
     while not stop.is_set():
         try:
             await asyncio.wait_for(stop.wait(), timeout=3600)
         except TimeoutError:
             try:
-                await asyncio.to_thread(_maintain_accounts, engine)
+                await asyncio.to_thread(
+                    _maintain_accounts, engine, settings, blocked_retention_days
+                )
             except Exception:
                 logger.exception("Local account maintenance failed")
 
@@ -72,8 +83,9 @@ async def _lifespan(app: FastAPI):
             with Session(engine) as session, session.begin():
                 synchronize_catalog(session, app.state.preparation_registry)
         if settings.users == "local":
-            await asyncio.to_thread(_maintain_accounts, engine)
-            task = asyncio.create_task(_maintenance_loop(engine, stop))
+            days = app.state.blocked_retention_days
+            await asyncio.to_thread(_maintain_accounts, engine, settings, days)
+            task = asyncio.create_task(_maintenance_loop(engine, stop, settings, days))
         yield
     finally:
         if task is not None:
@@ -87,6 +99,11 @@ def create_app() -> FastAPI:
     app = FastAPI(title="Quiz Engine", lifespan=_lifespan)
     config = ConfigParser(interpolation=None)
     config.read("config.ini", encoding="utf-8")
+    app.state.blocked_retention_days = config.getint(
+        "accounts", "blocked_retention_days", fallback=62
+    )
+    if not 1 <= app.state.blocked_retention_days <= 36500:
+        raise ValueError("The blocked-account retention must be 1 to 36500 days.")
     app.state.app_name = (
         config.get("site", "name", fallback="Quiz Engine").strip() or "Quiz Engine"
     )

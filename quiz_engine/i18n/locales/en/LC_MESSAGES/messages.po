@@ -349,3 +349,33 @@ msgstr "Request transfer"
 
 msgid "Droits de partage supprimés définitivement à l’acceptation :"
 msgstr "Sharing permissions permanently removed on acceptance:"
+
+msgid "Mode de jeu"
+msgstr "Game mode"
+
+msgid "Jeu"
+msgstr "Game"
+
+msgid "Jeu avec résultats à la fin"
+msgstr "Game with results at the end"
+
+msgid "Interrogation"
+msgstr "Assessment"
+
+msgid "Interrogation avec résultats à la fin"
+msgstr "Assessment with results at the end"
+
+msgid "Examen"
+msgstr "Exam"
+
+msgid "Un mot de passe provisoire est attendu. Saisis-le avec le nouveau mot de passe à utiliser."
+msgstr "A temporary password is expected. Enter it along with your new password."
+
+msgid "Saisis ton mot de passe actuel, sans utiliser le mot de passe provisoire ni le futur mot de passe."
+msgstr "Enter your current password, not the temporary password or your future password."
+
+msgid "Utiliser mon mot de passe actuel"
+msgstr "Use my current password"
+
+msgid "La suppression efface définitivement ton compte, tes jeux, leurs sessions et les données associées."
+msgstr "Deletion permanently removes your account, your games, their sessions and associated data."

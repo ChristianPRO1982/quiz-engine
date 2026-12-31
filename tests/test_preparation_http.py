@@ -6,8 +6,9 @@ import socket
 from argparse import Namespace
 from contextlib import AsyncExitStack
 from dataclasses import replace
+from datetime import UTC, datetime, timedelta
 from threading import Thread
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
 import sqlalchemy as sa
@@ -708,6 +709,344 @@ def test_standalone_preparation_in_browser(standalone_app):
                     "document.documentElement.scrollWidth === innerWidth"
                 )
                 assert not page_errors
+                browser.close()
+        finally:
+            server.should_exit = True
+            thread.join(timeout=10)
+
+
+def test_multiple_timer_defaults_and_saved_values(standalone_app):
+    from quiz_engine.contracts.preparation import (
+        ConfigurationDescription,
+        ConfigurationField,
+        ConfigurationValidation,
+    )
+
+    app, engine = standalone_app
+
+    class TimerPlugin(ExamplePlugin):
+        def get_declaration(self):
+            declaration = super().get_declaration()
+            return replace(
+                declaration,
+                family="interactive_activity",
+                configuration=ConfigurationDescription(
+                    (
+                        ConfigurationField(
+                            "intro", "Intro", "canonical", option="timer"
+                        ),
+                        ConfigurationField(
+                            "answer",
+                            "Réponse",
+                            "canonical",
+                            option="timer",
+                            allows_answer_changes=True,
+                            advances_when_all_answered=True,
+                        ),
+                    )
+                ),
+            )
+
+        def validate_configuration(self, configuration):
+            return ConfigurationValidation()
+
+    registry = PreparationRegistry([TimerPlugin()])
+    app.state.preparation_registry = registry
+    with Session(engine) as db, db.begin():
+        synchronize_catalog(db, registry)
+        from quiz_engine.preparation.models import PluginCatalog
+
+        db.get(PluginCatalog, "example").validated = True
+
+    async def verify():
+        async with AsyncClient(
+            transport=ASGITransport(app=app),
+            base_url="https://test",
+            headers={"X-Quiz-Request": "1"},
+        ) as client:
+            path = "/api/preparation"
+            data = {
+                "username": "timertest",
+                "first_name": "Timer",
+                "last_name": "Test",
+                "password": "local-test-password",
+                "question_id": 1,
+                "confirmed_question_id": 1,
+                "answer": "vélo",
+            }
+            assert (await client.post(path + "/accounts", json=data)).status_code == 201
+            assert (
+                await client.post(
+                    path + "/login",
+                    json={"identifier": data["username"], "password": data["password"]},
+                )
+            ).status_code == 200
+            response = await client.post(path + "/games", json={"title": "Timers"})
+            assert response.status_code == 201
+            game_path = path + "/games/" + response.json()["id"]
+            assert (await client.post(game_path + "/lock")).status_code == 200
+            body = {"plugin_id": "example", "values": {}}
+            response = await client.post(game_path + "/plugins/describe", json=body)
+            assert response.status_code == 200, response.text
+            values = response.json()["values"]
+            assert values["intro"] == {
+                "enabled": True,
+                "duration_seconds": 30,
+                "buffer_seconds": 0,
+            }
+            assert values["answer"] == {
+                "enabled": True,
+                "duration_seconds": 30,
+                "buffer_seconds": 5,
+            }
+            values["intro"].update(enabled=False, duration_seconds=42, buffer_seconds=2)
+            values["answer"].update(duration_seconds=15, buffer_seconds=7)
+            body["values"] = values
+            saved = await client.post(game_path + "/stages", json=body)
+            assert saved.status_code == 200, saved.text
+            assert saved.json()["values"] == values
+            response = await client.post(game_path + "/plugins/describe", json=body)
+            assert response.json()["values"] == values
+            reopened = await client.get(game_path)
+            assert reopened.json()["stages"][0]["values"] == values
+            settings = reopened.json()["settings"]
+            for mode in (
+                "game",
+                "game_final",
+                "assessment",
+                "assessment_final",
+                "exam",
+            ):
+                settings["game_mode"] = mode
+                changed = await client.patch(game_path, json=settings)
+                assert changed.status_code == 200, changed.text
+                described = await client.post(
+                    game_path + "/plugins/describe",
+                    json={"plugin_id": "example", "values": {}},
+                )
+                assert described.status_code == 200, described.text
+                assert described.json()["values"]["answer"]["enabled"] is (
+                    mode != "exam"
+                )
+                assert changed.json()["stages"][0]["values"] == values
+            direct = await client.post(
+                game_path + "/stages",
+                json={"plugin_id": "example", "values": {}},
+            )
+            assert direct.status_code == 200, direct.text
+            assert direct.json()["values"]["answer"] == {
+                "enabled": False,
+                "duration_seconds": 30,
+                "buffer_seconds": 5,
+            }
+
+    asyncio.run(verify())
+
+
+@pytest.mark.skipif(
+    not os.getenv("QUIZ_PREPARATION_TEST_CHROME"),
+    reason="Provide a Chrome binary and install Playwright to run the browser test.",
+)
+def test_account_recovery_profile_and_moderation_in_browser(standalone_app):
+    sync_playwright = pytest.importorskip("playwright.sync_api").sync_playwright
+    expect = pytest.importorskip("playwright.sync_api").expect
+    app, engine = standalone_app
+    with socket.socket() as listener:
+        listener.bind(("127.0.0.1", 0))
+        port = listener.getsockname()[1]
+        server = uvicorn.Server(
+            uvicorn.Config(app, lifespan="off", log_level="error", ws="none")
+        )
+        thread = Thread(target=server.run, kwargs={"sockets": [listener]}, daemon=True)
+        thread.start()
+        try:
+            with sync_playwright() as playwright:
+                browser = playwright.chromium.launch(
+                    executable_path=os.environ["QUIZ_PREPARATION_TEST_CHROME"]
+                )
+                page = browser.new_page(locale="fr-FR")
+                errors = []
+                page.on("pageerror", lambda error: errors.append(str(error)))
+                base = f"http://127.0.0.1:{port}"
+                api = base + "/api/preparation"
+                for name in ("camille", "sacha"):
+                    response = page.request.post(
+                        api + "/accounts",
+                        headers={"X-Quiz-Request": "1"},
+                        data={
+                            "username": name,
+                            "first_name": name.title(),
+                            "last_name": "Test",
+                            "password": "local-test-password",
+                            "question_id": 1,
+                            "confirmed_question_id": 1,
+                            "answer": "vélo",
+                        },
+                    )
+                    assert response.status == 201
+                moderator(engine)
+
+                def login(name, password):
+                    page.goto(base + "/account")
+                    form = page.locator("#login")
+                    form.locator("[name=identifier]").fill(name)
+                    page.locator("#identify").click()
+                    form.locator("[name=password]").fill(password)
+                    form.get_by_role("button", name="Se connecter").click()
+                    page.locator("#connected").wait_for()
+
+                def logout():
+                    page.locator("#rail-account [data-logout]").click()
+                    page.locator("#message-confirm").click()
+                    page.locator("#rail-guest").wait_for()
+
+                login("sacha", "local-test-password")
+                page.locator("#profile-panel summary").click()
+                profile = page.locator("#profile")
+                expect(profile.locator("[name=first_name]")).to_have_value("Sacha")
+                profile.locator("[name=first_name]").fill("Sacha modifié")
+                profile.get_by_role("button").click()
+                page.get_by_text("Profil enregistré.").wait_for()
+                page.reload()
+                page.locator("#profile-panel summary").click()
+                expect(profile.locator("[name=first_name]")).to_have_value(
+                    "Sacha modifié"
+                )
+                secret = page.locator("#secret-question")
+                secret.locator("[name=question_id]").select_option("2")
+                secret.locator("[name=answer]").fill("Paris")
+                secret.locator("[name=confirmed_answer]").fill("erreur")
+                secret.get_by_role("button").click()
+                page.get_by_text("Vérifie les informations du formulaire.").wait_for()
+                secret.locator("[name=confirmed_answer]").fill("Paris")
+                secret.get_by_role("button").click()
+                page.get_by_text("Question secrète modifiée.").wait_for()
+                logout()
+
+                page.goto(base + "/account")
+                page.get_by_text("Mot de passe oublié", exact=True).click()
+                lookup = page.locator("#recovery-lookup")
+                lookup.locator("[name=identifier]").fill("sacha")
+                lookup.get_by_role("button", name="Retrouver ma question").click()
+                page.locator("#recovery-question").get_by_text(
+                    "Dans quelle ville es-tu né ?"
+                ).wait_for()
+                recovery = page.locator("#recovery")
+                recovery.locator("[name=answer]").fill("erreur")
+                recovery.locator("[name=new_password]").fill("nouveau-mot-de-passe")
+                recovery.get_by_role("button").click()
+                page.get_by_text(
+                    "La réponse est incorrecte ou le compte est indisponible."
+                ).wait_for()
+                recovery.locator("[name=answer]").fill("Paris")
+                recovery.get_by_role("button").click()
+                page.get_by_text(
+                    "Mot de passe modifié. Tu peux te connecter."
+                ).wait_for()
+                lookup.get_by_role("button", name="Demander de l’aide").click()
+                page.get_by_text(
+                    "La demande a été transmise si ce compte est disponible."
+                ).wait_for()
+
+                app.state.blocked_retention_days = 10
+                with Session(engine) as db, db.begin():
+                    account_id = db.scalar(
+                        sa.select(AccountProfile.account_id).where(
+                            AccountProfile.username == "sacha"
+                        )
+                    )
+                    credentials = db.get(AccountCredentials, account_id)
+                    credentials.blocked_at = datetime.now(UTC) - timedelta(days=2)
+                    credentials.blocked_reason = "answer"
+
+                login("camille", "local-test-password")
+                page.goto(base + "/")
+                page.locator("#moderation").wait_for()
+                page.get_by_text("Rôles", exact=True).click()
+                page.locator("#moderator-role [name=username]").fill("sacha")
+                page.locator("#moderator-role button").click()
+                page.locator("#message-confirm").click()
+                page.get_by_text("Rôle attribué.").wait_for()
+                page.get_by_text("Récupération des comptes", exact=True).click()
+                row = page.locator("#moderation-recovery li").filter(has_text="sacha")
+                assert row.locator("progress").evaluate("node => node.max") == 864000000
+                assert "8 j" in row.inner_text()
+                from quiz_engine.preparation.models import AccountIdentity
+
+                with Session(engine) as db, db.begin():
+                    db.add(
+                        AccountIdentity(
+                            provider="oidc", subject="sacha", account_id=account_id
+                        )
+                    )
+                queue = page.request.get(api + "/moderation/recovery").json()
+                assert (
+                    next(item for item in queue if item["username"] == "sacha")[
+                        "deletion_deadline"
+                    ]
+                    is None
+                )
+                with Session(engine) as db, db.begin():
+                    db.delete(db.get(AccountIdentity, ("oidc", "sacha")))
+                row.get_by_role(
+                    "button", name="Créer un mot de passe provisoire"
+                ).click()
+                page.locator("#message-confirm").click()
+                temporary = page.locator("#message-text")
+                temporary.wait_for()
+                password = temporary.inner_text().strip()
+                page.locator("#message-confirm").click()
+                logout()
+
+                page.goto(base + "/account")
+                form = page.locator("#login")
+                form.locator("[name=identifier]").fill("sacha")
+                page.locator("#identify").click()
+                page.locator("#use-current-password").click()
+                form.locator("[name=password]").fill("erreur")
+                form.get_by_role("button", name="Se connecter").click()
+                page.get_by_text(
+                    "Connexion refusée. Vérifie ton identifiant et ton mot de passe."
+                ).wait_for()
+                assert page.locator("#temporary-instructions").is_visible()
+                form.locator("[name=password]").fill(password)
+                form.locator("[name=new_password]").fill("mot-de-passe-final")
+                form.get_by_role("button", name="Se connecter").click()
+                page.locator("#connected").wait_for()
+                assert page.request.get(api + "/me").json()["moderator"] is True
+                created = page.request.post(
+                    api + "/games",
+                    headers={"X-Quiz-Request": "1"},
+                    data={"title": "À supprimer"},
+                )
+                assert created.status == 201
+                game_id = created.json()["id"]
+                page.locator("#profile-panel summary").click()
+                deletion = page.locator("#delete-account")
+                deletion.locator("[name=password]").fill("mot-de-passe-incorrect")
+                deletion.get_by_role("button").click()
+                with page.expect_response(
+                    lambda response: response.url.endswith("/api/preparation/profile")
+                    and response.request.method == "DELETE"
+                ) as denied:
+                    page.locator("#message-confirm").click()
+                assert denied.value.status == 401
+                page.get_by_text(
+                    "Connexion refusée. Vérifie ton identifiant et ton mot de passe."
+                ).wait_for()
+                assert page.locator("#connected").is_visible()
+                deletion.locator("[name=password]").fill("mot-de-passe-final")
+                deletion.get_by_role("button").click()
+                page.locator("#message-cancel").click()
+                assert page.locator("#connected").is_visible()
+                deletion.get_by_role("button").click()
+                page.locator("#message-confirm").click()
+                page.locator("#anonymous").wait_for()
+                with Session(engine) as db:
+                    from quiz_engine.preparation.models import Game
+
+                    assert db.get(Game, UUID(game_id)) is None
+                assert not errors
                 browser.close()
         finally:
             server.should_exit = True

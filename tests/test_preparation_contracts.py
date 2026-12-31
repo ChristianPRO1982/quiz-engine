@@ -258,3 +258,64 @@ def test_timer_buffer_default_follows_plugin_capabilities(
         ).buffer_seconds
         == 2
     )
+
+
+def test_each_timer_declares_its_own_capabilities():
+    fields = [
+        {"id": "intro", "label": "Intro", "type": "canonical", "option": "timer"},
+        {
+            "id": "answer",
+            "label": "Réponse",
+            "type": "canonical",
+            "option": "timer",
+            "allows_answer_changes": True,
+            "advances_when_all_answered": True,
+        },
+    ]
+    data = {**declaration(), "configuration": {"fields": fields}}
+    plugin = PluginDeclaration.from_transport_dict(data)
+    assert dump_model(plugin) == data
+    intro, answer = plugin.configuration.fields
+    assert intro.allows_answer_changes is None
+    assert answer.allows_answer_changes is True
+    assert answer.advances_when_all_answered is True
+
+
+@pytest.mark.parametrize("value", [1, "true", [], {}])
+def test_timer_capabilities_require_booleans(value):
+    with pytest.raises(ValueError, match="timer capability"):
+        ConfigurationField(
+            "timer",
+            "Timer",
+            "canonical",
+            option="timer",
+            allows_answer_changes=value,
+        )
+
+
+def test_timer_capabilities_are_rejected_for_other_fields():
+    with pytest.raises(ValueError, match="timer capability"):
+        ConfigurationField("other", "Other", "checkbox", allows_answer_changes=False)
+
+
+@pytest.mark.parametrize(
+    "family",
+    [
+        "presentation",
+        "interactive_activity",
+        "contribution",
+        "restitution",
+    ],
+)
+@pytest.mark.parametrize("is_exam", [False, True])
+def test_timer_enabled_default_by_family_and_exam(family, is_exam):
+    timer = TimerConfiguration.initial(
+        family,
+        is_exam=is_exam,
+        default_duration_seconds=37,
+        allows_answer_changes=True,
+        advances_when_all_answered=True,
+    )
+    assert timer.enabled is (family == "interactive_activity" and not is_exam)
+    assert timer.duration_seconds == 37
+    assert timer.buffer_seconds == 5

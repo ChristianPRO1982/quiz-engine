@@ -75,16 +75,12 @@
             <label>{{ _("Titre") }} <input name="title" maxlength="300" required></label>
             <label>{{ _("Description") }} <textarea name="description"></textarea></label>
             <label>{{ _("Libellé de la session") }} <select name="session_label"></select></label>
-            <label>{{ _("Score ou note") }} <select name="score_mode">
-              <option value="score_default">{{ _("Score par défaut") }}</option>
-              <option value="grade_default">{{ _("Note seule par défaut") }}</option>
-              <option value="grade_only">{{ _("Note seule obligatoire") }}</option>
-            </select></label>
-            <label>{{ _("Affichage du score") }} <select name="score_visibility">
-              <option value="live_and_final">{{ _("Pendant la session et à la fin") }}</option>
-              <option value="final_only">{{ _("À la fin seulement") }}</option>
-              <option value="hidden">{{ _("Masqué par défaut") }}</option>
-              <option value="forbidden">{{ _("Masquage obligatoire") }}</option>
+            <label>{{ _("Mode de jeu") }} <select name="game_mode">
+              <option value="game">{{ _("Jeu") }}</option>
+              <option value="game_final">{{ _("Jeu avec résultats à la fin") }}</option>
+              <option value="assessment">{{ _("Interrogation") }}</option>
+              <option value="assessment_final">{{ _("Interrogation avec résultats à la fin") }}</option>
+              <option value="exam">{{ _("Examen") }}</option>
             </select></label>
             <label><input type="checkbox" name="allow_result_retention"> {{ _("Autoriser la conservation") }}</label>
             <label><input type="checkbox" name="allow_result_email"> {{ _("Autoriser l’envoi des résultats par e-mail") }}</label>

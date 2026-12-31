@@ -11,9 +11,11 @@ from sqlalchemy.orm import Session, selectinload
 
 from quiz_engine.contracts.preparation import (
     ConfigurationCorrectionRequest,
+    ConfigurationDescription,
     ConfigurationIssue,
     ConfigurationValidation,
     StageConfiguration,
+    TimerConfiguration,
 )
 from quiz_engine.preparation.models import (
     Account,
@@ -36,6 +38,30 @@ from quiz_engine.preparation.version_compatibility import (
 )
 
 logger = logging.getLogger(__name__)
+
+
+def initial_stage_values(
+    description: ConfigurationDescription,
+    values: dict,
+    *,
+    family: str,
+    is_exam: bool,
+    default_duration_seconds: int,
+) -> tuple[dict, frozenset[str]]:
+    """Apply missing defaults without changing values supplied by the creator."""
+    effective, hidden = description.effective_values(values, use_defaults=True)
+    for field in description.fields:
+        if field.option == "timer" and field.id not in effective:
+            effective[field.id] = TimerConfiguration.initial(
+                family,
+                is_exam=is_exam,
+                default_duration_seconds=default_duration_seconds,
+                allows_answer_changes=field.allows_answer_changes is True,
+                advances_when_all_answered=field.advances_when_all_answered is True,
+            ).to_transport_dict()
+        elif field.option in {"contest", "final_results"}:
+            effective.setdefault(field.id, field.option == "contest")
+    return effective, hidden
 
 
 class AccessDenied(Exception):
@@ -521,6 +547,8 @@ def save_stage(
     plugin_id: str,
     values: dict,
     stage_id: UUID | None = None,
+    *,
+    default_duration_seconds: int = 30,
 ) -> GameStage:
     plugin = registry.plugins.get(plugin_id)
     declaration = registry.declarations.get(plugin_id)
@@ -559,7 +587,16 @@ def save_stage(
             plugin_id, lambda: plugin.describe_configuration(configuration)
         )
         description.validate_choice_sources(registry.choice_sources)
-        effective, _ = description.effective_values(configuration.values)
+        if stage is None:
+            effective, _ = initial_stage_values(
+                description,
+                configuration.values,
+                family=declaration.family,
+                is_exam=game.game_mode == "exam",
+                default_duration_seconds=default_duration_seconds,
+            )
+        else:
+            effective, _ = description.effective_values(configuration.values)
         configuration = StageConfiguration(effective)
         if (
             stage is not None

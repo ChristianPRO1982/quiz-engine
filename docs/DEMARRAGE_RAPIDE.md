@@ -37,6 +37,8 @@ Un administrateur PostgreSQL crée le schéma indiqué dans `config.ini` et acco
 
 2. Vérifier [config.ini](../config.ini). La section `[site]` permet de définir `name`, le nom affiché sur l’accueil. Sans ce paramètre, le nom est « Quiz Engine ». Pour l’installation autonome locale, `[preparation_database]` utilise `schema = qe`, `users = local` et `groups = local`. Adapter le nom du schéma s’il a été créé sous un autre nom.
 
+   En installation autonome uniquement, `[accounts]` et `blocked_retention_days` fixent le délai de suppression automatique des comptes bloqués, en jours entiers de 1 à 36500 ; la valeur par défaut est 62. La suppression entraîne celle des jeux du compte et de leurs sessions. Le délai s’applique aussi aux comptes déjà bloqués et la maintenance est exécutée au démarrage puis périodiquement. Les comptes gérés par un système externe suivent les règles de ce système.
+
 ### Compiler les traductions et construire l’image
 
 La construction Docker compile les catalogues du moteur à partir des fichiers `.po`. Pour préparer aussi les traductions sur l’hôte :

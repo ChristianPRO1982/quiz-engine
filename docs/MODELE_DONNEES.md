@@ -22,7 +22,9 @@ Quiz-engine lit les utilisateurs partagés par leur UUID et accepte l’absence 
 
 ## Identités, groupes et droits
 
-Le mode autonome supprime actuellement les comptes restés bloqués pendant 62 jours, ainsi que leurs jeux et les sessions associées. Un tiers connaissant l’identifiant d’un compte pourrait provoquer son blocage par des tentatives incorrectes. La rubrique « Comptes et accès » de la [feuille de route](ROADMAP.md) suit l’arbitrage sur le lien entre le blocage de sécurité et cette suppression et les protections à mettre en place.
+Le mode autonome supprime les comptes restés bloqués pendant le délai `accounts.blocked_retention_days` de `config.ini` (62 jours par défaut), ainsi que leurs jeux et les sessions associées. Un tiers connaissant l’identifiant d’un compte peut provoquer son blocage par des tentatives incorrectes ; la modération doit surveiller les échéances.
+
+Cette maintenance est réservée à l’installation autonome et exclut les comptes liés à une identité ou un utilisateur externe. En mode intégré, les règles de suppression des comptes sont du ressort du système externe ; leur intégration et les éventuelles conséquences sur les données propres à Quiz Engine restent à définir séparément.
 
 Les limitations de tentatives retenues s’appliquent au compte. Aucune limitation distincte fondée sur l’adresse réseau n’est prévue.
 
@@ -71,6 +73,10 @@ Après la découverte et le succès de tous les [contrôles obligatoires](contra
 4. Valider la transaction puis autoriser la mise en service. Si une opération échoue, annuler toutes les modifications, préserver l’état antérieur et journaliser le refus de démarrage.
 
 La clé étrangère `game_stage.plugin_id` cible `plugin_catalog`, qui conserve les références persistantes, les versions et les décisions de modération. La table distincte `plugin_installation` constitue le registre technique reconstruit au démarrage.
+
+### Migration des modes de jeu
+
+La migration `20270101_11` remplace les deux anciens réglages de score et de visibilité par l’un des cinq modes de la vision. Le score affiché en direct devient « Jeu » ; le score affiché à la fin ou masqué par défaut devient « Jeu avec résultats à la fin ». La note affichée en direct ou à la fin devient respectivement « Interrogation » ou « Interrogation avec résultats à la fin ». La note masquée, la note obligatoire ou une interdiction d’affichage devient « Examen ». Les combinaisons anciennes sans équivalent exact sont donc converties et ne peuvent pas être reconstituées exactement lors d’un retour arrière. Les chronomètres déjà enregistrés restent inchangés.
 
 ## Sessions, participations et résultats
 

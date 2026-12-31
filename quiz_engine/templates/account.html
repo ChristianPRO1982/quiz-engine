@@ -18,7 +18,10 @@
         <button type="button" id="identify">{{ _("Continuer") }}</button>
         <div id="password-step" hidden>
         <label>{{ _("Mot de passe") }} <input name="password" type="password" required maxlength="1024" autocomplete="current-password"></label>
-        <label><input name="temporary" type="checkbox"> {{ _("Utiliser un mot de passe provisoire") }}</label>
+        <input name="temporary" type="checkbox" hidden>
+        <p id="temporary-instructions" hidden>{{ _("Un mot de passe provisoire est attendu. Saisis-le avec le nouveau mot de passe à utiliser.") }}</p>
+        <p id="current-password-instructions" hidden>{{ _("Saisis ton mot de passe actuel, sans utiliser le mot de passe provisoire ni le futur mot de passe.") }}</p>
+        <button type="button" id="use-current-password" hidden>{{ _("Utiliser mon mot de passe actuel") }}</button>
         <label id="replacement" hidden>{{ _("Nouveau mot de passe") }} <input name="new_password" type="password" maxlength="1024" autocomplete="new-password"></label>
         <button>{{ _("Se connecter") }}</button>
         <button type="button" id="change-identifier">{{ _("Changer d’identifiant") }}</button>
@@ -92,6 +95,7 @@
         </form>
         <form id="delete-account">
           <label>{{ _("Mot de passe") }} <input name="password" type="password" required maxlength="1024"></label>
+          <p>{{ _("La suppression efface définitivement ton compte, tes jeux, leurs sessions et les données associées.") }}</p>
           <button>{{ _("Supprimer mon compte") }}</button>
         </form>
       </details>

@@ -58,7 +58,7 @@ Les retours complètent les contrats concernés à mesure que ces scénarios son
 
 Les contrats de session sont en cours de définition. La collecte suivie d’une résolution remplace l’ancien échange proposé qui déléguait chaque tentative au backend du plugin. Ce comportement est incompatible avec un prototype qui attend un appel serveur par tentative. L’enveloppe de session n’a pas encore de version publiée. Toute évolution incompatible d’un contrat une fois stabilisé devra être annoncée et signalée selon les [conventions de versionnement](../STACK_TECHNIQUE.md#versionnement-des-plugins), avec `BREAKING CHANGE` lorsqu’elle s’applique.
 
-Le contrat Python de [préparation](../../quiz_engine/contracts/preparation.py) initialise actuellement le délai tampon à 0 seconde et ne reçoit pas les capacités nécessaires pour appliquer le nouveau défaut conditionnel. L’alignement attendu est suivi dans la [feuille de route](../ROADMAP.md). La forme des champs de configuration et les valeurs déjà enregistrées sont conservées dans ce cadrage.
+Le contrat Python de [préparation](../../quiz_engine/contracts/preparation.py) reçoit les capacités propres à chaque réglage de chronomètre pour appliquer le défaut conditionnel du délai tampon. La forme des valeurs enregistrées reste inchangée.
 
 ### Arbitrages et formats ouverts
 

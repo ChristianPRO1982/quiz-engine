@@ -55,6 +55,8 @@ class ConfigurationField:
     choice_source: str | None = None
     option: str | None = None
     visible_if: FieldCondition | None = None
+    allows_answer_changes: bool | None = None
+    advances_when_all_answered: bool | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.id, str) or not _FIELD_ID.fullmatch(self.id):
@@ -76,6 +78,13 @@ class ConfigurationField:
             )
 
     def _validate_type_properties(self) -> None:
+        for value in (self.allows_answer_changes, self.advances_when_all_answered):
+            if value is not None and (
+                type(value) is not bool
+                or self.type != "canonical"
+                or self.option != "timer"
+            ):
+                raise ValueError(f"{self.id}: invalid timer capability.")
         if self.placeholder is not None and (
             self.type not in {"text", "markdown"}
             or not isinstance(self.placeholder, str)
