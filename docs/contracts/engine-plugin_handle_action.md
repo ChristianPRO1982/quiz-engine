@@ -14,7 +14,7 @@ Le plugin définit le contenu métier. Une valeur JSON peut représenter un choi
 
 ## Collecte et historique
 
-Le moteur conserve l’ordre et le temps de réception de toutes les tentatives enregistrées pour chaque participation et chaque étape, y compris les modifications de réponse. Par exemple, A à 3 secondes, C à 7 secondes et B à 12 secondes donnent trois entrées. Le moteur transmet l’historique complet enregistré jusqu’à la fermeture de chaque panneau de réponse à la [résolution](engine-plugin_finalize.md#déroulement-normal), selon les permissions et les règles de conservation et d’effacement. Le backend du plugin détermine quelles tentatives, quels changements et quels temps exploiter. Le moteur fournit l’historique sans en dériver une réponse finale, une meilleure réponse ou une dernière réponse retenue.
+Le moteur conserve l’ordre et le temps de réception de toutes les tentatives enregistrées pour chaque participation, étape et panneau de collecte, y compris les modifications de réponse. Cela permet de distinguer plusieurs collectes au sein d’une même étape. Par exemple, A à 3 secondes, C à 7 secondes et B à 12 secondes donnent trois entrées. Le moteur transmet l’historique complet enregistré jusqu’à la fermeture de chaque panneau de réponse à la [résolution](engine-plugin_finalize.md#déroulement-normal), selon les permissions et les règles de conservation et d’effacement. Le backend du plugin détermine quelles tentatives, quels changements et quels temps exploiter. Le moteur fournit l’historique sans en dériver une réponse finale, une meilleure réponse ou une dernière réponse retenue. Le format et les modalités de remise restent à préciser.
 
 Pendant la collecte, le frontend du plugin peut interpréter les événements autorisés pour mettre à jour l’affichage. Le backend du plugin n’est pas appelé pour interpréter chaque tentative. Les tentatives en cours ne donnent lieu à aucun calcul de note ou de score, ni à un retour d’évaluation vers le joueur. Le moteur assure en parallèle les indications techniques, le chronométrage et la détection des conditions de clôture.
 
@@ -32,7 +32,7 @@ Les règles de diffusion ci-dessus portent sur les événements de réponse. Les
 
 En V1, le mode examen organise l’affichage des réponses pendant l’épreuve. Il ne garantit pas que l’examinateur soit privé d’accès aux réponses en cours.
 
-Seul un [panneau d’interaction](plugin-engine_publish_panel.md#nature-du-panneau) peut collecter des réponses. Le moteur conserve chaque tentative admissible avec la participation et l’identifiant du panneau de collecte, de façon à distinguer plusieurs collectes pour la même étape. À la résolution, il peut fournir au plugin l’historique complet des tentatives admissibles du panneau concerné, avec leur ordre et leurs temps de réception, selon les permissions et règles de conservation. Le format et les modalités de remise de ces historiques restent à préciser. Les autres actions autorisées, dont la contestation, suivent leurs propres règles.
+Seul un [panneau d’interaction](plugin-engine_publish_panel.md#nature-du-panneau) peut collecter des réponses. Les autres actions autorisées, dont la contestation, suivent leurs propres règles.
 
 ## Identifiant et renvoi d’une action
 

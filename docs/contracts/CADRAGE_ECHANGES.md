@@ -30,55 +30,39 @@ sequenceDiagram
     participant Controle as Écran de contrôle
     participant Principal as Écran principal
 
-<<<<<<< HEAD
-    Animateur->>Moteur: Lancer la session
-    Moteur->>Plugin: Initialiser l’étape avec le contexte autorisé
-    Plugin-->>Moteur: Retourner le premier panneau ou signaler la fin
-    loop Tant que la réponse contient un panneau
+    Moteur->>Backend: Initialiser l’étape
+    Backend-->>Moteur: Fournir le premier panneau et ses paramètres, ou signaler la fin
+    loop Tant que l’étape propose un panneau
         alt Panneau autorisé
-            Moteur-->>Animateur: Distribuer la vue autorisée
-            Moteur-->>Participant: Distribuer la vue autorisée
-            opt Le panneau collecte des réponses
-                Participant->>Moteur: Envoyer une tentative
-                Moteur-->>Participant: Confirmer la réception ou signaler un refus
-                Moteur->>Plugin: Transmettre la tentative admissible
+            Moteur-->>Controle: Distribuer la vue autorisée
+            Moteur-->>Principal: Distribuer la vue autorisée
+            Moteur-->>Joueur: Distribuer la vue autorisée
+            opt Panneau de collecte
+                loop Collecte en direct
+                    Joueur->>Moteur: Envoyer une tentative
+                    alt Tentative admissible
+                        Moteur->>Moteur: Horodater et enregistrer
+                        Moteur-->>Joueur: Confirmer l’enregistrement
+                        Moteur-->>Controle: Diffuser l’événement autorisé
+                        opt Diffusion demandée et permise par le mode de jeu
+                            Moteur-->>Principal: Diffuser l’événement
+                        end
+                    else Tentative refusée
+                        Moteur-->>Joueur: Signaler le refus technique
+                    end
+                end
+                Moteur->>Moteur: Fermer la collecte selon les conditions autorisées
             end
-            Moteur->>Moteur: Appliquer la condition de transition
         else Restitution entièrement interdite
             Moteur->>Moteur: Écarter les vues sans activer le panneau
-=======
-    Moteur->>Backend: Initialiser l’étape
-    Backend-->>Moteur: Fournir les vues et les besoins de diffusion
-    loop Collecte en direct
-        Joueur->>Moteur: Envoyer une tentative
-        alt Tentative admissible
-            Moteur->>Moteur: Horodater et enregistrer
-            Moteur-->>Joueur: Confirmer l’enregistrement
-            Moteur-->>Controle: Diffuser l’événement
-            opt Diffusion demandée et permise par le mode de jeu
-                Moteur-->>Principal: Diffuser l’événement
-            end
-        else Tentative refusée
-            Moteur-->>Joueur: Signaler le refus technique
->>>>>>> c0fa3f1d19c4960204ae4d5a378aceb93c28a590
         end
-        Moteur->>Plugin: Demander le panneau suivant avec son motif
-        Plugin-->>Moteur: Retourner le panneau suivant ou signaler la fin
+        Moteur->>Backend: Demander le panneau suivant avec son motif et l’historique si une collecte vient de fermer
+        Backend-->>Moteur: Retourner le panneau suivant ou signaler la fin, avec les résultats éventuels
+        Moteur->>Moteur: Appliquer les règles universelles de résultats et de transition
     end
-<<<<<<< HEAD
-    Moteur->>Moteur: Finaliser les résultats de l’étape
 ```
 
-Le moteur traite les résultats publiés dans les réponses selon le [contrat de publication](plugin-engine_publish_data.md). Il achemine également les actions autorisées de l’animateur et distribue les [mises à jour du plugin](plugin-engine_update.md). Les joueurs d’une même session partagent le même panneau de jeu. Une vue joueur peut évoluer localement sans déclencher de transition.
-=======
-    Moteur->>Moteur: Fermer la collecte selon les conditions autorisées
-    Moteur->>Backend: Transmettre l’historique pour la résolution
-    Backend-->>Moteur: Fournir les résultats et les vues éventuelles
-    Moteur->>Moteur: Appliquer les règles universelles de résultats et de transition
-```
-
-Le [contrat des actions](engine-plugin_handle_action.md) détaille la collecte et la diffusion. Le [contrat de fin d’étape](engine-plugin_finalize.md) situe la résolution dans le déroulement du jeu. Le moteur achemine aussi les commandes autorisées de l’animateur. Les joueurs partagent le même panneau de jeu et leurs vues peuvent évoluer localement.
->>>>>>> c0fa3f1d19c4960204ae4d5a378aceb93c28a590
+Le [contrat des actions](engine-plugin_handle_action.md) détaille la collecte et la diffusion. À la fermeture de chaque panneau de réponse, le moteur remet l’historique au backend du plugin pour la [résolution](engine-plugin_finalize.md). Il traite les résultats publiés selon le [contrat de publication](plugin-engine_publish_data.md), achemine les commandes autorisées de l’animateur et distribue les mises à jour autorisées. Les joueurs partagent le même panneau de jeu et leurs vues peuvent évoluer localement.
 
 ## Réponses tardives des plugins
 
@@ -90,15 +74,9 @@ Au lancement, la session utilise une copie figée du jeu sauvegardé, comprenant
 
 ## Panneaux et commande suivante
 
-<<<<<<< HEAD
-Le plugin définit le parcours de son activité et fournit chaque panneau avec sa [nature](plugin-engine_publish_panel.md#nature-du-panneau), ses paramètres et ses vues. Il peut omettre des panneaux facultatifs ou choisir les suivants en fonction de l’activité.
+Le moteur suit les sections lorsqu’elles existent et la position de la session dans le parcours. Le plugin définit son activité et fournit chaque panneau avec sa [nature](plugin-engine_publish_panel.md#nature-du-panneau), ses paramètres et ses vues. Il peut omettre des panneaux facultatifs ou choisir les suivants en fonction de l’activité.
 
-Lorsque l’animateur demande « suivant », le moteur transmet la demande au plugin. Le plugin indique le panneau à afficher ou signale qu’il n’a plus de panneau. Le moteur vérifie et effectue la transition ; lorsque le plugin n’a plus de panneau, il passe à l’étape de session suivante. Le plugin définit le parcours de son activité sans modifier directement l’état de la session.
-
-L’avancement après toutes les réponses attendues et son délai tampon éventuel sont décrits dans le [contrat de demande du chronomètre](plugin-engine_request_timer.md#arrêt-anticipé). Le moteur vérifie l’autorisation des restitutions et [demande la suite](engine-plugin_next_panel.md#restitution-ignorée) lorsqu’il doit ignorer un panneau. Une session peut se dérouler sans intervention de l’animateur si chaque panneau activé dispose d’une condition automatique de transition qui se réalise. Cette possibilité dépend du parcours et du paramétrage des panneaux.
-=======
-Le moteur suit les sections lorsqu’elles existent et la position de la session dans le parcours. Le plugin définit les panneaux de son activité et leurs vues. Le moteur traite l’avancement des panneaux et la [navigation dans les deux sens entre les étapes](engine-plugin_next_panel.md#navigation-entre-les-étapes). L’[arrêt anticipé et le délai tampon](plugin-engine_request_timer.md#arrêt-anticipé) restent régis par le contrat du chronomètre.
->>>>>>> c0fa3f1d19c4960204ae4d5a378aceb93c28a590
+Le moteur traite l’avancement des panneaux et la [navigation dans les deux sens entre les étapes](engine-plugin_next_panel.md#navigation-entre-les-étapes). Lorsqu’une restitution est interdite, il [demande la suite](engine-plugin_next_panel.md#restitution-ignorée). L’[arrêt anticipé et le délai tampon](plugin-engine_request_timer.md#arrêt-anticipé) restent régis par le contrat du chronomètre. Une session peut se dérouler sans intervention de l’animateur si les conditions automatiques de transition se réalisent pour tous les panneaux activés.
 
 ## Paramètres universels de score
 
@@ -194,7 +172,7 @@ Une seule étape de session utilise un plugin fictif qui propose deux questions.
 | Le plugin omet les informations complémentaires. | Le moteur poursuit avec le panneau effectivement retourné. |
 | L’animateur avance pendant une présentation. | Le moteur quitte le panneau avant l’échéance. Un déclenchement concurrent ne produit qu’une transition. |
 | Le plugin insère plusieurs restitutions entre les questions. | Les permissions s’appliquent à chacune. Les restitutions entièrement interdites sont ignorées successivement, sans chronomètre ni commande de l’animateur. La deuxième collecte dispose de son propre historique. |
-| Le podium final est interdit. | Le moteur demande immédiatement la suite. La réponse valide sans template finalise l’étape et fait avancer la session. |
+| Le podium final est interdit. | Le moteur valide les résultats au panneau de fin désigné, puis demande immédiatement la suite. Une réponse valide sans template ni désignation de panneau de fin termine l’étape et fait avancer la session. |
 | Le podium est autorisé sans chronomètre. | Il reste affiché jusqu’à la commande de l’animateur. |
 | Le podium est autorisé avec un chronomètre. | Le moteur demande la suite à l’échéance, même si le podium est le dernier panneau. Avec des conditions automatiques sur tous les panneaux activés, le parcours peut se dérouler sans intervention. |
 | L’écran principal se déconnecte pendant une présentation chronométrée. | Le moteur déclenche la transition à l’échéance. Pendant une interaction chronométrée, le secours serveur reste applicable. |

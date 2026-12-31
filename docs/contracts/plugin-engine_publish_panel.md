@@ -39,12 +39,13 @@ Le moteur contrôle la livraison de chaque vue de restitution avant de la transm
 
 La nature seule ne distingue pas les réponses, les notes et les scores, ni une restitution intermédiaire d’une restitution finale. Il reste à définir les métadonnées nécessaires pour appliquer les règles existantes aux vues mixtes et la condition de maintien du panneau quand seule sa vue de contrôle est autorisée.
 
-## Panneaux par défaut
+## Vues par défaut
 
 Une réponse valide associe chaque template fourni à son écran : écran principal, écran de contrôle ou écran joueur. Le plugin fournit un dictionnaire de données pour le rendu Jinja des templates qu’il transmet.
 
-- Lorsque le plugin fournit au moins un template et que le panneau est activé, le moteur affiche le panneau par défaut sur chaque écran autorisé dont le template est omis. Pour l’écran joueur, ce panneau est le panneau d’attente. L’omission suffit à sélectionner le panneau par défaut. Le filtrage d’une vue fournie reste distinct de son omission.
-- Lorsque la réponse valide ne fournit aucun des trois templates, le plugin signale la fin de l’étape.
+- Lorsqu’un panneau est activé, le moteur affiche la vue par défaut sur chaque écran autorisé dont le template est omis. La vue joueur par défaut est une vue d’attente. L’omission suffit à sélectionner la vue par défaut. Le filtrage d’une vue fournie reste distinct de son omission.
+- Lorsque la réponse valide ne fournit aucun des trois templates ni désignation de panneau de fin, le plugin signale la fin de l’étape.
+- Un [panneau de fin désigné](engine-plugin_finalize.md#validation-des-résultats-et-relance) peut ne fournir aucun template. Le moteur valide ses résultats et applique les règles de visibilité et de transition. Si une restitution est entièrement interdite, il suit les règles de [restitution ignorée](engine-plugin_next_panel.md#restitution-ignorée).
 - Une réponse mal formée ou un template invalide constitue une erreur de plugin. Le moteur signale l’erreur à l’animateur selon le contrat de l’échange concerné.
 
 ## Contestation

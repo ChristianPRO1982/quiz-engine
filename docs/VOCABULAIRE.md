@@ -38,22 +38,13 @@ Ce glossaire rassemble les termes retenus pour le cadrage de quiz-engine. La [ch
 | --- | --- |
 | **Section** | Repère facultatif du parcours dont le moteur peut suivre la position et que les écrans de session peuvent afficher. |
 | **Étape de session** | Étape du jeu dans le contexte d’une session lancée, avec ses données et son état propres. |
-<<<<<<< HEAD
-| **Panneau** | Moment du déroulement d’une étape de session, comme l’accueil, la réponse ou la correction. Un plugin détermine les panneaux de son activité. |
+| **Panneau de jeu (ou panneau)** | Moment du déroulement d’une étape de session, comme l’accueil, la réponse ou la correction. Un plugin détermine les panneaux de son activité. |
 | **Nature d’un panneau** | Catégorie universelle déclarée par le plugin pour chaque panneau. Les trois natures sont l’affichage simple, l’interaction avec les joueurs et la restitution de résultats. |
-| **Panneau principal / panneau de contrôle / panneau joueur** | Interfaces fournies par le plugin pour un moment du déroulement, destinées respectivement à l’écran principal, au poste de pilotage de l’animateur et aux participants. Chacune peut contenir des sous-panneaux et doit être responsive. |
+| **Vue principale / vue de contrôle / vue joueur** | Interfaces associées à un panneau de jeu, destinées respectivement à l’écran principal, au poste de pilotage de l’animateur et aux participants. Le plugin fournit ses vues. Le moteur complète les vues omises selon le contrat de rendu. Chaque vue s’adapte à son écran et peut contenir des sous-panneaux. |
 | **Transition de panneau** | Passage d’un panneau à un autre au sein d’une étape, sur commande autorisée ou selon les conditions automatiques applicables au panneau. |
-| **Transition d’étape** | Passage à l’étape de session suivante. |
+| **Transition d’étape** | Passage d’une étape de session à une autre dans le parcours. |
 | **Chronomètre** | Compte à rebours facultatif demandé par le plugin pour un panneau, en secondes entières strictement positives. Le moteur l’exécute selon la nature du panneau. |
 | **Sous-panneau de fin de temps** | État affiché sur l’écran principal lorsque le chronomètre d’un panneau d’interaction atteint zéro. Les règles de tolérance des réponses sont décrites dans le cadrage des échanges. |
-=======
-| **Panneau de jeu (ou panneau)** | Moment du déroulement d’une étape de session, comme l’accueil, la réponse ou la correction. Un plugin détermine les panneaux de son activité. |
-| **Vue principale / vue de contrôle / vue joueur** | Interfaces associées à un panneau de jeu, destinées respectivement à l’écran principal, au poste de pilotage de l’animateur et aux participants. Le plugin fournit ses vues. Le moteur complète les vues omises selon le contrat de rendu. Chaque vue s’adapte à son écran et peut contenir des sous-panneaux. |
-| **Transition de panneau** | Passage d’un panneau à un autre au sein d’une étape. À zéro, le chronomètre change d’abord le sous-panneau de l’écran principal. La transition sur expiration suit la [durée effective d’affichage de la fin de temps](contracts/engine-plugin_timer_expired.md). |
-| **Transition d’étape** | Passage d’une étape de session à une autre dans le parcours. |
-| **Chronomètre** | Durée demandée par le plugin pour un panneau. Le moteur en assure le fonctionnement, avec un pré-chronomètre et une marge de réception des réponses. |
-| **Sous-panneau de fin de temps** | État affiché sur l’écran principal lorsque le chronomètre atteint zéro. Les règles de tolérance des réponses sont décrites dans le cadrage des échanges. |
->>>>>>> c0fa3f1d19c4960204ae4d5a378aceb93c28a590
 | **Sas** | Espace d’attente fourni par le moteur pour rejoindre une session ou attendre l’étape suivante. |
 | **Clôture de session** | Fin de la session, avec affichage de l’écran commun de fin et application des règles de conservation et d’effacement. |
 

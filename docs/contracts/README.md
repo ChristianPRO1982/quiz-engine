@@ -21,8 +21,8 @@ Les échanges d’identification et de configuration disposent d’[interfaces e
 | --- | --- | --- |
 | Ouverture de l’étape | [Initialiser une étape](engine-plugin_initialize.md) | Le moteur transmet la configuration figée et le contexte autorisé. Le plugin retourne les templates initiaux disponibles et les données de rendu. |
 | Affichage | [Fournir un panneau et ses vues](plugin-engine_publish_panel.md) | Le plugin déclare la nature et les paramètres du panneau et fournit ses vues. Le moteur applique les permissions avant de les distribuer. |
-| Interaction | [Transmettre une action](engine-plugin_handle_action.md) | Le moteur identifie la participation et transmet l’action ou la tentative admissible. Le plugin en détermine le sens. |
-| Interaction | [Transmettre une mise à jour](plugin-engine_update.md) | Le plugin fournit une mise à jour. Le moteur la distribue selon les permissions. |
+| Collecte en direct | [Transmettre une action](engine-plugin_handle_action.md) | Le moteur valide l’enveloppe, enregistre les tentatives et diffuse les événements aux écrans autorisés. Le backend du plugin reçoit l’historique à la résolution. |
+| Affichage en direct | [Transmettre une mise à jour](plugin-engine_update.md) | Le frontend du plugin interprète les événements diffusés. Le moteur achemine aussi les mises à jour autorisées. |
 | Chronométrage | [Demander un chronomètre](plugin-engine_request_timer.md) | Le plugin demande les mécanismes de chronométrage applicables au panneau. Le moteur les exécute. |
 | Chronométrage | [Signaler la fin d’un chronomètre](engine-plugin_timer_expired.md) | Le moteur gère l’échéance, la tolérance de réception et le déclenchement de la transition. |
 | Transition | [Demander le panneau suivant](engine-plugin_next_panel.md) | Le moteur fournit les données actualisées. Le plugin retourne le panneau suivant ou signale la fin de l’étape. |
@@ -35,7 +35,7 @@ Les échanges d’identification et de configuration disposent d’[interfaces e
 
 L’intégration de la slide dans le moteur de préparation permet de vérifier sa déclaration, l’édition de sa configuration et la présentation des erreurs. Les premiers essais en session permettront ensuite de préciser les formats sur des cas observables :
 
-- Fournir les vues d’une slide, puis vérifier que le moteur complète un écran omis, termine l’étape sur une réponse valide sans template et signale une réponse invalide.
+- Fournir les vues d’une slide, puis vérifier que le moteur complète un écran omis, termine l’étape sur une réponse valide sans template ni désignation de panneau de fin et signale une réponse invalide.
 - Vérifier les motifs de transition et le traitement d’une réponse tardive lors d’un changement de panneau ou d’un saut d’étape.
 - Éprouver la déduplication, la restauration des vues et du chronomètre après une coupure, ainsi que la coordination entre workers, lors de l’intégration du moteur de session.
 - Éprouver le [parcours de référence](CADRAGE_ECHANGES.md#parcours-de-référence), notamment les collectes distinctes, les restitutions ignorées et l’avancement automatique même après la déconnexion de l’écran principal.

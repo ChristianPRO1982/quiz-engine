@@ -6,8 +6,9 @@ Statut : en cours de définition.
 
 Le moteur transmet la demande de panneau suivant au plugin de l’étape en cours avec son motif. La réponse du plugin contient une liste de templates.
 
-- Si la réponse valide contient au moins un template, elle déclare la [nature du panneau](plugin-engine_publish_panel.md#nature-du-panneau) et ses paramètres effectifs. Le moteur applique les permissions, utilise les données de rendu Jinja et complète les écrans autorisés dont le template est omis avec leurs [panneaux par défaut](plugin-engine_publish_panel.md#panneaux-par-défaut).
-- Si la réponse valide ne contient aucun template, le plugin indique qu’il a terminé l’étape. Le moteur [finalise l’étape](engine-plugin_finalize.md) et effectue la transition, sans envoyer d’appel de finalisation au plugin.
+- Si la réponse valide fournit un panneau, elle déclare sa [nature](plugin-engine_publish_panel.md#nature-du-panneau) et ses paramètres effectifs. Le moteur applique les permissions, utilise les données de rendu Jinja et complète les écrans autorisés dont le template est omis avec leurs vues par défaut.
+- Si le plugin désigne un panneau de fin, le moteur [valide les résultats](engine-plugin_finalize.md#validation-des-résultats-et-relance), y compris lorsqu’aucun template n’est fourni ou qu’une restitution entièrement interdite est ignorée. Les règles de visibilité et de transition restent applicables.
+- Si la réponse valide ne contient aucun template ni désignation de panneau de fin, le plugin indique qu’il a terminé l’étape. Le moteur passe à l’étape suivante sans envoyer d’appel de finalisation au plugin.
 
 Après la clôture de la collecte, la réponse peut aussi contenir une [liste complète de notes et scores](plugin-engine_publish_data.md). Une réponse qui ne contient pas cette liste conserve la dernière liste de résultats reçue pour l’étape.
 
@@ -36,7 +37,7 @@ Le [saut d’étape](engine-plugin_finalize.md#saut-détape) est une commande di
 
 ## Restitution ignorée
 
-Lorsqu’une restitution est interdite dans son ensemble, le moteur écarte ses vues avant leur transmission, laisse son chronomètre inactif et demande immédiatement le panneau suivant au plugin. Il traite successivement chaque réponse, y compris les résultats qu’elle publie selon le [contrat de publication](plugin-engine_publish_data.md). Il répète cet échange tant que les panneaux proposés sont interdits, sans délai d’affichage ni commande de l’animateur. La réponse valide sans template met normalement fin à l’étape, même si le dernier panneau proposé a été ignoré.
+Lorsqu’une restitution est interdite dans son ensemble, le moteur écarte ses vues avant leur transmission, laisse son chronomètre inactif et demande immédiatement le panneau suivant au plugin. Il traite successivement chaque réponse, y compris les résultats qu’elle publie selon le [contrat de publication](plugin-engine_publish_data.md). Il répète cet échange tant que les panneaux proposés sont interdits, sans délai d’affichage ni commande de l’animateur. Une réponse valide sans template ni désignation de panneau de fin met fin à l’étape, même si le dernier panneau proposé a été ignoré.
 
 ## Commande « suivant »
 

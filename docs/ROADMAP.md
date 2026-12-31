@@ -174,11 +174,6 @@ Construire le lancement d’une session à partir d’une copie figée du jeu sa
 
 **Validation**
 
-<<<<<<< HEAD
-- [ ] Une session utilisant le premier plugin peut être animée avec des participants.
-- [ ] Les actions et mises à jour traversent les contrats, les vues reçoivent les données autorisées et la session atteint sa clôture.
-- [ ] Le [parcours de référence](contracts/CADRAGE_ECHANGES.md#parcours-de-référence) et ses variantes sont vérifiés en exécution, notamment les collectes distinctes, les restitutions ignorées et l’avancement automatique.
-=======
 - [ ] Une session peut être lancée avec des participants à partir d’un jeu sauvegardé contenant une slide. Les vues apparaissent sur les écrans prévus et l’animateur peut avancer jusqu’à l’écran générique de fin de session.
 - [ ] Une personne peut rejoindre une session autorisée d’un jeu privé sans obtenir le droit de consulter le contenu de préparation.
 - [ ] Les actions et mises à jour traversent les contrats. Le moteur remet l’historique à la résolution à chaque fermeture de panneau de réponse, sans appel au backend par tentative. Les trois écrans reçoivent les seules données autorisées.
@@ -187,7 +182,7 @@ Construire le lancement d’une session à partir d’une copie figée du jeu sa
 - [ ] Vérifier que les scores validés et applicables s’additionnent tels quels, y compris lorsque deux étapes utilisent des barèmes différents.
 - [ ] Vérifier la validation, l’affichage et la distribution des notes et scores dans les cinq modes de jeu.
 - [ ] Le moteur recueille les likes à la fin d’une session et applique la limite d’un like par joueur pour cette session.
->>>>>>> c0fa3f1d19c4960204ae4d5a378aceb93c28a590
+- [ ] Vérifier en exécution un parcours comportant plusieurs collectes distinctes dans une étape, des restitutions ignorées et un avancement automatique.
 
 ## 🚧 6. Déboguer le moteur de session
 
