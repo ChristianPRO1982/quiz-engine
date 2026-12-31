@@ -45,7 +45,7 @@ class ExamplePlugin:
         return PluginDeclaration(
             id="example",
             name="Example",
-            version="1",
+            version="1.0.0",
             family="presentation",
             configuration=ConfigurationDescription(
                 (

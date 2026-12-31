@@ -30,6 +30,10 @@ from quiz_engine.preparation.models import (
     PluginInstallation,
 )
 from quiz_engine.preparation.registry import PreparationRegistry
+from quiz_engine.preparation.version_compatibility import (
+    VersionChange,
+    classify_version_change,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -64,6 +68,40 @@ def game_readiness(
     if registry is not None and misplaced_final_stages(game, registry):
         return "needs_attention"
     return "valid"
+
+
+def stage_compatibility_allows_launch(
+    stage: GameStage, plugin: PluginCatalog | None
+) -> bool:
+    """Check plugin availability and the compatibility of one saved stage."""
+    if plugin is None or not plugin.available or not plugin.validated:
+        return False
+    if stage.verification_state == "valid":
+        return stage.verified_plugin_version == plugin.version
+    if stage.verification_state != "pending":
+        return False
+    if (
+        stage.compatibility_blocking is not False
+        or stage.verified_plugin_version is None
+    ):
+        return False
+    try:
+        return (
+            classify_version_change(stage.verified_plugin_version, plugin.version)
+            == VersionChange.COMPATIBLE
+        )
+    except ValueError:
+        return False
+
+
+def game_plugin_compatibility_allows_launch(
+    game: Game, catalog: dict[str, PluginCatalog], registry: PreparationRegistry
+) -> bool:
+    """Evaluate plugin-related launch conditions, not all session permissions."""
+    return all(
+        stage_compatibility_allows_launch(stage, catalog.get(stage.plugin_id))
+        for stage in game.stages
+    ) and not misplaced_final_stages(game, registry)
 
 
 def misplaced_final_stages(game: Game, registry: PreparationRegistry) -> list[UUID]:
@@ -433,11 +471,24 @@ def synchronize_catalog(session: Session, registry: PreparationRegistry) -> None
     for declaration in registry.declarations.values():
         previous = session.get(PluginCatalog, declaration.id)
         if previous is not None and previous.version != declaration.version:
-            session.execute(
-                sa.update(GameStage)
-                .where(GameStage.plugin_id == declaration.id)
-                .values(verification_state="pending", verified_plugin_version=None)
-            )
+            change = classify_version_change(previous.version, declaration.version)
+            if change != VersionChange.UNCHANGED:
+                stages = session.scalars(
+                    sa.select(GameStage)
+                    .where(GameStage.plugin_id == declaration.id)
+                    .with_for_update()
+                )
+                for stage in stages:
+                    already_blocking = (
+                        stage.compatibility_blocking
+                        or stage.verification_state == "invalid"
+                        or stage.verified_plugin_version is None
+                    )
+                    stage.compatibility_blocking = (
+                        change == VersionChange.BLOCKING or already_blocking
+                    )
+                    stage.verification_state = "pending"
+
         statement = insert(PluginCatalog).values(
             plugin_id=declaration.id,
             version=declaration.version,
@@ -489,6 +540,7 @@ def save_stage(
             raise ValueError("Plugin unavailable")
         stage.configuration = StageConfiguration(values).to_transport_dict()
         stage.verification_state = "pending"
+        stage.compatibility_blocking = True
         stage.verified_plugin_version = None
         stage.issues = []
         session.flush()
@@ -577,6 +629,7 @@ def save_stage(
         )
         session.add(stage)
     stage.configuration = configuration.to_transport_dict()
+    stage.compatibility_blocking = bool(result.errors) or plugin_failed
     if not unchanged_old_configuration or (not result.errors and not plugin_failed):
         stage.configuration_plugin_version = declaration.version
     stage.verified_plugin_version = None if plugin_failed else declaration.version

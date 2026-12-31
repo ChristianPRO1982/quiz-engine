@@ -22,7 +22,7 @@ def declaration() -> dict:
     return {
         "id": "group_form",
         "name": "Formulaire",
-        "version": "2",
+        "version": "2.0.0",
         "family": "contribution",
         "subfamilies": ["form", "collaboration"],
         "configuration": {
@@ -75,7 +75,7 @@ def test_presentation_can_declare_a_timer_but_cannot_declare_contestation():
     timer = ConfigurationField("timer", "Timer", "canonical", option="timer")
     contest = ConfigurationField("contest", "Contest", "canonical", option="contest")
     plugin = PluginDeclaration(
-        "slide", "Slide", "1", "presentation", ConfigurationDescription((timer,))
+        "slide", "Slide", "1.0.0", "presentation", ConfigurationDescription((timer,))
     )
     with pytest.raises(ValueError, match="does not allow participant contests"):
         replace(plugin, configuration=ConfigurationDescription((timer, contest)))
@@ -227,3 +227,34 @@ def test_plugin_correction_is_a_candidate_and_errors_can_target_fields():
         ]
     }
     assert load_model(ConfigurationValidation, dump_model(error)) == error
+
+
+@pytest.mark.parametrize("version", ["1", "01.2.3", "1.2.3-rc", "1.2.123456789"])
+def test_declaration_rejects_noncanonical_version(version):
+    data = declaration()
+    data["version"] = version
+    with pytest.raises(ValueError, match="plugin version"):
+        PluginDeclaration.from_transport_dict(data)
+
+
+@pytest.mark.parametrize(
+    ("allows_changes", "advances_when_all_answered", "expected"),
+    [(False, False, 0), (False, True, 0), (True, False, 0), (True, True, 5)],
+)
+def test_timer_buffer_default_follows_plugin_capabilities(
+    allows_changes, advances_when_all_answered, expected
+):
+    timer = TimerConfiguration.initial(
+        "interactive_activity",
+        is_exam=False,
+        default_duration_seconds=30,
+        allows_answer_changes=allows_changes,
+        advances_when_all_answered=advances_when_all_answered,
+    )
+    assert timer.buffer_seconds == expected
+    assert (
+        TimerConfiguration.from_transport_dict(
+            {"enabled": True, "duration_seconds": 30, "buffer_seconds": 2}
+        ).buffer_seconds
+        == 2
+    )

@@ -101,16 +101,34 @@ Le prochain parcours de référence va de la configuration de la slide à la cl�
 - [x] Vérifier sur PostgreSQL le fonctionnement de la synchronisation actuelle et du marquage des étapes à revérifier après un changement de version.
 - [x] Appliquer le délai configurable à l’identification d’un plugin et refuser le démarrage lorsqu’elle expire.
 - [x] Poursuivre les contrôles d’identification après une erreur de chargement ou de déclaration, vérifier les méthodes obligatoires de préparation et journaliser un bilan avant de refuser le démarrage.
-- [ ] Implémenter et vérifier la [campagne unique par démarrage de conteneur](contracts/engine-plugin_identify.md#contrôles-au-démarrage), avec bilan des anomalies et refus de mise en service en cas d’échec obligatoire.
+- [x] Borner le chargement de chaque point d’entrée pour qu’un chargement bloqué ne retarde pas indéfiniment le contrôle des autres plugins.
+- [x] Signaler les contrôles empêchés par un échec et vérifier les méthodes de préparation même si l’identification échoue.
+- [x] Préparer et tester la transmission des déclarations validées à un worker, sans relancer l’identification.
+- [x] Associer les déclarations validées aux points d’entrée de l’installation et tester leur chargement dans un worker sans nouvel appel d’identification.
+- [x] Préparer un démarrage de conteneur qui exécute la campagne et la transaction avant Uvicorn, puis transmet les déclarations validées aux workers. Tester le refus en cas d’échec et la restauration sans identification.
+- [x] Vérifier le chargement concurrent des déclarations par deux instances de worker sans réidentifier le plugin.
+- [x] Vérifier avec deux processus Uvicorn que les workers restaurent les déclarations sans réidentifier le plugin et que le serveur répond.
+- [x] Vérifier dans des conteneurs jetables avec PostgreSQL et deux workers qu’une campagne réussie n’identifie le plugin qu’une fois et qu’un plugin invalide empêche les workers de démarrer.
+- [x] Automatiser l’essai d’une erreur PostgreSQL pendant la reconstruction au démarrage et vérifier le retour arrière ainsi que l’absence de lancement des workers.
+- [x] Automatiser le démarrage réussi avec PostgreSQL et deux workers, puis vérifier une identification unique et le contenu du registre reconstruit.
+- [x] Identifier dans les journaux les points d’entrée contrôlés, les succès, les erreurs et les contrôles empêchés.
+- [x] Tester le bilan lorsque plusieurs plugins présentent des anomalies indépendantes, vérifier les plugins restants et refuser les identifiants en double.
+- [x] Vérifier la représentation JSON de la déclaration et ses paramètres au démarrage. Aucun fichier JSON séparé n’est imposé par les contrats de préparation actuels.
+- [x] Implémenter et vérifier la [campagne unique par démarrage de conteneur](contracts/engine-plugin_identify.md#contrôles-au-démarrage), avec bilan des anomalies et refus de mise en service en cas d’échec obligatoire.
 - [x] Ajouter une table technique distincte, initialisée à partir des plugins disponibles, en conservant les références et décisions de modération. Vérifier la migration et son retour arrière sur PostgreSQL.
-- [ ] Faire évoluer le schéma PostgreSQL, puis vérifier la [reconstruction intégrale du registre](MODELE_DONNEES.md#reconstruction-du-registre-au-démarrage) et l’application atomique de la compatibilité des jeux, y compris le retour arrière et la préservation des références et de la modération.
+- [x] Reconstruire les entrées techniques dans la transaction de synchronisation et vérifier sur PostgreSQL le retrait d’un plugin et le retour arrière après une erreur, sans perdre sa décision de modération.
+- [x] Faire évoluer le schéma PostgreSQL, puis vérifier la [reconstruction intégrale du registre](MODELE_DONNEES.md#reconstruction-du-registre-au-démarrage) et l’application atomique de la compatibilité des jeux, y compris le retour arrière et la préservation des références et de la modération.
 - [x] Formaliser et tester la comparaison numérique des versions et le classement des versions libres historiques comme non comparables.
 - [x] Tester les conséquences d’un changement de version sur une vérification en attente, y compris le maintien d’un blocage antérieur.
-- [ ] Aligner les déclarations, les états des jeux et l’autorisation de lancement sur le [contrat de compatibilité](contracts/engine-plugin_configure.md#compatibilité-après-un-changement-de-version). Vérifier les versions inchangées, les hausses compatibles, les changements majeurs, les retours à une version antérieure et la reprise des versions libres.
+- [x] Conserver la trace de vérification et le caractère bloquant pendant les changements de version, et vérifier les transitions mineure et majeure sur PostgreSQL.
+- [x] Refuser les déclarations de plugin dont la version ne respecte pas le format numérique `MAJEURE.MINEURE.CORRECTIF`. Les versions libres déjà enregistrées restent traitées comme non comparables.
+- [x] Distinguer et tester l’avertissement de compatibilité non bloquant des états qui interdisent le lancement pour une étape.
+- [x] Aligner les déclarations, les états des jeux et l’autorisation de lancement sur le [contrat de compatibilité](contracts/engine-plugin_configure.md#compatibilité-après-un-changement-de-version). Vérifier les versions inchangées, les hausses compatibles, les changements majeurs, les retours à une version antérieure et la reprise des versions libres.
 - [x] Préserver la configuration enregistrée si une correction proposée échoue.
 - [x] Exposer à l’éditeur les déclarations, les descriptions de configuration et les erreurs de vérification des plugins.
 - [x] Permettre à un modérateur de valider ou dévalider un plugin et de consulter ou relancer les vérifications des jeux concernés.
 - [x] Appliquer les délais de réponse configurables lors de la vérification et de la correction et gérer les plugins indisponibles ou dévalidés, tout en permettant la sauvegarde prévue.
+- [x] Tester le calcul initial du délai tampon selon les capacités de modification et d’avancement transmises au moteur, ainsi que la conservation d’une valeur enregistrée.
 - [ ] Vérifier les options canoniques, les valeurs par défaut et les sources de choix avec les familles et modes de jeu prévus. Aligner la préparation sur les 5 secondes par défaut du délai tampon lorsque le plugin autorise des réponses modifiables et demande l’arrêt anticipé, en conservant les valeurs déjà enregistrées.
 - [ ] Aligner la préparation sur les [champs canoniques de chronomètre](contracts/engine-plugin_configure.md#champs-canoniques-du-moteur), y compris plusieurs réglages par étape et le recours à la durée par défaut du moteur.
 
@@ -139,8 +157,8 @@ Au fil des modifications de l’API et de l’éditeur, séparer les responsabil
 - [x] Le moteur utilise les capacités déclarées par les plugins sans intégrer de règles propres à une activité.
 - [x] Les migrations de la préparation fonctionnent sur PostgreSQL avec le schéma configuré et permettent de faire évoluer une base existante.
 - [ ] Les textes d’interface de la préparation sont traduisibles et les catalogues `.po` sont compilés pour l’exécution.
-- [ ] Les [contrôles au démarrage](contracts/engine-plugin_identify.md#contrôles-au-démarrage) s’exécutent une fois par conteneur et produisent un bilan. Une identification hors délai ou tout autre échec obligatoire empêche la mise en service. Vérifier ces cas avec des doublures.
-- [ ] Le registre est reconstruit en une transaction qui applique les [règles de compatibilité](contracts/engine-plugin_configure.md#compatibilité-après-un-changement-de-version). Un échec laisse les données précédentes intactes et empêche la mise en service.
+- [x] Les [contrôles au démarrage](contracts/engine-plugin_identify.md#contrôles-au-démarrage) s’exécutent une fois par conteneur et produisent un bilan. Une identification hors délai ou tout autre échec obligatoire empêche la mise en service. Vérifier ces cas avec des doublures.
+- [x] Le registre est reconstruit en une transaction qui applique les [règles de compatibilité](contracts/engine-plugin_configure.md#compatibilité-après-un-changement-de-version). Un échec laisse les données précédentes intactes et empêche la mise en service.
 
 ## 🚧 3. Développer le premier plugin
 

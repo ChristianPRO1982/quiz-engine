@@ -17,4 +17,4 @@ RUN pybabel compile -d quiz_engine/i18n/locales -D messages
 
 EXPOSE 8000
 
-CMD ["/app/.venv/bin/uvicorn", "quiz_engine.app:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers"]
+CMD ["/app/.venv/bin/python", "-m", "quiz_engine.startup"]

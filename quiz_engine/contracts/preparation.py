@@ -10,6 +10,7 @@ from graphlib import CycleError, TopologicalSorter
 from typing import Any, Protocol
 
 from .serialization import ensure_json_like
+from .version import parse_version
 
 FAMILY_CATALOG = {
     "presentation": ("Présentation", {}),
@@ -190,10 +191,21 @@ class TimerConfiguration:
 
     @classmethod
     def initial(
-        cls, family: str, *, is_exam: bool, default_duration_seconds: int
+        cls,
+        family: str,
+        *,
+        is_exam: bool,
+        default_duration_seconds: int,
+        allows_answer_changes: bool = False,
+        advances_when_all_answered: bool = False,
     ) -> TimerConfiguration:
+        buffer_seconds = (
+            5 if allows_answer_changes and advances_when_all_answered else 0
+        )
         return cls(
-            family == "interactive_activity" and not is_exam, default_duration_seconds
+            family == "interactive_activity" and not is_exam,
+            default_duration_seconds,
+            buffer_seconds,
         )
 
     @classmethod
@@ -397,6 +409,8 @@ class PluginDeclaration:
             value = getattr(self, field_name)
             if not isinstance(value, str) or not value.strip() or len(value) > limit:
                 raise ValueError(f"Invalid plugin {field_name}.")
+        if parse_version(self.version) is None:
+            raise ValueError("Invalid plugin version: expected MAJOR.MINOR.PATCH.")
         if not isinstance(self.family, str) or self.family not in FAMILY_CATALOG:
             raise ValueError("Unknown plugin family.")
         subfamilies = FAMILY_CATALOG[self.family][1]

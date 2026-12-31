@@ -2,6 +2,7 @@
 
 import asyncio
 import gettext
+import json
 import logging
 import os
 from configparser import ConfigParser
@@ -67,8 +68,9 @@ async def _lifespan(app: FastAPI):
     stop = asyncio.Event()
     task = None
     try:
-        with Session(engine) as session, session.begin():
-            synchronize_catalog(session, app.state.preparation_registry)
+        if not os.getenv("QUIZ_ENGINE_STARTUP_MANIFEST"):
+            with Session(engine) as session, session.begin():
+                synchronize_catalog(session, app.state.preparation_registry)
         if settings.users == "local":
             await asyncio.to_thread(_maintain_accounts, engine)
             task = asyncio.create_task(_maintenance_loop(engine, stop))
@@ -112,10 +114,21 @@ def create_app() -> FastAPI:
     )
     if plugin_timeout <= 0:
         raise ValueError("The plugin response deadline must be positive.")
-    app.state.preparation_registry = PreparationRegistry.discover(
-        choice_sources={"session_labels": tuple(app.state.session_labels)},
-        timeout_seconds=plugin_timeout,
-    )
+    registry_options = {
+        "choice_sources": {"session_labels": tuple(app.state.session_labels)},
+        "timeout_seconds": plugin_timeout,
+    }
+    manifest_path = os.getenv("QUIZ_ENGINE_STARTUP_MANIFEST")
+    if manifest_path:
+        with Path(manifest_path).open(encoding="utf-8") as file:
+            manifest = json.load(file)
+        app.state.preparation_registry = PreparationRegistry.load_worker_manifest(
+            manifest, **registry_options
+        )
+    else:
+        app.state.preparation_registry = PreparationRegistry.discover(
+            **registry_options
+        )
     app.state.timer_default_seconds = config.getint(
         "preparation", "timer_default_seconds", fallback=30
     )

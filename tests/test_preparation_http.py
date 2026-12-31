@@ -183,17 +183,32 @@ def test_standalone_preparation_with_test_plugin(standalone_app):
             ).status_code == 200
             assert (await client.get(game_path)).status_code == 200
 
-            # A new plugin version invalidates the previously checked configuration.
+            # A compatible update retains the checked configuration and is non-blocking.
             updated = ExamplePlugin()
             old_declaration = updated.get_declaration()
-            updated.get_declaration = lambda: replace(old_declaration, version="2")
+            updated.get_declaration = lambda: replace(old_declaration, version="1.0.1")
+            registry = PreparationRegistry([updated])
+            app.state.preparation_registry = registry
+            with Session(engine) as db, db.begin():
+                synchronize_catalog(db, registry)
+            game_after_update = (await client.get(game_path)).json()
+            assert game_after_update["plugin_compatibility_allows_launch"] is True
+            pending = game_after_update["stages"][0]
+            assert pending["state"] == "pending"
+            assert pending["compatibility_blocking"] is False
+            assert pending["values"] == body["values"]
+
+            # A major update blocks until the configuration is verified again.
+            updated.get_declaration = lambda: replace(old_declaration, version="2.0.0")
             registry = PreparationRegistry([updated])
             app.state.preparation_registry = registry
             with Session(engine) as db, db.begin():
                 synchronize_catalog(db, registry)
             response = await client.get(game_path)
             assert response.json()["state"] == "needs_attention"
+            assert response.json()["plugin_compatibility_allows_launch"] is False
             assert response.json()["stages"][0]["state"] == "pending"
+            assert response.json()["stages"][0]["compatibility_blocking"] is True
             response = await client.post(path + "/moderation/verify")
             assert response.json() == {"processed": 1, "after": None}
             assert (await client.get(game_path)).json()["state"] == "valid"

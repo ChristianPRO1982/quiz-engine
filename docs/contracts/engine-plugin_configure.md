@@ -101,6 +101,8 @@ Lors de la [reconstruction du registre](../MODELE_DONNEES.md#reconstruction-du-r
 
 Une mise à jour compatible ultérieure ne lève pas un blocage antérieur resté en attente. Un refus de configuration ou un échec de vérification applique les règles habituelles de correction. La vérification réussie de la configuration existante ou d’une correction proposée par le plugin lève le blocage de compatibilité. Le moteur applique ces règles à chaque étape et autorise le lancement du jeu lorsque toutes ses étapes satisfont les conditions requises.
 
+L’API de préparation expose `plugin_compatibility_allows_launch` pour distinguer un avertissement compatible d’un blocage. Cette indication couvre la disponibilité et la compatibilité des plugins ainsi que l’ordre de la restitution finale ; elle ne remplace pas les autres contrôles nécessaires au lancement d’une session.
+
 ## Correction après mise à jour d’un plugin
 
 Lorsqu’une configuration enregistrée devient incompatible avec une nouvelle version, le moteur peut demander au plugin une version corrigée automatiquement. Le moteur lui transmet un objet contenant la configuration sauvegardée dans `configuration` et la version du plugin à laquelle elle correspond dans `previous_version`. La conversion suit les règles du plugin. Le moteur vérifie la configuration proposée avec la nouvelle version avant de remplacer les données sauvegardées.

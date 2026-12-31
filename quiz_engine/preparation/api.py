@@ -277,6 +277,7 @@ def stage_data(stage: GameStage) -> dict:
         "position": stage.position,
         "values": stage.configuration["values"],
         "state": stage.verification_state,
+        "compatibility_blocking": stage.compatibility_blocking,
         "issues": stage.issues,
     }
 
@@ -292,6 +293,9 @@ def game_data(
         "owner_group_id": game.owner_group_id,
         "settings": {key: getattr(game, key) for key in GameSettings.model_fields},
         "state": service.game_readiness(game, catalog, registry),
+        "plugin_compatibility_allows_launch": (
+            service.game_plugin_compatibility_allows_launch(game, catalog, registry)
+        ),
         "stages": [
             {
                 **stage_data(stage),

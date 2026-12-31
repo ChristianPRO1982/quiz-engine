@@ -70,7 +70,7 @@ Après la découverte et le succès de tous les [contrôles obligatoires](contra
 3. Appliquer les [règles de compatibilité](contracts/engine-plugin_configure.md#compatibilité-après-un-changement-de-version). Les jeux, leurs étapes, leurs configurations et leurs références persistantes restent disponibles. Un plugin retiré est absent du registre technique et ses références permettent toujours de signaler les jeux bloqués.
 4. Valider la transaction puis autoriser la mise en service. Si une opération échoue, annuler toutes les modifications, préserver l’état antérieur et journaliser le refus de démarrage.
 
-La clé étrangère actuelle de `game_stage.plugin_id` cible `plugin_catalog`. La future migration doit faire porter ce lien sur une référence persistante avant de permettre la suppression de toutes les entrées techniques. Elle doit reprendre les références, les décisions de modération et les versions nécessaires à la comparaison. Le choix du nom et de la structure physique des relations reste au chantier d’implémentation.
+La clé étrangère `game_stage.plugin_id` cible `plugin_catalog`, qui conserve les références persistantes, les versions et les décisions de modération. La table distincte `plugin_installation` constitue le registre technique reconstruit au démarrage.
 
 ## Sessions, participations et résultats
 

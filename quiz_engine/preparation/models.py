@@ -285,6 +285,7 @@ class GameStage(PreparationBase):
     configuration_plugin_version: Mapped[str]
     verified_plugin_version: Mapped[str | None]
     verification_state: Mapped[str] = mapped_column(server_default="pending")
+    compatibility_blocking: Mapped[bool] = mapped_column(server_default=sa.true())
     issues: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, server_default="[]")
     game: Mapped[Game] = relationship(back_populates="stages")
 

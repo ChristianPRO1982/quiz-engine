@@ -23,7 +23,7 @@ class UpdatedPlugin:
         return PluginDeclaration(
             id="sample",
             name="Sample",
-            version="2",
+            version="2.0.0",
             family="presentation",
             configuration=ConfigurationDescription(
                 (ConfigurationField(id="text", label="Text", type="text"),)
@@ -46,7 +46,7 @@ class UpdatedPlugin:
 class SessionStub:
     def __init__(self):
         self.catalog = PluginCatalog(
-            plugin_id="sample", version="2", family="presentation", available=True
+            plugin_id="sample", version="2.0.0", family="presentation", available=True
         )
 
     def get(self, model, key):
@@ -77,5 +77,5 @@ def test_correction_accepted_only_after_validation():
     registry = PreparationRegistry([UpdatedPlugin("corrected")])
     save_stage(session, game, registry, "sample", {"old": "original"}, stage.id)
     assert stage.configuration == {"values": {"text": "corrected"}}
-    assert stage.configuration_plugin_version == "2"
+    assert stage.configuration_plugin_version == "2.0.0"
     assert stage.verification_state == "valid"
