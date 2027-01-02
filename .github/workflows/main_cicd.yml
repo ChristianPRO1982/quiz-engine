@@ -35,6 +35,9 @@ jobs:
       - name: Install dependencies (uv)
         run: uv sync --frozen --dev
 
+      - name: Compile translations
+        run: uv run pybabel compile -d quiz_engine/i18n/locales -D messages
+
       - name: Pytest
         env:
           PYTHONPATH: .
