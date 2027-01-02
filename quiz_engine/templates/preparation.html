@@ -2,7 +2,7 @@
 
 {% block title %}{{ _("Jeux") }} · {{ app_name }}{% endblock %}
 {% block head %}
-  <link rel="stylesheet" href="/static/css/apps/preparation.css?v=game-catalog">
+  <link rel="stylesheet" href="/static/css/apps/preparation.css?v=editor-i18n">
   <script type="application/json" id="translations">{{ messages | tojson }}</script>
 {% endblock %}
 {% block content %}
@@ -68,7 +68,19 @@
         <h2 id="game-title"></h2>
         <p id="game-proprietor" hidden>{{ _("Propriétaire") }} · <span></span></p>
         <p id="game-status"></p>
-        <p id="edit-lock" role="status"></p>
+        <p id="edit-lock" aria-live="off"></p>
+        <button type="button" id="reacquire-lock" hidden>{{ _("Reprendre la modification") }}</button>
+        <label id="autosave-setting"><input type="checkbox" id="autosave"> {{ _("Sauvegarde automatique des étapes") }}</label>
+        <div class="prep-editor">
+        <aside class="prep-stage-sidebar" aria-labelledby="stage-list-title">
+          <h3 id="stage-list-title">{{ _("Étapes") }}</h3>
+          <button type="button" id="show-overview" aria-controls="game-overview">{{ _("Vue d’ensemble") }}</button>
+          <ol id="stage-list"></ol>
+        </aside>
+        <div class="prep-editor-main">
+        <section id="game-overview" aria-labelledby="overview-title">
+        <h3 id="overview-title" tabindex="-1">{{ _("Vue d’ensemble") }}</h3>
+        <ol id="overview-stages" aria-label="{{ _('Étapes du jeu') }}"></ol>
         <details id="settings-panel">
           <summary>{{ _("Réglages du jeu") }}</summary>
           <form id="settings">
@@ -129,18 +141,15 @@
           </form>
           <button type="button" id="delete-game" hidden>{{ _("Supprimer le jeu") }}</button>
         </details>
-        <label id="autosave-setting"><input type="checkbox" id="autosave"> {{ _("Sauvegarde automatique des étapes") }}</label>
-        <div class="prep-editor">
-        <ol id="stage-list"></ol>
-        <div>
-
         <form id="add-stage" hidden>
           <label>{{ _("Plugin") }} <select name="plugin_id"></select></label>
           <button>{{ _("Configurer une étape") }}</button>
         </form>
         <p id="empty-catalog" hidden>{{ _("Aucun plugin validé n’est disponible.") }}</p>
+        </section>
         <form id="stage-form" hidden novalidate>
-          <ul id="field-errors" class="field-errors" hidden></ul>
+          <h3 id="stage-heading" tabindex="-1">{{ _("Éditer l’étape") }}</h3>
+          <ul id="field-errors" class="field-errors" aria-live="polite" hidden></ul>
           <div id="fields"></div>
           <button id="save-stage">{{ _("Sauvegarder l’étape") }}</button>
         </form>
@@ -150,4 +159,4 @@
     </section>
   </div>
 {% endblock %}
-{% block scripts %}<script type="module" src="/static/js/preparation.js?v=transfer-confirmation"></script>{% endblock %}
+{% block scripts %}<script type="module" src="/static/js/preparation.js?v=editor-i18n"></script>{% endblock %}

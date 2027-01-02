@@ -1,4 +1,4 @@
-import { bindLogout, setConnection } from "./site.js?v=floating-help-2";
+import { bindLogout, setConnection, siteTranslations } from "./site.js?v=editor-i18n";
 
 const status = document.getElementById("site-message");
 const accountAPI = "/api/preparation";
@@ -15,7 +15,7 @@ async function loadAccount() {
     }
   } catch {
     setConnection(false);
-    status.textContent = "Impossible de vérifier la connexion au compte.";
+    status.textContent = siteTranslations.account_error;
   }
 }
 
@@ -27,10 +27,10 @@ bindLogout(async () => {
     });
     if (!response.ok) throw new Error();
     setConnection(false);
-    status.textContent = "Tu es déconnecté.";
+    status.textContent = siteTranslations.logged_out;
     document.getElementById("menu-open").focus();
   } catch {
-    status.textContent = "La déconnexion a échoué. Réessaie.";
+    status.textContent = siteTranslations.logout_error;
   }
 });
 

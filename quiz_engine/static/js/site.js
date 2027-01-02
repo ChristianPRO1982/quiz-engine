@@ -164,7 +164,9 @@ document.getElementById("message-close").addEventListener("click", () => message
 document.getElementById("message-cancel").addEventListener("click", () => message.close());
 document.getElementById("message-confirm").addEventListener("click", () => message.close("confirm"));
 
-export function confirmAction(text, title = "Confirmation", confirm = "Confirmer") {
+export const siteTranslations = JSON.parse(document.getElementById("site-translations").textContent);
+
+export function confirmAction(text, title = siteTranslations.confirmation, confirm = siteTranslations.confirm) {
   return acknowledge(title, text, confirm);
 }
 
@@ -176,7 +178,7 @@ export function bindLogout(logout) {
   for (const control of document.querySelectorAll("[data-logout]")) {
     control.addEventListener("click", async (event) => {
       event.preventDefault();
-      if (await confirmAction("Veux-tu vraiment te déconnecter ?", "Déconnexion", "Se déconnecter")) {
+      if (await confirmAction(siteTranslations.logout_question, siteTranslations.logout_title, siteTranslations.logout_action)) {
         await logout();
       }
     });

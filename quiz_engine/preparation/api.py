@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 
 from quiz_engine.contracts.preparation import StageConfiguration
 from quiz_engine.preparation import accounts, service
+from quiz_engine.preparation.i18n import plugin_text, request_locale
 from quiz_engine.preparation.models import (
     Account,
     AccountCredentials,
@@ -270,7 +271,7 @@ def me(actor: Actor, db: Database) -> dict:
     return {"name": accounts.display_name(actor), "moderator": is_moderator(db, actor)}
 
 
-def stage_data(stage: GameStage) -> dict:
+def stage_data(stage: GameStage, registry: PreparationRegistry, locale: str) -> dict:
     return {
         "id": stage.id,
         "plugin_id": stage.plugin_id,
@@ -278,12 +279,23 @@ def stage_data(stage: GameStage) -> dict:
         "values": stage.configuration["values"],
         "state": stage.verification_state,
         "compatibility_blocking": stage.compatibility_blocking,
-        "issues": stage.issues,
+        "issues": [
+            {
+                **issue,
+                "message": plugin_text(
+                    registry, stage.plugin_id, locale, issue["message"]
+                ),
+            }
+            for issue in stage.issues
+        ],
     }
 
 
 def game_data(
-    game: Game, catalog: dict[str, PluginCatalog], registry: PreparationRegistry
+    game: Game,
+    catalog: dict[str, PluginCatalog],
+    registry: PreparationRegistry,
+    locale: str,
 ) -> dict:
     return {
         "id": game.id,
@@ -298,8 +310,18 @@ def game_data(
         ),
         "stages": [
             {
-                **stage_data(stage),
-                "plugin_name": registry.declarations[stage.plugin_id].name
+                **stage_data(stage, registry, locale),
+                "plugin_ready": bool(
+                    catalog.get(stage.plugin_id)
+                    and catalog[stage.plugin_id].available
+                    and catalog[stage.plugin_id].validated
+                ),
+                "plugin_name": plugin_text(
+                    registry,
+                    stage.plugin_id,
+                    locale,
+                    registry.declarations[stage.plugin_id].name,
+                )
                 if stage.plugin_id in registry.declarations
                 else stage.plugin_id,
             }
@@ -367,7 +389,12 @@ def favorite_game(game_id: UUID, enabled: bool, actor: Actor, db: Database) -> R
 def games(request: Request, actor: Actor, db: Database) -> list[dict]:
     catalog = plugin_catalog(db)
     return [
-        game_data(game, catalog, request.app.state.preparation_registry)
+        game_data(
+            game,
+            catalog,
+            request.app.state.preparation_registry,
+            request_locale(request),
+        )
         for game in service.list_games(db, actor.account_id)
     ]
 
@@ -381,7 +408,9 @@ def new_game(data: GameCreation, request: Request, actor: Actor, db: Database) -
         owner_group_id=data.owner_group_id,
         is_public=data.is_public,
     )
-    payload = game_data(game, {}, request.app.state.preparation_registry)
+    payload = game_data(
+        game, {}, request.app.state.preparation_registry, request_locale(request)
+    )
     db.commit()
     return payload
 
@@ -404,7 +433,12 @@ def read_game(
             )
         )
     return {
-        **game_data(game, plugin_catalog(db), request.app.state.preparation_registry),
+        **game_data(
+            game,
+            plugin_catalog(db),
+            request.app.state.preparation_registry,
+            request_locale(request),
+        ),
         "owner": permissions.administer,
         "owner_name": owner_name,
         "can_edit": permissions.write,
@@ -420,6 +454,14 @@ def plugins(request: Request, actor: Actor, db: Database) -> list[dict]:
     return [
         {
             **entry.to_transport_dict(),
+            "name": plugin_text(
+                registry, entry.id, request_locale(request), entry.name
+            ),
+            **{
+                key: plugin_text(registry, entry.id, request_locale(request), value)
+                for key in ("short_description", "description")
+                if (value := getattr(entry, key)) is not None
+            },
             "available": row.available,
             "validated": row.validated,
         }
@@ -481,8 +523,20 @@ def describe(
     )
     fields = description.to_transport_dict()["fields"]
     for field in fields:
+        for key in ("label", "placeholder"):
+            if key in field:
+                field[key] = plugin_text(
+                    registry, data.plugin_id, request_locale(request), field[key]
+                )
         if source := field.pop("choice_source", None):
             field["choices"] = list(registry.choice_sources[source])
+        elif field.get("type") == "select" and "choices" in field:
+            field["choice_labels"] = {
+                value: plugin_text(
+                    registry, data.plugin_id, request_locale(request), value
+                )
+                for value in field["choices"]
+            }
     return {
         "fields": fields,
         "values": values,
@@ -528,7 +582,9 @@ def save_stage(
         default_duration_seconds=request.app.state.timer_default_seconds,
     )
     verify_pending(db, game, request, skip=stage.id)
-    payload = stage_data(stage)
+    payload = stage_data(
+        stage, request.app.state.preparation_registry, request_locale(request)
+    )
     db.commit()
     return payload
 
@@ -576,7 +632,12 @@ def update_game(
     for key, value in data.model_dump().items():
         setattr(game, key, value.strip() if key == "title" else value)
     verify_pending(db, game, request)
-    result = game_data(game, plugin_catalog(db), request.app.state.preparation_registry)
+    result = game_data(
+        game,
+        plugin_catalog(db),
+        request.app.state.preparation_registry,
+        request_locale(request),
+    )
     db.commit()
     return result
 

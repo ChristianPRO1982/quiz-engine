@@ -379,3 +379,468 @@ msgstr "Use my current password"
 
 msgid "La suppression efface définitivement ton compte, tes jeux, leurs sessions et les données associées."
 msgstr "Deletion permanently removes your account, your games, their sessions and associated data."
+
+msgid "Pseudo ou e-mail"
+msgstr "Username or email"
+
+msgid "Continuer"
+msgstr "Continue"
+
+msgid "Mot de passe"
+msgstr "Password"
+
+msgid "Nouveau mot de passe"
+msgstr "New password"
+
+msgid "Se connecter"
+msgstr "Sign in"
+
+msgid "Changer d’identifiant"
+msgstr "Change username"
+
+msgid "Mot de passe oublié"
+msgstr "Forgot password"
+
+msgid "Retrouver ma question"
+msgstr "Find my question"
+
+msgid "Demander de l’aide"
+msgstr "Request help"
+
+msgid "Réponse"
+msgstr "Answer"
+
+msgid "Changer le mot de passe"
+msgstr "Change password"
+
+msgid "Créer un compte"
+msgstr "Create an account"
+
+msgid "Pseudo"
+msgstr "Username"
+
+msgid "Prénom"
+msgstr "First name"
+
+msgid "Nom"
+msgstr "Last name"
+
+msgid "E-mail (facultatif)"
+msgstr "Email (optional)"
+
+msgid "Question secrète"
+msgstr "Security question"
+
+msgid "Quel est le nom du sport ou de l’activité que tu préfères ?"
+msgstr "What is your favourite sport or activity?"
+
+msgid "Dans quelle ville es-tu né ?"
+msgstr "Which city were you born in?"
+
+msgid "Quel est le prénom de ton ami d’enfance ?"
+msgstr "What is your childhood friend's first name?"
+
+msgid "Quel était le nom de ton école primaire ?"
+msgstr "What was the name of your primary school?"
+
+msgid "Quel est le titre de ton livre préféré ?"
+msgstr "What is the title of your favourite book?"
+
+msgid "Réponse secrète"
+msgstr "Security answer"
+
+msgid "Créer le compte"
+msgstr "Create account"
+
+msgid "Mon profil"
+msgstr "My profile"
+
+msgid "E-mail"
+msgstr "Email"
+
+msgid "Nom affiché"
+msgstr "Display name"
+
+msgid "Prénom et nom"
+msgstr "First and last name"
+
+msgid "Nom et prénom"
+msgstr "Last and first name"
+
+msgid "Enregistrer le profil"
+msgstr "Save profile"
+
+msgid "Nouvelle question secrète"
+msgstr "New security question"
+
+msgid "Confirmer la réponse"
+msgstr "Confirm answer"
+
+msgid "Modifier la question"
+msgstr "Change question"
+
+msgid "Supprimer mon compte"
+msgstr "Delete my account"
+
+msgid "Mes groupes"
+msgstr "My groups"
+
+msgid "Créer le groupe"
+msgstr "Create group"
+
+msgid "Action"
+msgstr "Action"
+
+msgid "Ajouter"
+msgstr "Add"
+
+msgid "Retirer"
+msgstr "Remove"
+
+msgid "Appliquer"
+msgstr "Apply"
+
+msgid "Créer un jeu"
+msgstr "Create a game"
+
+msgid "Titre"
+msgstr "Title"
+
+msgid "Créer"
+msgstr "Create"
+
+msgid "Retour aux jeux"
+msgstr "Back to games"
+
+msgid "Sauvegarde automatique des étapes"
+msgstr "Automatically save stages"
+
+msgid "Étapes"
+msgstr "Stages"
+
+msgid "Vue d’ensemble"
+msgstr "Overview"
+
+msgid "Étapes du jeu"
+msgstr "Game stages"
+
+msgid "Réglages du jeu"
+msgstr "Game settings"
+
+msgid "Description"
+msgstr "Description"
+
+msgid "Libellé de la session"
+msgstr "Session label"
+
+msgid "Autoriser la conservation"
+msgstr "Allow retention"
+
+msgid "Autoriser l’envoi des résultats par e-mail"
+msgstr "Allow results to be sent by email"
+
+msgid "Enregistrer les réglages"
+msgstr "Save settings"
+
+msgid "Droits et propriété"
+msgstr "Permissions and ownership"
+
+msgid "Droit"
+msgstr "Permission"
+
+msgid "Appliquer le droit du groupe"
+msgstr "Apply group permission"
+
+msgid "Plugin"
+msgstr "Plugin"
+
+msgid "Configurer une étape"
+msgstr "Configure a stage"
+
+msgid "Aucun plugin validé n’est disponible."
+msgstr "No validated plugin is available."
+
+msgid "Éditer l’étape"
+msgstr "Edit stage"
+
+msgid "Sauvegarder l’étape"
+msgstr "Save stage"
+
+msgid "Responsable du service :"
+msgstr "Service controller:"
+
+msgid "Préférences de thème, d’enregistrement automatique et de tri conservées dans le stockage local du navigateur jusqu’à leur effacement."
+msgstr "Theme, autosave and sorting preferences stored locally in the browser until deleted."
+
+msgid "En installation autonome, la suppression de ton compte supprime aussi les jeux dont tu es propriétaire et leurs données associées. Un compte bloqué est supprimé automatiquement après le délai indiqué ci-dessous."
+msgstr "In standalone installations, deleting your account also deletes games you own and their associated data. A blocked account is automatically deleted after the period below."
+
+msgid "jours"
+msgstr "days"
+
+msgid "Un champ libre demandé par un organisateur peut contenir des informations personnelles. Avant d’y répondre, vérifie les informations demandées et à qui elles seront communiquées."
+msgstr "A free-text field requested by an organiser may contain personal information. Before responding, check what is requested and who will receive it."
+
+msgid "Tes droits et contact"
+msgstr "Your rights and contact"
+
+msgid "Tu peux demander l’accès à tes données, leur rectification ou leur effacement et exercer les autres droits applicables à ton traitement. Tu peux aussi déposer une réclamation auprès de la CNIL."
+msgstr "You can request access to, correction or deletion of your data and exercise other applicable rights. You can also lodge a complaint with the CNIL."
+
+msgid "Pour toute demande concernant tes données, contacte :"
+msgstr "For requests about your data, contact:"
+
+msgid "Rejoindre une session"
+msgstr "Join a session"
+
+msgid "Participe avec le code transmis par l’animateur. La participation est possible sans compte."
+msgstr "Join with the code provided by the host. You can participate without an account."
+
+msgid "Animer une session"
+msgstr "Host a session"
+
+msgid "La préparation se fait dans Jeux. Le lancement d’une session nécessite un compte connecté."
+msgstr "Prepare your game in Games. Starting a session requires an account."
+
+msgid "Voir les jeux"
+msgstr "View games"
+
+msgid "Les sessions en direct ne sont pas encore disponibles."
+msgstr "Live sessions are not available yet."
+
+msgid "Abandonner les modifications de cette étape ?"
+msgstr "Discard changes to this stage?"
+
+msgid "Aucune étape"
+msgstr "No stages"
+
+msgid "Ce compte est bloqué. Demande de l’aide dans la rubrique Mot de passe oublié."
+msgstr "This account is locked. Request help under Forgot password."
+
+msgid "Cet élément est indisponible."
+msgstr "This item is unavailable."
+
+msgid "Cette action est indisponible ou le verrou a expiré."
+msgstr "This action is unavailable or the lock has expired."
+
+msgid "Compte bloqué"
+msgstr "Account locked"
+
+msgid "Compte créé. Tu peux te connecter."
+msgstr "Account created. You can sign in."
+
+msgid "Connecte-toi pour continuer."
+msgstr "Sign in to continue."
+
+msgid "Connexion refusée. Vérifie ton identifiant et ton mot de passe."
+msgstr "Sign-in failed. Check your username and password."
+
+msgid "Créer un mot de passe provisoire"
+msgstr "Create a temporary password"
+
+msgid "Descendre"
+msgstr "Move down"
+
+msgid "Droit du groupe mis à jour."
+msgstr "Group permission updated."
+
+msgid "Droits mis à jour."
+msgstr "Permissions updated."
+
+msgid "Durée du chronomètre en secondes"
+msgstr "Timer duration in seconds"
+
+msgid "Débloquer"
+msgstr "Unlock"
+
+msgid "Délai tampon en secondes"
+msgstr "Buffer time in seconds"
+
+msgid "Dévalider"
+msgstr "Invalidate"
+
+msgid "Groupe créé."
+msgstr "Group created."
+
+msgid "Indique le nouveau mot de passe à utiliser."
+msgstr "Enter the new password to use."
+
+msgid "La base de préparation est indisponible."
+msgstr "The preparation database is unavailable."
+
+msgid "La demande a été transmise si ce compte est disponible."
+msgstr "The request has been sent if this account is available."
+
+msgid "La restitution finale doit être la dernière étape."
+msgstr "Final results must be the last stage."
+
+msgid "La récupération par question secrète est indisponible. Tu peux demander de l’aide."
+msgstr "Security question recovery is unavailable. You can request help."
+
+msgid "La réponse est incorrecte ou le compte est indisponible."
+msgstr "The answer is incorrect or the account is unavailable."
+
+msgid "Le plugin n’a pas pu décrire cette configuration."
+msgstr "The plugin could not describe this configuration."
+
+msgid "L’action a échoué."
+msgstr "The action failed."
+
+msgid "Membres du groupe mis à jour."
+msgstr "Group members updated."
+
+msgid "Modifications non sauvegardées."
+msgstr "Unsaved changes."
+
+msgid "Modifier"
+msgstr "Edit"
+
+msgid "Monter"
+msgstr "Move up"
+
+msgid "Mot de passe modifié. Tu peux te connecter."
+msgstr "Password changed. You can sign in."
+
+msgid "Profil enregistré."
+msgstr "Profile saved."
+
+msgid "Question secrète modifiée."
+msgstr "Security question changed."
+
+msgid "Quitter cette étape sans sauvegarder les modifications ?"
+msgstr "Leave this stage without saving changes?"
+
+msgid "Réglages enregistrés."
+msgstr "Settings saved."
+
+msgid "Rôle attribué."
+msgstr "Role granted."
+
+msgid "Sauvegarde l’étape en cours avant de transférer ce jeu."
+msgstr "Save the current stage before transferring this game."
+
+msgid "Supprimer"
+msgstr "Delete"
+
+msgid "Supprimer cette étape ?"
+msgstr "Delete this stage?"
+
+msgid "Supprimer définitivement ton compte et tous les jeux qui t’appartiennent ?"
+msgstr "Permanently delete your account and all games you own?"
+
+msgid "Temps écoulé depuis le blocage"
+msgstr "Time elapsed since the account was locked"
+
+msgid "Un mot de passe provisoire est attendu. Décoche cette option pour utiliser ton mot de passe actuel."
+msgstr "A temporary password is expected. Uncheck this option to use your current password."
+
+msgid "Valider"
+msgstr "Validate"
+
+msgid "Voir l’e-mail"
+msgstr "View email"
+
+msgid "Vérifie les informations du formulaire."
+msgstr "Check the form information."
+
+msgid "Étape sauvegardée."
+msgstr "Stage saved."
+
+msgid "Étape sauvegardée. Consulte les erreurs de l’étape."
+msgstr "Stage saved. Review its errors."
+
+msgid "⚠️ À corriger"
+msgstr "⚠️ Needs correction"
+
+msgid "⚠️ À vérifier"
+msgstr "⚠️ Needs review"
+
+msgid "✔️ Vérifié"
+msgstr "✔️ Verified"
+
+msgid "❌ Plugin indisponible ou dévalidé"
+msgstr "❌ Plugin unavailable or invalidated"
+
+msgid "Ce jeu est verrouillé. Réessaie dans {seconds} s."
+msgstr "This game is locked. Try again in {seconds} s."
+
+msgid "Verrou d’édition : {seconds} s avant expiration si tu restes inactif."
+msgstr "Editing lock: {seconds} s until expiry if inactive."
+
+msgid "Un mot de passe provisoire est attendu. Utilise le lien pour saisir ton mot de passe actuel."
+msgstr "A temporary password is expected. Use the link to enter your current password."
+
+msgid "Confirmer cette question secrète ?"
+msgstr "Confirm this security question?"
+
+msgid "{reason} · échéance {date} · {days} j"
+msgstr "{reason} · deadline {date} · {days} days"
+
+msgid "Adresse e-mail"
+msgstr "Email address"
+
+msgid "Mot de passe provisoire"
+msgstr "Temporary password"
+
+msgid "Confirmer l’action pour {name} ?"
+msgstr "Confirm this action for {name}?"
+
+msgid "Attribuer le rôle de modérateur à {name} ?"
+msgstr "Grant moderator role to {name}?"
+
+msgid "Étapes vérifiées : {count}. Un autre lot est disponible."
+msgstr "Stages checked: {count}. Another batch is available."
+
+msgid "Étapes vérifiées : {count}. Fin de la vérification."
+msgstr "Stages checked: {count}. Verification complete."
+
+msgid "Enter a value."
+msgstr "Enter a value."
+
+msgid "Check the field value."
+msgstr "Check the field value."
+
+msgid "Plugin verification failed."
+msgstr "Plugin verification failed."
+
+msgid "Activer le chronomètre"
+msgstr "Enable timer"
+
+msgid "verrouillé"
+msgstr "locked"
+
+msgid "Reprendre la modification"
+msgstr "Resume editing"
+
+msgid "Le verrou a expiré. Reprends la modification pour sauvegarder."
+msgstr "The editing lock has expired. Resume editing to save."
+
+msgid "Modification reprise. Vérifie les changements avant de sauvegarder."
+msgstr "Editing resumed. Check your changes before saving."
+
+msgid "Unknown field: {field}."
+msgstr "Unknown field: {field}."
+
+msgid "Confirmation"
+msgstr "Confirmation"
+
+msgid "Veux-tu vraiment te déconnecter ?"
+msgstr "Are you sure you want to sign out?"
+
+msgid "Se déconnecter"
+msgstr "Sign out"
+
+msgid "Impossible de vérifier la connexion au compte."
+msgstr "Unable to check your sign-in status."
+
+msgid "Tu es déconnecté."
+msgstr "You are signed out."
+
+msgid "La déconnexion a échoué. Réessaie."
+msgstr "Sign-out failed. Try again."
+
+msgid "Échecs de connexion"
+msgstr "Failed sign-in attempts"
+
+msgid "Échecs de récupération"
+msgstr "Failed recovery attempts"

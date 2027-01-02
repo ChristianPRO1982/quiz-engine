@@ -99,6 +99,12 @@ def create_app() -> FastAPI:
     app = FastAPI(title="Quiz Engine", lifespan=_lifespan)
     config = ConfigParser(interpolation=None)
     config.read("config.ini", encoding="utf-8")
+    app.state.privacy_contact_email = config.get(
+        "privacy", "contact_email", fallback=""
+    ).strip()
+    app.state.privacy_controller_name = config.get(
+        "privacy", "controller_name", fallback=""
+    ).strip()
     app.state.blocked_retention_days = config.getint(
         "accounts", "blocked_retention_days", fallback=62
     )
@@ -272,7 +278,14 @@ def create_app() -> FastAPI:
     @app.get("/privacy", response_class=HTMLResponse)
     async def privacy(request: Request) -> HTMLResponse:
         return templates.TemplateResponse(
-            request, "privacy.html", page_context(request, "privacy")
+            request,
+            "privacy.html",
+            {
+                **page_context(request, "privacy"),
+                "privacy_contact_email": app.state.privacy_contact_email,
+                "privacy_controller_name": app.state.privacy_controller_name,
+                "blocked_retention_days": app.state.blocked_retention_days,
+            },
         )
 
     @app.get("/health")

@@ -1,6 +1,23 @@
 """Translatable messages rendered by the preparation client."""
 
 PREPARATION_MESSAGES = (
+    "Échecs de connexion",
+    "Échecs de récupération",
+    "Le verrou a expiré. Reprends la modification pour sauvegarder.",
+    "Modification reprise. Vérifie les changements avant de sauvegarder.",
+    "Activer le chronomètre",
+    "Ce jeu est verrouillé. Réessaie dans {seconds} s.",
+    "Verrou d’édition : {seconds} s avant expiration si tu restes inactif.",
+    "Un mot de passe provisoire est attendu. "
+    "Utilise le lien pour saisir ton mot de passe actuel.",
+    "Confirmer cette question secrète ?",
+    "{reason} · échéance {date} · {days} j",
+    "Adresse e-mail",
+    "Mot de passe provisoire",
+    "Confirmer l’action pour {name} ?",
+    "Attribuer le rôle de modérateur à {name} ?",
+    "Étapes vérifiées : {count}. Un autre lot est disponible.",
+    "Étapes vérifiées : {count}. Fin de la vérification.",
     "Droits de partage supprimés définitivement à l’acceptation :",
     "Demander le transfert",
     "Groupe",

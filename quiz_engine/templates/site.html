@@ -8,6 +8,14 @@
   <title>{% block title %}{{ app_name }}{% endblock %}</title>
   <link id="theme" rel="stylesheet" href="/static/css/charter/{{ default_theme | urlencode }}.css">
   <link rel="stylesheet" href="/static/css/apps/home.css?v=moderation-home">
+  <script type="application/json" id="site-translations">{{ {
+    "confirmation": _("Confirmation"), "confirm": _("Confirmer"),
+    "logout_question": _("Veux-tu vraiment te déconnecter ?"),
+    "logout_title": _("Déconnexion"), "logout_action": _("Se déconnecter"),
+    "account_error": _("Impossible de vérifier la connexion au compte."),
+    "logged_out": _("Tu es déconnecté."),
+    "logout_error": _("La déconnexion a échoué. Réessaie.")
+  } | tojson }}</script>
   {% block head %}{% endblock %}
 </head>
 <body id="site-top">
@@ -102,6 +110,6 @@
       <button type="button" id="message-confirm" class="site-action">{{ _('Confirmer') }}</button>
     </div>
   </dialog>
-  {% block scripts %}<script type="module" src="/static/js/home.js?v=floating-help-2"></script>{% endblock %}
+  {% block scripts %}<script type="module" src="/static/js/home.js?v=editor-i18n"></script>{% endblock %}
 </body>
 </html>

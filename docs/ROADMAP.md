@@ -87,11 +87,11 @@ Le prochain parcours de référence va de la configuration de la slide à la cl�
 - [x] Enregistrer, recharger, réordonner et supprimer des étapes dans le service, avec contrôle des droits et du verrou.
 - [x] Calculer dans le service un état de jeu à partir de la disponibilité des plugins et de la vérification des étapes.
 - [x] Construire les réglages du jeu, dont la visibilité du score, le mode de note, le libellé de session et les permissions de conservation et d’envoi. Signaler une restitution finale placée avant une autre étape.
-- [ ] Finaliser la vue d’ensemble du jeu selon la charte.
+- [x] Finaliser la vue d’ensemble du jeu selon la charte.
 - [x] Mettre en place le catalogue paginé avec recherche, tri mémorisé et filtres Tous, Favoris et groupes.
 - [x] Vérifier dans le navigateur la lecture seule par un invité, le passage en jeu privé, la validation éditoriale, la modification des partages et la suppression du jeu.
 - [x] Vérifier la demande de transfert sans échéance, l’avertissement sur les droits supprimés définitivement et leur suppression uniquement à l’acceptation. Vérifier la conservation des droits en attente et après annulation.
-- [ ] Finaliser l’éditeur selon la charte : navigation, affichage des états et erreurs, champs canoniques et conditionnels, verrou configurable et indication de son expiration.
+- [x] Finaliser l’éditeur selon la charte : navigation, affichage des états et erreurs, champs canoniques et conditionnels, verrou configurable et indication de son expiration.
 - [x] Ajouter le choix entre sauvegarde automatique et explicite, conserver cette préférence dans le navigateur et protéger les modifications non sauvegardées.
 - [x] Vérifier dans le navigateur le parcours en mode autonome : se connecter avec un compte local, créer un jeu, configurer une étape avec une doublure de plugin réservée aux tests, sauvegarder le jeu puis le rouvrir et retrouver la configuration enregistrée.
 
@@ -139,11 +139,11 @@ Le prochain parcours de référence va de la configuration de la slide à la cl�
 - [x] Partager la navigation et les dialogues de l’accueil avec Jeux et Sessions, et proposer les trois maquettes de session. Les écrans d’animation et de joueur utilisent un cadre allégé.
 - [x] Aligner la navigation commune sur LSS avec les préférences de thème et de langue, les liens de confidentialité, le pied du menu et les actions flottantes.
 - [x] Dédier des pages au compte et aux groupes, et regrouper les commandes et les indicateurs de modération sur l’accueil des modérateurs.
-- [ ] Valider le contenu de la page de confidentialité avant publication.
+- [ ] Valider le contenu de la page de confidentialité avant publication : renseigner le responsable et son contact, puis préciser les bases légales, les durées et les destinataires propres à l’installation.
 - [x] Appliquer les variables des thèmes à la présentation de la préparation et ajouter la recherche dans la liste des jeux.
 - [x] Compiler les catalogues `.po` du moteur lors de la construction de l’image Docker.
-- [ ] Rendre traduisibles tous les textes des interfaces de préparation, y compris les messages, erreurs et textes fournis par les plugins, et compiler leurs catalogues pour l’exécution.
-- [ ] Finaliser les composants et templates selon la [charte graphique](CHARTE_GRAPHIQUE.md), puis vérifier les parcours, l’accessibilité et la reconnexion dans le navigateur.
+- [x] Rendre traduisibles les textes des interfaces de préparation, y compris les messages, erreurs et textes fournis par les plugins, et compiler leurs catalogues pour l’exécution.
+- [x] Finaliser les composants et templates selon la [charte graphique](CHARTE_GRAPHIQUE.md), puis vérifier les parcours, les libellés accessibles, le clavier et la reprise de l’édition dans le navigateur.
 
 **Vérifications et maintenance**
 
@@ -157,7 +157,7 @@ Au fil des modifications de l’API et de l’éditeur, séparer les responsabil
 - [x] Un jeu et ses étapes configurées peuvent être enregistrés puis retrouvés.
 - [x] Le moteur utilise les capacités déclarées par les plugins sans intégrer de règles propres à une activité.
 - [x] Les migrations de la préparation fonctionnent sur PostgreSQL avec le schéma configuré et permettent de faire évoluer une base existante.
-- [ ] Les textes d’interface de la préparation sont traduisibles et les catalogues `.po` sont compilés pour l’exécution.
+- [x] Les textes d’interface de la préparation sont traduisibles et les catalogues `.po` sont compilés pour l’exécution.
 - [x] Les [contrôles au démarrage](contracts/engine-plugin_identify.md#contrôles-au-démarrage) s’exécutent une fois par conteneur et produisent un bilan. Une identification hors délai ou tout autre échec obligatoire empêche la mise en service. Vérifier ces cas avec des doublures.
 - [x] Le registre est reconstruit en une transaction qui applique les [règles de compatibilité](contracts/engine-plugin_configure.md#compatibilité-après-un-changement-de-version). Un échec laisse les données précédentes intactes et empêche la mise en service.
 

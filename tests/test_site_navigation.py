@@ -75,6 +75,12 @@ def test_navigation_order_and_preferences():
                 'lang="en"'
                 in (await client.get("/", headers={"Accept-Language": "en"})).text
             )
+            english = (
+                await client.get("/preparation", headers={"Accept-Language": "en-US"})
+            ).text
+            assert "Back to games" in english
+            assert "Resume editing" in english
+            assert "Sign out" in english
 
             response = await client.post("/language?locale=fr", follow_redirects=False)
             assert response.status_code == 303
@@ -87,5 +93,27 @@ def test_navigation_order_and_preferences():
                 ).text
             )
             assert (await client.post("/language?locale=unknown")).status_code == 400
+
+    asyncio.run(verify())
+
+
+def test_privacy_displays_configured_controller_and_contact(tmp_path, monkeypatch):
+    (tmp_path / "config.ini").write_text(
+        "[privacy]\ncontroller_name = Association test\n"
+        "contact_email = contact@example.org\n"
+        "[accounts]\nblocked_retention_days = 17\n",
+        encoding="utf-8",
+    )
+    monkeypatch.chdir(tmp_path)
+
+    async def verify():
+        async with AsyncClient(
+            transport=ASGITransport(app=create_app()), base_url="http://testserver"
+        ) as client:
+            page = (await client.get("/privacy")).text
+            assert "Association test" in page
+            assert 'href="mailto:contact@example.org"' in page
+            assert "17 jours" in page
+            assert "qe-catalog-sort" in page
 
     asyncio.run(verify())

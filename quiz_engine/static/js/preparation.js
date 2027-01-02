@@ -1,7 +1,8 @@
-import { bindLogout, confirmAction, setConnection, showMessage } from "./site.js?v=floating-help-2";
+import { bindLogout, confirmAction, setConnection, showMessage } from "./site.js?v=editor-i18n";
 
 const translations = JSON.parse(document.getElementById("translations").textContent);
 const tr = (message) => translations[message] || message;
+const formatMessage = (message, values) => tr(message).replace(/\{(\w+)\}/g, (_, key) => String(values[key] ?? ""));
 const byId = (id) => document.getElementById(id);
 const show = (id, visible) => {
   const section = byId(id);
@@ -35,7 +36,7 @@ async function api(path, method = "GET", data) {
   if (!response.ok) {
     const detail = result.detail;
     if (detail?.code === "locked") {
-      const error = new Error(`Ce jeu est verrouillé. Réessaie dans ${detail.remaining} s.`);
+      const error = new Error(formatMessage("Ce jeu est verrouillé. Réessaie dans {seconds} s.", {seconds: detail.remaining}));
       error.status = 409;
       throw error;
     }
@@ -120,13 +121,23 @@ let acquiring = false;
 function expectLock(seconds) {
   lockUntil = Date.now() + seconds * 1000;
   lastRenew = Date.now();
+  show("reacquire-lock", false);
   reportLock();
 }
 
 function reportLock() {
   const remaining = Math.max(0, Math.ceil((lockUntil - Date.now()) / 1000));
+  if (!remaining && lockUntil && writeAccess) {
+    writeAccess = false;
+    lockUntil = 0;
+    for (const control of byId("fields").querySelectorAll("input, select, textarea")) control.disabled = true;
+    for (const control of byId("settings").elements) control.disabled = true;
+    byId("save-stage").disabled = true;
+    show("reacquire-lock", Boolean(game?.can_edit));
+    notify(tr("Le verrou a expiré. Reprends la modification pour sauvegarder."));
+  }
   byId("edit-lock").textContent = remaining && writeAccess
-    ? `Verrou d’édition : ${remaining} s avant expiration si tu restes inactif.`
+    ? formatMessage("Verrou d’édition : {seconds} s avant expiration si tu restes inactif.", {seconds: remaining})
     : "";
 }
 if (hasLibrary) setInterval(reportLock, 1000);
@@ -339,7 +350,7 @@ byId("identify")?.addEventListener("click", handle(async () => {
   show("password-step", true);
   show("identify", false);
   login.elements.password.focus();
-  if (state.temporary) notify(tr("Un mot de passe provisoire est attendu. Décoche cette option pour utiliser ton mot de passe actuel."));
+  if (state.temporary) notify(tr("Un mot de passe provisoire est attendu. Utilise le lien pour saisir ton mot de passe actuel."));
 }));
 byId("change-identifier")?.addEventListener("click", resetLogin);
 byId("use-current-password")?.addEventListener("click", () => showPasswordMode(false));
@@ -358,7 +369,7 @@ submit("login", async (values) => {
 });
 submit("registration", async (values) => {
   const question = byId("registration").elements.question_id;
-  if (!await confirmAction(`Confirmer cette question secrète ?\n${question.selectedOptions[0].textContent}`)) return;
+  if (!await confirmAction(`${tr("Confirmer cette question secrète ?")}\n${question.selectedOptions[0].textContent}`)) return;
   await api("/accounts", "POST", {
     ...values, question_id: Number(values.question_id),
     confirmed_question_id: Number(values.question_id),
@@ -409,6 +420,7 @@ async function openGame(id) {
   game = await api(`/games/${id}`);
   writeAccess = false;
   lockUntil = 0;
+  show("reacquire-lock", false);
   if (game.can_edit) {
     try {
       const lock = await api(gamePath() + "/lock", "POST");
@@ -417,15 +429,33 @@ async function openGame(id) {
     } catch (error) {
       if (![403, 409].includes(error.status)) throw error;
       notify(error.message);
+      show("reacquire-lock", true);
     }
   }
   show("library", false);
   show("connected", true);
   show("editor", true);
   show("stage-form", false);
+  show("game-overview", true);
   draft = false;
   await renderGame();
 }
+
+byId("reacquire-lock")?.addEventListener("click", handle(async () => {
+  if (!game || !game.can_edit || acquiring) return;
+  acquiring = true;
+  try {
+    const lock = await api(gamePath() + "/lock", "POST");
+    writeAccess = true;
+    expectLock(lock.remaining);
+    for (const control of byId("fields").querySelectorAll("input, select, textarea")) control.disabled = false;
+    byId("save-stage").disabled = false;
+    await renderGame();
+    notify(tr("Modification reprise. Vérifie les changements avant de sauvegarder."));
+  } finally {
+    acquiring = false;
+  }
+}));
 
 async function renderGame() {
   game = await api(gamePath());
@@ -433,9 +463,11 @@ async function renderGame() {
   byId("game-proprietor").querySelector("span").textContent = game.owner_name ?? "";
   show("game-proprietor", Boolean(game.owner_name));
   writeAccess = writeAccess && game.can_edit;
-  show("settings-panel", writeAccess);
+  show("settings-panel", true);
+  for (const control of byId("settings").elements) control.disabled = !writeAccess;
   show("autosave-setting", writeAccess);
   show("save-stage", writeAccess);
+  byId("save-stage").disabled = !writeAccess;
   byId("game-access").textContent = [
     game.is_public ? tr("Public") : tr("Privé"),
     game.editorially_validated ? tr("Jeu validé") : tr("Jeu non validé"),
@@ -467,12 +499,14 @@ async function renderGame() {
   show("add-stage", writeAccess && catalogue.length > 0);
   show("empty-catalog", writeAccess && !available.length);
   const list = byId("stage-list");
-  list.replaceChildren(...game.stages.map((stage, index) => {
+  function stageRow(stage, index) {
     const plugin = catalogue.find((entry) => entry.id === stage.plugin_id);
     const misplacedFinal = game.misplaced_final_stages.includes(stage.id);
-    const status = misplacedFinal ? "invalid" : stage.state;
+    const status = !stage.plugin_ready ? "unavailable" : misplacedFinal ? "invalid" : stage.state;
     const label = `${stage.plugin_name || pluginName(stage.plugin_id)} — ${statuses[status] || statuses.unavailable}`;
     const row = element("li");
+    row.dataset.stageId = stage.id;
+    if (editing?.id && editing.id === stage.id && !byId("stage-form").hidden) row.setAttribute("aria-current", "step");
     if (writeAccess) row.append(element("span", label));
     else row.append(button(label, () => editStage(stage)));
     row.dataset.state = status;
@@ -498,7 +532,9 @@ async function renderGame() {
       row.append(actions);
     }
     return row;
-  }));
+  }
+  list.replaceChildren(...game.stages.map(stageRow));
+  byId("overview-stages").replaceChildren(...game.stages.map(stageRow));
 }
 
 async function moveStage(index, by) {
@@ -524,6 +560,16 @@ async function leaveGame() {
 byId("back")?.addEventListener("click", handle(async () => {
   if (await leaveGame()) await loadLibrary();
 }));
+byId("show-overview")?.addEventListener("click", handle(async () => {
+  if (saving || defining) return;
+  if (draft && !await confirmAction(tr("Abandonner les modifications de cette étape ?"))) return;
+  clearTimeout(autoTimer);
+  draft = false;
+  show("stage-form", false);
+  show("game-overview", true);
+  document.querySelectorAll("#stage-list [aria-current]").forEach((row) => row.removeAttribute("aria-current"));
+  byId("overview-title").focus();
+}));
 window.addEventListener("beforeunload", (event) => {
   if (draft || settingsDraft || saving) event.preventDefault();
 });
@@ -538,7 +584,9 @@ async function refreshFields() {
     fields = description.fields;
     working = description.values;
     byId("fields").replaceChildren(...fields.map((field) => {
-      const label = element("label", field.label + (field.required ? " *" : ""));
+      const label = element(field.type === "canonical" && field.option === "timer" ? "fieldset" : "label");
+      if (label.tagName === "FIELDSET") label.append(element("legend", field.label));
+      else label.textContent = field.label + (field.required ? " *" : "");
       label.hidden = description.hidden.includes(field.id);
       if (field.type === "canonical" && field.option === "timer") {
         const timer = working[field.id] || { enabled: false, buffer_seconds: 0 };
@@ -568,13 +616,15 @@ async function refreshFields() {
         toggle.addEventListener("change", update);
         duration.addEventListener("input", update);
         buffer.addEventListener("input", update);
-        label.append(toggle, duration, buffer);
+        const toggleLabel = element("label", tr("Activer le chronomètre"));
+        toggleLabel.append(toggle);
+        label.append(toggleLabel, duration, buffer);
         return label;
       }
       const input = element(field.type === "markdown" ? "textarea" : field.type === "select" ? "select" : "input");
       if (input.tagName === "SELECT") {
         for (const value of ["", ...(field.choices || [])]) {
-          const option = element("option", value);
+          const option = element("option", field.choice_labels?.[value] ?? value);
           option.value = value;
           input.append(option);
         }
@@ -619,6 +669,12 @@ async function editStage(stage) {
     byId("fields").replaceChildren(savedValues);
   }
   show("stage-form", true);
+  show("game-overview", false);
+  for (const row of byId("stage-list").children) {
+    if (stage.id && row.dataset.stageId === stage.id) row.setAttribute("aria-current", "step");
+    else row.removeAttribute("aria-current");
+  }
+  byId("stage-heading").focus();
   renderFieldErrors();
 }
 submit("add-stage", ({plugin_id}) => editStage({ plugin_id, values: {} }));
@@ -648,10 +704,18 @@ submit("stage-form", saveEditedStage);
 
 function renderFieldErrors() {
   const issues = editing?.issues || [];
-  byId("field-errors").replaceChildren(...issues.map((issue) => {
+  for (const input of byId("fields").querySelectorAll("input, select, textarea")) {
+    input.removeAttribute("aria-invalid");
+    input.removeAttribute("aria-describedby");
+  }
+  byId("field-errors").replaceChildren(...issues.map((issue, index) => {
     const row = element("li");
+    row.id = `stage-issue-${index}`;
     const id = `stage-field-${issue.field_id}`;
     if (issue.field_id && byId(id)) {
+      const input = byId(id);
+      input.setAttribute("aria-invalid", "true");
+      input.setAttribute("aria-describedby", [input.getAttribute("aria-describedby"), row.id].filter(Boolean).join(" "));
       const anchor = element("a", issue.message);
       anchor.href = `#${id}`;
       row.append(anchor);
@@ -908,6 +972,7 @@ async function loadRecoveryQueue() {
   const queue = await api("/moderation/recovery");
   byId("moderation-recovery").replaceChildren(...queue.map((account) => {
     const row = element("li", `${account.username} — ${account.first_name} ${account.last_name} `);
+    const reason = account.reason === "password" ? tr("Échecs de connexion") : account.reason === "answer" ? tr("Échecs de récupération") : tr("Compte bloqué");
     if (account.blocked_at && account.deletion_deadline) {
       const start = Date.parse(account.blocked_at);
       const duration = account.blocked_retention_days * 86400000;
@@ -917,16 +982,16 @@ async function loadRecoveryQueue() {
       progress.value = Math.max(0, Math.min(duration, Date.now() - start));
       const remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 86400000));
       progress.setAttribute("aria-label", tr("Temps écoulé depuis le blocage"));
-      row.append(element("p", `${account.reason || tr("Compte bloqué")} · échéance ${new Date(deadline).toLocaleDateString()} · ${remaining} j`), progress);
+      row.append(element("p", formatMessage("{reason} · échéance {date} · {days} j", {reason, date: new Date(deadline).toLocaleDateString(), days: remaining})), progress);
     } else if (account.blocked_at) {
-      row.append(element("p", account.reason || tr("Compte bloqué")));
+      row.append(element("p", reason));
     }
-    if (account.email) row.append(button(tr("Voir l’e-mail"), () => showMessage("Adresse e-mail", account.email)));
+    if (account.email) row.append(button(tr("Voir l’e-mail"), () => showMessage(tr("Adresse e-mail"), account.email)));
     for (const temporary of [false, true]) {
       row.append(button(temporary ? tr("Créer un mot de passe provisoire") : tr("Débloquer"), async () => {
-        if (!await confirmAction(`Confirmer l’action pour ${account.username} ?`)) return;
+        if (!await confirmAction(formatMessage("Confirmer l’action pour {name} ?", {name: account.username}))) return;
         const result = await api(`/moderation/recovery/${account.id}?temporary=${temporary}`, "POST");
-        if (result.temporary_password) await showMessage("Mot de passe provisoire", result.temporary_password);
+        if (result.temporary_password) await showMessage(tr("Mot de passe provisoire"), result.temporary_password);
         await Promise.all([loadRecoveryQueue(), loadModerationIndicators()]);
       }));
     }
@@ -934,7 +999,7 @@ async function loadRecoveryQueue() {
   }));
 }
 submit("moderator-role", async (data) => {
-  if (!await confirmAction(`Attribuer le rôle de modérateur à ${data.username} ?`)) return;
+  if (!await confirmAction(formatMessage("Attribuer le rôle de modérateur à {name} ?", {name: data.username}))) return;
   await api("/moderation/role", "POST", data);
   notify(tr("Rôle attribué."));
 });
@@ -943,7 +1008,7 @@ byId("recheck-games")?.addEventListener("click", handle(async () => {
   const result = await api(`/moderation/verify${verificationCursor ? "?after=" + verificationCursor : ""}`, "POST");
   verificationCursor = result.after;
   await loadModerationIndicators();
-  notify(result.after ? `Étapes vérifiées : ${result.processed}. Un autre lot est disponible.` : `Étapes vérifiées : ${result.processed}. Fin de la vérification.`);
+  notify(formatMessage(result.after ? "Étapes vérifiées : {count}. Un autre lot est disponible." : "Étapes vérifiées : {count}. Fin de la vérification.", {count: result.processed}));
 }));
 byId("review-games")?.addEventListener("click", handle(async () => {
   const games = await api("/moderation/games");

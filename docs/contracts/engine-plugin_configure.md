@@ -10,6 +10,8 @@ Ce contrat spécifie la déclaration des champs, leur affichage, la vérificatio
 
 Dans la [déclaration d’identification](engine-plugin_identify.md#déclaration-json), la propriété `configuration` contient un tableau `fields` qui décrit les champs de l’éditeur. Le tableau peut être vide si le plugin ne propose aucun champ. La description des champs est distincte des valeurs enregistrées pour une étape. Le JSON sert aussi à gérer la sauvegarde du paramétrage en base de données, dans une colonne PostgreSQL de type `jsonb`. Le stockage conserve les valeurs JSON, mais pas la mise en forme textuelle ni l’ordre des clés des objets. Les données propres au plugin constituent un contenu opaque pour le moteur.
 
+Chaque plugin fournit ses traductions d’interface dans ses propres catalogues gettext, compilés dans son paquet Python sous `locales/<langue>/LC_MESSAGES/messages.mo`. Le moteur sélectionne le catalogue selon la langue du site pour les noms, descriptions, libellés, indications et messages d’erreur du plugin ; en l’absence de traduction, il conserve le texte fourni. Les identifiants, choix enregistrés et valeurs saisies restent inchangés. Le plugin prépare et livre ses fichiers `.mo` à partir de ses fichiers `.po` lors de sa construction.
+
 Les vues de session de l’écran principal de l’animateur, de son poste de pilotage et des joueurs utilisent des templates fournis par le plugin. Le JSON de paramétrage ne sert pas à créer ces vues.
 
 Le moteur construit l’interface à partir de la description JSON fournie par le plugin. À chaque ouverture d’une étape enregistrée, il transmet au plugin la configuration sauvegardée pour reconstruire l’interface de paramétrage.

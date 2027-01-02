@@ -502,6 +502,7 @@ def test_editorial_permissions_and_pending_transfers(standalone_app):
 )
 def test_standalone_preparation_in_browser(standalone_app):
     sync_playwright = pytest.importorskip("playwright.sync_api").sync_playwright
+    expect = pytest.importorskip("playwright.sync_api").expect
     app, engine = standalone_app
     with socket.socket() as listener:
         listener.bind(("127.0.0.1", 0))
@@ -564,9 +565,49 @@ def test_standalone_preparation_in_browser(standalone_app):
                 page.locator("#creation [name=title]").fill("Jeu du navigateur")
                 page.locator("#creation").get_by_role("button", name="Créer").click()
                 page.get_by_role("button", name="Configurer une étape").click()
+                page.locator("#stage-heading").wait_for()
+                assert page.get_by_label("Title").count() == 1
+                page.set_viewport_size({"width": 390, "height": 844})
+                assert page.evaluate(
+                    "document.documentElement.scrollWidth <= window.innerWidth"
+                )
+                page.set_viewport_size({"width": 1280, "height": 720})
+                page.locator("#fields input").fill("bad")
+                page.get_by_role("button", name="Sauvegarder l’étape").click()
+                page.locator("#field-errors a").wait_for()
+                assert (
+                    page.locator("#fields input").get_attribute("aria-invalid")
+                    == "true"
+                )
+                assert (
+                    page.locator("#field-errors a").get_attribute("href")
+                    == "#stage-field-title"
+                )
                 page.locator("#fields input").fill("Premier panneau")
                 page.get_by_role("button", name="Sauvegarder l’étape").click()
                 page.get_by_text("Étape sauvegardée.", exact=True).wait_for()
+
+                page.get_by_role("button", name="Vue d’ensemble").click()
+                assert page.locator("#game-overview").is_visible()
+                assert page.locator("#overview-stages li").count() == 1
+                assert page.locator("#overview-title").evaluate(
+                    "node => document.activeElement === node"
+                )
+                page.locator("#stage-list").get_by_role(
+                    "button", name="Modifier"
+                ).click()
+                page.locator("#stage-heading").wait_for()
+                assert page.locator('#stage-list [aria-current="step"]').count() == 1
+                page.evaluate(
+                    "window.realNow = Date.now; "
+                    "Date.now = () => window.realNow() + 7200000"
+                )
+                page.get_by_role("button", name="Reprendre la modification").wait_for()
+                assert page.locator("#fields input").is_disabled()
+                page.evaluate("Date.now = window.realNow")
+                page.get_by_role("button", name="Reprendre la modification").click()
+                assert page.locator("#fields input").input_value() == "Premier panneau"
+                expect(page.locator("#fields input")).to_be_enabled()
 
                 page.get_by_role("button", name="Retour aux jeux").click()
                 page.locator("#game-filters").get_by_role("button", name="Tous").click()

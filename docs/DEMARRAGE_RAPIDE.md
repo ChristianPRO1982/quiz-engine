@@ -39,6 +39,8 @@ Un administrateur PostgreSQL crée le schéma indiqué dans `config.ini` et acco
 
    En installation autonome uniquement, `[accounts]` et `blocked_retention_days` fixent le délai de suppression automatique des comptes bloqués, en jours entiers de 1 à 36500 ; la valeur par défaut est 62. La suppression entraîne celle des jeux du compte et de leurs sessions. Le délai s’applique aussi aux comptes déjà bloqués et la maintenance est exécutée au démarrage puis périodiquement. Les comptes gérés par un système externe suivent les règles de ce système.
 
+   Avant publication, renseigner dans `[privacy]` le nom du responsable de l’installation (`controller_name`) et son adresse de contact (`contact_email`). Vérifier et compléter la politique de confidentialité selon les traitements, durées et destinataires effectifs de cette installation.
+
 ### Compiler les traductions et construire l’image
 
 La construction Docker compile les catalogues du moteur à partir des fichiers `.po`. Pour préparer aussi les traductions sur l’hôte :

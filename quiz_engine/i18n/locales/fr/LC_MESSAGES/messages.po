@@ -106,3 +106,15 @@ msgstr "Demander le transfert"
 
 msgid "Droits de partage supprimés définitivement à l’acceptation :"
 msgstr "Droits de partage supprimés définitivement à l’acceptation :"
+
+msgid "Enter a value."
+msgstr "Renseigne une valeur."
+
+msgid "Check the field value."
+msgstr "Vérifie la valeur du champ."
+
+msgid "Plugin verification failed."
+msgstr "La vérification du plugin a échoué."
+
+msgid "Unknown field: {field}."
+msgstr "Champ inconnu : {field}."
