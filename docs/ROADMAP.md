@@ -150,7 +150,7 @@ Le prochain parcours de référence va de la configuration de la slide à la cl�
 
 - [x] Configurer les vérifications GitHub Actions sur `dev` avec Ruff, pytest et PostgreSQL, sans publication ni déploiement ; conserver la CI/CD de `main` pour la production.
 - [x] Rejouer localement les tests des contrats, des migrations, du démarrage multi-workers et des parcours avec PostgreSQL et Chrome.
-- [ ] Vérifier leur réussite sur GitHub lors d’un prochain push sur `dev` ou d’une pull request ciblant `dev`. Un ancien lancement sur `rebuild/quiz-engine` a échoué faute de catalogues compilés ; les déclencheurs et la compilation ont été corrigés localement et restent à vérifier sur GitHub.
+- [x] Vérifier leur réussite sur GitHub lors d’une pull request ciblant `dev` : la [vérification du moteur](https://github.com/ChristianPRO1982/quiz-engine/actions/runs/53309383156) a réussi pour le commit `8e8991c`.
 
 Au fil des modifications de l’API et de l’éditeur, séparer les responsabilités par domaine lorsque la croissance de `quiz_engine/preparation/api.py` ou de `quiz_engine/static/js/preparation.js` gêne leur maintenance.
 
@@ -162,7 +162,7 @@ Au fil des modifications de l’API et de l’éditeur, séparer les responsabil
 - [x] Les textes d’interface de la préparation sont traduisibles et les catalogues `.po` sont compilés pour l’exécution.
 - [x] Les [contrôles au démarrage](contracts/engine-plugin_identify.md#contrôles-au-démarrage) s’exécutent une fois par conteneur et produisent un bilan. Une identification hors délai ou tout autre échec obligatoire empêche la mise en service. Vérifier ces cas avec des doublures.
 - [x] Le registre est reconstruit en une transaction qui applique les [règles de compatibilité](contracts/engine-plugin_configure.md#compatibilité-après-un-changement-de-version). Un échec laisse les données précédentes intactes et empêche la mise en service.
-- [ ] La CI corrigée réussit sur GitHub.
+- [x] La CI corrigée réussit sur GitHub.
 - [ ] Le contenu de la politique de confidentialité est validé avant publication.
 
 ## 🚧 3. Développer le premier plugin
