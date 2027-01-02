@@ -9,4 +9,6 @@ __pycache__/
 .git/
 .github/
 .python-version
+.env
+.env.*
 *.egg-info/

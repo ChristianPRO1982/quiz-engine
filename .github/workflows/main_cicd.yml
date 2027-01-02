@@ -3,9 +3,11 @@ name: CI/CD - Deployment to Production
 on:
   push:
     branches: ["main"]
+  pull_request:
+    branches: ["main"]
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: main-ci-release-${{ github.ref }}
@@ -33,6 +35,9 @@ jobs:
       - name: Install dependencies (uv)
         run: uv sync --frozen --dev
 
+      - name: Compile translations
+        run: uv run pybabel compile -d quiz_engine/i18n/locales -D messages
+
       - name: Pytest
         env:
           PYTHONPATH: .
@@ -40,6 +45,9 @@ jobs:
 
   release:
     name: Semantic release
+    if: github.event_name == 'push'
+    permissions:
+      contents: write
     needs: test
     runs-on: ubuntu-latest
 

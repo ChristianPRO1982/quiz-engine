@@ -1,0 +1,162 @@
+{% extends "site.html" %}
+
+{% block title %}{{ _("Jeux") }} · {{ app_name }}{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="/static/css/apps/preparation.css?v=editor-i18n">
+  <script type="application/json" id="translations">{{ messages | tojson }}</script>
+{% endblock %}
+{% block content %}
+  <div class="prep-content">
+    <header class="site-main-heading home-heading prep-header">
+      <h1>{{ _("Jeux") }}</h1>
+    </header>
+    <p id="notification" role="status" aria-live="polite"></p>
+    <section id="library" class="prep-panel">
+      <div class="prep-actions">
+        <div id="game-filters" class="prep-catalog-filters" role="group" aria-label="{{ _('Filtrer les jeux') }}"></div>
+        <button type="button" class="site-action" id="create-game-open" hidden>{{ _("Créer un jeu") }}</button>
+      </div>
+      <details id="pending-transfers" hidden open>
+        <summary>{{ _("Demandes de transfert") }}</summary>
+        <ul id="transfer-list"></ul>
+      </details>
+      <dialog class="home-dialog" id="create-game-dialog" aria-labelledby="create-game-title">
+        <header class="dialog-heading">
+          <h2 id="create-game-title">{{ _("Créer un jeu") }}</h2>
+          <button type="button" class="site-nav-image-button" id="create-game-close" aria-label='{{ _("Fermer") }}'>
+            <picture data-icon="close"></picture>
+          </button>
+        </header>
+        <form id="creation">
+          <label>{{ _("Titre") }} <input name="title" maxlength="300" required autofocus></label>
+          <label>{{ _("Propriétaire") }}
+            <select name="owner_group_id" id="game-owner"></select>
+          </label>
+          <label>{{ _("Visibilité") }}
+            <select name="is_public">
+              <option value="true">{{ _("Public") }}</option>
+              <option value="false">{{ _("Privé") }}</option>
+            </select>
+          </label>
+          <p id="create-game-error" role="alert"></p>
+          <div class="dialog-actions">
+            <button type="button" class="site-action" id="create-game-cancel">{{ _("Annuler") }}</button>
+            <button class="site-action">{{ _("Créer") }}</button>
+          </div>
+        </form>
+      </dialog>
+      <div class="prep-catalog-controls">
+        <label>{{ _("Titre ou description") }} <input id="game-search" type="search" maxlength="300" autocomplete="off"></label>
+        <label>{{ _("Tri") }}
+          <select id="game-sort">
+            <option value="likes">{{ _("Likes puis titre") }}</option>
+            <option value="title">{{ _("Titre puis likes") }}</option>
+          </select>
+        </label>
+      </div>
+      <p id="games-empty" role="status" hidden>{{ _("Aucun jeu dans cette liste.") }}</p>
+      <ul id="games" class="prep-catalog-games"></ul>
+      <nav id="games-pagination" class="prep-actions" aria-label="{{ _('Pages des jeux') }}" hidden>
+        <button type="button" id="games-previous">{{ _("Précédent") }}</button>
+        <span id="games-page" aria-live="polite"></span>
+        <button type="button" id="games-next">{{ _("Suivant") }}</button>
+      </nav>
+    </section>
+    <section id="connected" hidden>
+      <section id="editor" class="prep-panel" hidden>
+        <button type="button" id="back">{{ _("Retour aux jeux") }}</button>
+        <h2 id="game-title"></h2>
+        <p id="game-proprietor" hidden>{{ _("Propriétaire") }} · <span></span></p>
+        <p id="game-status"></p>
+        <p id="edit-lock" aria-live="off"></p>
+        <button type="button" id="reacquire-lock" hidden>{{ _("Reprendre la modification") }}</button>
+        <label id="autosave-setting"><input type="checkbox" id="autosave"> {{ _("Sauvegarde automatique des étapes") }}</label>
+        <div class="prep-editor">
+        <aside class="prep-stage-sidebar" aria-labelledby="stage-list-title">
+          <h3 id="stage-list-title">{{ _("Étapes") }}</h3>
+          <button type="button" id="show-overview" aria-controls="game-overview">{{ _("Vue d’ensemble") }}</button>
+          <ol id="stage-list"></ol>
+        </aside>
+        <div class="prep-editor-main">
+        <section id="game-overview" aria-labelledby="overview-title">
+        <h3 id="overview-title" tabindex="-1">{{ _("Vue d’ensemble") }}</h3>
+        <ol id="overview-stages" aria-label="{{ _('Étapes du jeu') }}"></ol>
+        <details id="settings-panel">
+          <summary>{{ _("Réglages du jeu") }}</summary>
+          <form id="settings">
+            <label>{{ _("Titre") }} <input name="title" maxlength="300" required></label>
+            <label>{{ _("Description") }} <textarea name="description"></textarea></label>
+            <label>{{ _("Libellé de la session") }} <select name="session_label"></select></label>
+            <label>{{ _("Mode de jeu") }} <select name="game_mode">
+              <option value="game">{{ _("Jeu") }}</option>
+              <option value="game_final">{{ _("Jeu avec résultats à la fin") }}</option>
+              <option value="assessment">{{ _("Interrogation") }}</option>
+              <option value="assessment_final">{{ _("Interrogation avec résultats à la fin") }}</option>
+              <option value="exam">{{ _("Examen") }}</option>
+            </select></label>
+            <label><input type="checkbox" name="allow_result_retention"> {{ _("Autoriser la conservation") }}</label>
+            <label><input type="checkbox" name="allow_result_email"> {{ _("Autoriser l’envoi des résultats par e-mail") }}</label>
+            <button>{{ _("Enregistrer les réglages") }}</button>
+          </form>
+        </details>
+        <p id="game-access"></p>
+        <details id="contributors-panel" hidden>
+          <summary>{{ _("Droits et propriété") }}</summary>
+          <form id="game-governance" hidden>
+            <label>{{ _("Confidentialité") }}
+              <select name="is_public">
+                <option value="true">{{ _("Public") }}</option>
+                <option value="false">{{ _("Privé") }}</option>
+              </select>
+            </label>
+            <label><input type="checkbox" name="editorially_validated"> {{ _("Jeu validé") }}</label>
+            <button>{{ _("Enregistrer la confidentialité et la validation") }}</button>
+          </form>
+          <ul id="existing-shares"></ul>
+          <form id="contributors" hidden>
+            <label>{{ _("Pseudo") }} <input name="username" maxlength="300" required></label>
+            <label>{{ _("Droit") }} <select name="permission">
+              <option value="read">{{ _("Lecture seule") }}</option>
+              <option value="contribute">{{ _("Modification") }}</option>
+              <option value="none">{{ _("Retirer le droit") }}</option>
+            </select></label>
+            <button>{{ _("Appliquer") }}</button>
+          </form>
+          <form id="group-access" hidden>
+            <label>{{ _("Nom du groupe") }} <input name="name" maxlength="300" required></label>
+            <label>{{ _("Droit") }} <select name="permission">
+              <option value="read">{{ _("Lecture seule") }}</option>
+              <option value="contribute">{{ _("Modification") }}</option>
+              <option value="none">{{ _("Retirer le droit") }}</option>
+            </select></label>
+            <button>{{ _("Appliquer le droit du groupe") }}</button>
+          </form>
+          <form id="game-transfer-person" hidden>
+            <label>{{ _("Pseudo du destinataire") }} <input name="username" maxlength="300" required></label>
+            <button>{{ _("Transférer à cette personne") }}</button>
+          </form>
+          <form id="game-transfer-group" hidden>
+            <label>{{ _("Groupe destinataire") }} <input name="group_name" maxlength="300" required></label>
+            <button>{{ _("Transférer à ce groupe") }}</button>
+          </form>
+          <button type="button" id="delete-game" hidden>{{ _("Supprimer le jeu") }}</button>
+        </details>
+        <form id="add-stage" hidden>
+          <label>{{ _("Plugin") }} <select name="plugin_id"></select></label>
+          <button>{{ _("Configurer une étape") }}</button>
+        </form>
+        <p id="empty-catalog" hidden>{{ _("Aucun plugin validé n’est disponible.") }}</p>
+        </section>
+        <form id="stage-form" hidden novalidate>
+          <h3 id="stage-heading" tabindex="-1">{{ _("Éditer l’étape") }}</h3>
+          <ul id="field-errors" class="field-errors" aria-live="polite" hidden></ul>
+          <div id="fields"></div>
+          <button id="save-stage">{{ _("Sauvegarder l’étape") }}</button>
+        </form>
+        </div>
+        </div>
+      </section>
+    </section>
+  </div>
+{% endblock %}
+{% block scripts %}<script type="module" src="/static/js/preparation.js?v=editor-i18n"></script>{% endblock %}

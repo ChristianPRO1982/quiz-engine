@@ -1,0 +1,23 @@
+{% extends "site.html" %}
+
+{% block title %}{{ _("Sessions") }} · {{ app_name }}{% endblock %}
+{% block content %}
+<header class="site-main-heading home-heading">
+  <div><h1>{{ _("Sessions") }}</h1></div>
+  <picture data-icon="sessions" data-size="128"></picture>
+</header>
+<div class="home-actions">
+  <section class="home-card">
+    <picture data-icon="sessions"></picture>
+    <h2>{{ _("Rejoindre une session") }}</h2>
+    <p>{{ _("Participe avec le code transmis par l’animateur. La participation est possible sans compte.") }}</p>
+  </section>
+  <section class="home-card">
+    <picture data-icon="games"></picture>
+    <h2>{{ _("Animer une session") }}</h2>
+    <p>{{ _("La préparation se fait dans Jeux. Le lancement d’une session nécessite un compte connecté.") }}</p>
+    <a class="site-action" href="/preparation">{{ _("Voir les jeux") }}</a>
+  </section>
+</div>
+<p class="session-availability">{{ _("Les sessions en direct ne sont pas encore disponibles.") }}</p>
+{% endblock %}

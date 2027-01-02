@@ -7,21 +7,23 @@ requires-python = ">=3.12"
 dependencies = [
   "fastapi>=0.112",
   "jinja2>=3.1",
-  "pillow>=10.4",
-  "qrcode>=7.4",
   "sqlalchemy>=2.0",
   "psycopg[binary]>=3.2",
   "uvicorn[standard]>=0.30",
+  "alembic>=1.13",
+  "babel>=2.15",
+  "argon2-cffi>=23.1",
+  "markdown-it-py>=4.0",
 ]
 
 [dependency-groups]
 dev = [
-  "babel>=2.15",
   "pytest>=8.0",
   "ruff>=0.6",
   "coverage>=7.0",
   "python-semantic-release>=9.0",
   "httpx>=0.28.1",
+  "pre-commit>=4.7.0",
 ]
 
 [tool.pytest.ini_options]

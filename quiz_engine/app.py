@@ -1,93 +1,304 @@
-"""FastAPI application for quiz-engine runtime."""
+"""Point d’entrée du moteur quiz-engine."""
 
-from __future__ import annotations
-
+import asyncio
+import gettext
+import json
+import logging
+import os
+from configparser import ConfigParser
+from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Any
+from urllib.parse import quote
 
-from fastapi import FastAPI, Request
-from fastapi.responses import HTMLResponse
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
+from jinja2 import TemplateError
+from sqlalchemy import Engine
+from sqlalchemy.orm import Session
 from starlette.templating import Jinja2Templates
 
-from auth.deps import get_current_user
-from auth.settings import AuthSettings
-from quiz_engine.db.session import get_session
-from quiz_engine.i18n import get_catalog, get_translator, select_locale
-from quiz_engine.middleware.session import SessionCookieMiddleware
-from quiz_engine.plugins.registry import build_default_registry
-from quiz_engine.routers.admin import router as admin_router
-from quiz_engine.routers.auth import router as auth_router
-from quiz_engine.routers.host import router as host_router
-from quiz_engine.routers.join import router as join_router
-from quiz_engine.routers.quiz_preview import router as quiz_preview_router
-from quiz_engine.routers.quizzes import router as quizzes_router
-from quiz_engine.routers.ws import router as ws_router
-from quiz_engine.services.auth_service import list_user_roles_for_subject
-from quiz_engine.services.session_live_service import SessionLiveService
+from quiz_engine.config import PrivacySettings
+from quiz_engine.preparation.account_maintenance import maintain_local_accounts
+from quiz_engine.preparation.api import COOKIE, current_account, is_moderator
+from quiz_engine.preparation.api import router as preparation_router
+from quiz_engine.preparation.database import (
+    DatabaseSettings,
+    database_url_from_environment,
+    preparation_engine,
+)
+from quiz_engine.preparation.messages import PREPARATION_MESSAGES
+from quiz_engine.preparation.registry import PreparationRegistry
+from quiz_engine.preparation.service import synchronize_catalog
+from quiz_engine.privacy import render_policy
+
+PACKAGE = Path(__file__).resolve().parent
+SITE_LOCALES = ("fr", "en")
+SITE_THEMES = ("normal", "scout", "taize", "me†al")
+LANGUAGE_COOKIE = "qe_language"
+WIKI_URL = "https://github.com/ChristianPRO1982/quiz-engine/wiki"
+logger = logging.getLogger(__name__)
 
 
-def _template_auth_context(request: Request) -> dict[str, Any]:
-    current_user = get_current_user(request)
-    if current_user is None:
-        return {"auth_roles": []}
-    with get_session() as session:
-        roles = list_user_roles_for_subject(session, subject=current_user.subject)
-    return {"auth_roles": sorted(roles)}
+def _maintain_accounts(
+    engine: Engine, settings: DatabaseSettings, blocked_retention_days: int
+) -> None:
+    with Session(engine) as session, session.begin():
+        maintain_local_accounts(
+            session, settings=settings, blocked_retention_days=blocked_retention_days
+        )
 
 
-def _template_i18n_context(request: Request) -> dict[str, Any]:
-    locale = select_locale(request.headers.get("accept-language"))
-    translator = get_translator(locale)
-    return {
-        "locale": locale,
-        "_": translator.gettext,
-        "translations": get_catalog(locale),
-    }
+async def _maintenance_loop(
+    engine: Engine,
+    stop: asyncio.Event,
+    settings: DatabaseSettings,
+    blocked_retention_days: int,
+) -> None:
+    while not stop.is_set():
+        try:
+            await asyncio.wait_for(stop.wait(), timeout=3600)
+        except TimeoutError:
+            try:
+                await asyncio.to_thread(
+                    _maintain_accounts, engine, settings, blocked_retention_days
+                )
+            except Exception:
+                logger.exception("Local account maintenance failed")
+
+
+@asynccontextmanager
+async def _lifespan(app: FastAPI):
+    if not (os.getenv("DB_PASSWORD_FILE") or os.getenv("DB_PASSWORD_FILE_HOST")):
+        yield
+        return
+
+    settings = DatabaseSettings.load()
+    if settings.users != "local" or settings.groups != "local":
+        raise RuntimeError("The preparation interface requires standalone mode.")
+    engine = preparation_engine(database_url_from_environment(), settings)
+    app.state.preparation_engine = engine
+    stop = asyncio.Event()
+    task = None
+    try:
+        if not os.getenv("QUIZ_ENGINE_STARTUP_MANIFEST"):
+            with Session(engine) as session, session.begin():
+                synchronize_catalog(session, app.state.preparation_registry)
+        if settings.users == "local":
+            days = app.state.blocked_retention_days
+            await asyncio.to_thread(_maintain_accounts, engine, settings, days)
+            task = asyncio.create_task(_maintenance_loop(engine, stop, settings, days))
+        yield
+    finally:
+        if task is not None:
+            stop.set()
+            await task
+        app.state.preparation_engine = None
+        engine.dispose()
 
 
 def create_app() -> FastAPI:
-    settings = AuthSettings.from_env()
-    app = FastAPI()
-    app.add_middleware(
-        SessionCookieMiddleware,
-        secret_key=settings.session_secret_key,
-        cookie_name="qe_session",
+    app = FastAPI(title="Quiz Engine", lifespan=_lifespan)
+    config = ConfigParser(interpolation=None)
+    config.read("config.ini", encoding="utf-8")
+    app.state.blocked_retention_days = config.getint(
+        "accounts", "blocked_retention_days", fallback=62
     )
+    if not 1 <= app.state.blocked_retention_days <= 36500:
+        raise ValueError("The blocked-account retention must be 1 to 36500 days.")
+    app.state.app_name = (
+        config.get("site", "name", fallback="Quiz Engine").strip() or "Quiz Engine"
+    )
+    app.state.privacy_settings = PrivacySettings.load(
+        config,
+        site_name=app.state.app_name,
+        blocked_days=app.state.blocked_retention_days,
+    )
+    logo_name = Path(config.get("site", "logo", fallback="scouizzz.png")).name
+    app.state.site_logo = logo_name or "scouizzz.png"
+    default_theme = config.get("site", "default_theme", fallback="normal").strip()
+    if default_theme not in SITE_THEMES:
+        default_theme = "normal"
+    show_carthographie_link = config.getboolean(
+        "site", "show_carthographie_link", fallback=True
+    )
+    app.state.session_labels = (
+        dict(config["session_labels"])
+        if config.has_section("session_labels")
+        else {"partie": "f"}
+    )
+    if "partie" not in app.state.session_labels or any(
+        gender not in {"f", "m"} for gender in app.state.session_labels.values()
+    ):
+        raise ValueError(
+            "Session labels require a valid gender and the default partie."
+        )
+    plugin_timeout = config.getfloat(
+        "preparation", "plugin_response_seconds", fallback=5.0
+    )
+    if plugin_timeout <= 0:
+        raise ValueError("The plugin response deadline must be positive.")
+    registry_options = {
+        "choice_sources": {"session_labels": tuple(app.state.session_labels)},
+        "timeout_seconds": plugin_timeout,
+    }
+    manifest_path = os.getenv("QUIZ_ENGINE_STARTUP_MANIFEST")
+    if manifest_path:
+        with Path(manifest_path).open(encoding="utf-8") as file:
+            manifest = json.load(file)
+        app.state.preparation_registry = PreparationRegistry.load_worker_manifest(
+            manifest, **registry_options
+        )
+    else:
+        app.state.preparation_registry = PreparationRegistry.discover(
+            **registry_options
+        )
+    app.state.timer_default_seconds = config.getint(
+        "preparation", "timer_default_seconds", fallback=30
+    )
+    if app.state.timer_default_seconds < 1:
+        raise ValueError("The default timer duration must be positive.")
+    app.state.edit_lock_seconds = config.getint(
+        "preparation", "edit_lock_seconds", fallback=600
+    )
+    if app.state.edit_lock_seconds < 1:
+        raise ValueError("The preparation edit lock duration must be positive.")
+    templates = Jinja2Templates(directory=PACKAGE / "templates")
 
-    templates_dir = Path(__file__).resolve().parent / "templates"
-    static_dir = Path(__file__).resolve().parent / "static"
-    templates = Jinja2Templates(
-        directory=str(templates_dir),
-        context_processors=[_template_auth_context, _template_i18n_context],
-    )
-    app.state.templates = templates
-    app.state.plugin_registry = build_default_registry()
-    app.state.session_live_service = SessionLiveService()
-    app.mount("/static", StaticFiles(directory=str(static_dir)), name="static")
+    app.mount("/static", StaticFiles(directory=PACKAGE / "static"), name="static")
+    app.include_router(preparation_router)
+
+    def page_context(request: Request, page: str) -> dict:
+        offered = request.headers.get("accept-language", "fr").split(",")
+        locales = (
+            value.split(";")[0].strip().lower().split("-")[0] for value in offered
+        )
+        locale = request.cookies.get(LANGUAGE_COOKIE)
+        if locale not in SITE_LOCALES:
+            locale = next((value for value in locales if value in SITE_LOCALES), "fr")
+        translate = gettext.translation(
+            "messages", PACKAGE / "i18n" / "locales", [locale], fallback=True
+        ).gettext
+        wiki_page = config.get("wiki", page, fallback="").strip()
+        return {
+            "locale": locale,
+            "_": translate,
+            "app_name": app.state.app_name,
+            "site_logo": app.state.site_logo,
+            "default_theme": default_theme,
+            "current_page": page,
+            "show_carthographie_link": show_carthographie_link,
+            "wiki_help_url": f"{WIKI_URL}/{quote(wiki_page, safe='')}"
+            if wiki_page
+            else WIKI_URL,
+        }
+
+    def can_view_moderation(request: Request, engine: Engine) -> bool:
+        with Session(engine) as db:
+            actor = current_account(request, db)
+            return actor is not None and is_moderator(db, actor)
 
     @app.get("/", response_class=HTMLResponse)
     async def home(request: Request) -> HTMLResponse:
+        engine = getattr(app.state, "preparation_engine", None)
+        if engine is not None and request.cookies.get(COOKIE):
+            if await run_in_threadpool(can_view_moderation, request, engine):
+                return preparation_page(
+                    request, "home", "index.html", show_moderation=True
+                )
         return templates.TemplateResponse(
             request,
-            "home.html",
+            "index.html",
+            page_context(request, "home"),
+        )
+
+    @app.get("/sessions", response_class=HTMLResponse)
+    async def sessions(request: Request) -> HTMLResponse:
+        return templates.TemplateResponse(
+            request,
+            "sessions.html",
+            page_context(request, "sessions"),
+        )
+
+    def preparation_page(
+        request: Request, page: str, template: str, **extra_context: object
+    ) -> HTMLResponse:
+        context = {**page_context(request, page), **extra_context}
+        # Reuse the compiled catalogue for texts created by the browser.
+        catalogue = gettext.translation(
+            "messages",
+            PACKAGE / "i18n" / "locales",
+            [context["locale"]],
+            fallback=True,
+        )
+        context["_"] = catalogue.gettext
+        context["messages"] = {
+            message: catalogue.gettext(message) for message in PREPARATION_MESSAGES
+        }
+        return templates.TemplateResponse(request, template, context)
+
+    @app.get("/preparation", response_class=HTMLResponse)
+    async def preparation(request: Request) -> HTMLResponse:
+        return preparation_page(request, "games", "preparation.html")
+
+    @app.get("/account", response_class=HTMLResponse)
+    async def account(request: Request) -> HTMLResponse:
+        return preparation_page(request, "account", "account.html")
+
+    @app.get("/groups", response_class=HTMLResponse)
+    async def groups(request: Request) -> HTMLResponse:
+        return preparation_page(request, "groups", "groups.html")
+
+    @app.get("/themes", response_class=HTMLResponse)
+    async def themes(request: Request) -> HTMLResponse:
+        return templates.TemplateResponse(
+            request, "site_preferences.html", page_context(request, "themes")
+        )
+
+    @app.get("/language", response_class=HTMLResponse)
+    async def language(request: Request) -> HTMLResponse:
+        return templates.TemplateResponse(
+            request, "site_preferences.html", page_context(request, "language")
+        )
+
+    @app.post("/language")
+    async def change_language(request: Request, locale: str) -> RedirectResponse:
+        if locale not in SITE_LOCALES:
+            raise HTTPException(status_code=400)
+        response = RedirectResponse(request.url_for("language").path, status_code=303)
+        response.set_cookie(
+            LANGUAGE_COOKIE,
+            locale,
+            max_age=365 * 24 * 60 * 60,
+            httponly=True,
+            samesite="lax",
+            secure=request.url.scheme == "https",
+        )
+        return response
+
+    @app.get("/privacy", response_class=HTMLResponse)
+    async def privacy(request: Request) -> HTMLResponse:
+        context = page_context(request, "privacy")
+        try:
+            policy_html, fallback = render_policy(
+                app.state.privacy_settings, context["locale"]
+            )
+        except (OSError, TemplateError, ValueError) as exc:
+            raise HTTPException(503, "Privacy policy unavailable") from exc
+        return templates.TemplateResponse(
+            request,
+            "privacy.html",
             {
-                "is_dev": settings.mode == "dev",
-                "current_user": get_current_user(request),
+                **context,
+                "policy_html": policy_html,
+                "policy_fallback": fallback,
             },
         )
 
     @app.get("/health")
     async def health() -> dict[str, str]:
         return {"status": "ok"}
-
-    app.include_router(auth_router)
-    app.include_router(quizzes_router)
-    app.include_router(admin_router)
-    app.include_router(quiz_preview_router)
-    app.include_router(host_router)
-    app.include_router(join_router)
-    app.include_router(ws_router)
 
     return app
 

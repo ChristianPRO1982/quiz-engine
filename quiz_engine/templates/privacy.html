@@ -1,0 +1,11 @@
+{% extends "site.html" %}
+
+{% set heading = _("Cookies et politique de confidentialité") %}
+{% block title %}{{ heading }} · {{ app_name }}{% endblock %}
+
+{% block content %}
+  {% if policy_fallback %}<p lang="en">The English policy is unavailable; the French version is shown below.</p>{% endif %}
+  <div class="site-policy"{% if policy_fallback %} lang="fr"{% endif %}>
+    {{ policy_html }}
+  </div>
+{% endblock %}
