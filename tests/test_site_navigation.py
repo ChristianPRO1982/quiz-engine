@@ -101,6 +101,7 @@ def test_privacy_displays_configured_controller_and_contact(tmp_path, monkeypatc
     (tmp_path / "config.ini").write_text(
         "[privacy]\ncontroller_name = Association test\n"
         "contact_email = contact@example.org\n"
+        "[preparation_database]\nschema = qe\nusers = local\ngroups = local\n"
         "[accounts]\nblocked_retention_days = 17\n",
         encoding="utf-8",
     )

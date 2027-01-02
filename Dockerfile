@@ -11,6 +11,7 @@ COPY pyproject.toml uv.lock /app/
 RUN uv sync --frozen --no-dev
 
 COPY quiz_engine /app/quiz_engine
+COPY docs/policy /app/docs/policy
 COPY alembic /app/alembic
 COPY alembic.ini config.ini /app/
 RUN pybabel compile -d quiz_engine/i18n/locales -D messages

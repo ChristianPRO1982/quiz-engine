@@ -4,25 +4,8 @@
 {% block title %}{{ heading }} · {{ app_name }}{% endblock %}
 
 {% block content %}
-  <header class="site-main-heading home-heading">
-    <h1>{{ heading }}</h1>
-  </header>
-  <div class="site-policy">
-    {% if privacy_controller_name %}<p>{{ _("Responsable du service :") }} {{ privacy_controller_name }}</p>{% endif %}
-    <h2>{{ _("Cookies et stockage dans le navigateur") }}</h2>
-    <ul>
-      <li><code>qe_access</code> — {{ _("Cookie de connexion au compte, valable jusqu’à 12 heures et retiré du navigateur lors de la déconnexion.") }}</li>
-      <li><code>qe_language</code> — {{ _("Cookie qui mémorise la langue choisie pendant un an.") }}</li>
-      <li><code>qe-theme</code>, <code>qe-autosave</code>, <code>qe-catalog-sort</code> — {{ _("Préférences de thème, d’enregistrement automatique et de tri conservées dans le stockage local du navigateur jusqu’à leur effacement.") }}</li>
-    </ul>
-    <h2>{{ _("Compte et jeux") }}</h2>
-    <p>{{ _("Le service utilise les informations de ton compte pour te connecter, afficher ton profil et gérer tes droits sur les jeux. Tu peux modifier tes informations ou supprimer ton compte depuis ton profil.") }}</p>
-    <p>{{ _("En installation autonome, la suppression de ton compte supprime aussi les jeux dont tu es propriétaire et leurs données associées. Un compte bloqué est supprimé automatiquement après le délai indiqué ci-dessous.") }} {{ blocked_retention_days }} {{ _("jours") }}.</p>
-    <p>{{ _("Un champ libre demandé par un organisateur peut contenir des informations personnelles. Avant d’y répondre, vérifie les informations demandées et à qui elles seront communiquées.") }}</p>
-    <h2>{{ _("Tes droits et contact") }}</h2>
-    <p>{{ _("Tu peux demander l’accès à tes données, leur rectification ou leur effacement et exercer les autres droits applicables à ton traitement. Tu peux aussi déposer une réclamation auprès de la CNIL.") }}</p>
-    {% if privacy_contact_email %}<p>{{ _("Pour toute demande concernant tes données, contacte :") }} <a href="mailto:{{ privacy_contact_email }}">{{ privacy_contact_email }}</a></p>{% endif %}
-    <h2>{{ _("Services externes") }}</h2>
-    <p>{{ _("Le badge de version du menu charge une image depuis Shields.io. Les liens vers le wiki et le journal des versions ouvrent GitHub.") }}</p>
+  {% if policy_fallback %}<p lang="en">The English policy is unavailable; the French version is shown below.</p>{% endif %}
+  <div class="site-policy"{% if policy_fallback %} lang="fr"{% endif %}>
+    {{ policy_html }}
   </div>
 {% endblock %}

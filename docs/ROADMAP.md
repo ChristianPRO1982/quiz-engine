@@ -139,6 +139,7 @@ Le prochain parcours de référence va de la configuration de la slide à la cl�
 - [x] Partager la navigation et les dialogues de l’accueil avec Jeux et Sessions, et proposer les trois maquettes de session. Les écrans d’animation et de joueur utilisent un cadre allégé.
 - [x] Aligner la navigation commune sur LSS avec les préférences de thème et de langue, les liens de confidentialité, le pied du menu et les actions flottantes.
 - [x] Dédier des pages au compte et aux groupes, et regrouper les commandes et les indicateurs de modération sur l’accueil des modérateurs.
+- [x] Afficher la politique de confidentialité depuis des fichiers Markdown en français et en anglais, avec un complément autonome, les paramètres de l’installation et un rendu protégé.
 - [ ] Valider le contenu de la page de confidentialité avant publication : renseigner le responsable et son contact, puis préciser les bases légales, les durées et les destinataires propres à l’installation.
 - [x] Appliquer les variables des thèmes à la présentation de la préparation et ajouter la recherche dans la liste des jeux.
 - [x] Compiler les catalogues `.po` du moteur lors de la construction de l’image Docker.

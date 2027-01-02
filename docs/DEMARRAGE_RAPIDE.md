@@ -110,3 +110,13 @@ uv run --with playwright pytest tests/test_preparation_http.py
 ```
 
 La variable `QUIZ_PREPARATION_TEST_CHROME` doit contenir le chemin de l’exécutable. La doublure de plugin est chargée par le test. Le catalogue livré avec l’application est vide.
+
+### Politique de confidentialité
+
+La page `/privacy` lit à chaque affichage `docs/policy/policy.md` et `docs/policy/standalone.md` en français ; les versions anglaises portent le suffixe `.en.md`. Le complément autonome est inclus seulement si les utilisateurs et groupes sont locaux. Les administrateurs peuvent modifier ces textes et leurs repères sans modifier les templates HTML. Si la version anglaise manque, le site affiche la version française avec un avertissement.
+
+Le répertoire est inclus dans l’image Docker. Pour modifier les textes sans reconstruire ni redémarrer le conteneur, monter un répertoire de politiques en lecture seule sur `/app/docs/policy`, par exemple `./docs/policy:/app/docs/policy:ro` dans les volumes du service Compose. `[privacy] policy_directory` permet d’indiquer un autre chemin visible depuis l’application. Les fichiers doivent rester fiables et éditables seulement par l’administrateur.
+
+La configuration est chargée au démarrage : modifier `config.ini` nécessite un redémarrage. Les noms Jinja se correspondent ainsi : `site_name` provient de `[site] name`, `blocked_account_retention_days` de `[accounts] blocked_retention_days`, `standalone_mode` de `[preparation_database] users/groups`. Dans `[privacy]`, les clés `controller_name`, `contact_email`, `updated_at`, `hosting_provider`, `hosting_location`, `backup_provider`, `backup_location`, `backup_retention_duration`, `email_provider`, `supervisory_authority_name` et `supervisory_authority_url` correspondent aux variables de même nom, avec le préfixe `privacy_` pour le responsable, le contact, la date et l’autorité. Les booléens `backup_enabled` et `email_provider_enabled` valent `false` par défaut : ne les activer qu’après avoir vérifié que ces prestations sont réellement utilisées par l’installation. Ils ne mettent en place ni sauvegarde ni service d’e-mail dans Quiz Engine. La politique reste à valider avant publication ; les éléments ouverts sont recensés dans [questions.md](policy/questions.md).
+
+Les clés `[privacy]` `legal_basis_account`, `legal_basis_security`, `legal_basis_rights`, `legal_basis_email`, `legal_basis_other` et `technical_logs_information` alimentent les variables Jinja de même nom. Elles restent vides tant que les décisions correspondantes ne sont pas prises. Les valeurs sont du texte de configuration ; les opérateurs doivent vérifier qu’elles conviennent aux deux langues affichées.

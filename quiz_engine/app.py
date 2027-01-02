@@ -14,10 +14,12 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
+from jinja2 import TemplateError
 from sqlalchemy import Engine
 from sqlalchemy.orm import Session
 from starlette.templating import Jinja2Templates
 
+from quiz_engine.config import PrivacySettings
 from quiz_engine.preparation.account_maintenance import maintain_local_accounts
 from quiz_engine.preparation.api import COOKIE, current_account, is_moderator
 from quiz_engine.preparation.api import router as preparation_router
@@ -29,6 +31,7 @@ from quiz_engine.preparation.database import (
 from quiz_engine.preparation.messages import PREPARATION_MESSAGES
 from quiz_engine.preparation.registry import PreparationRegistry
 from quiz_engine.preparation.service import synchronize_catalog
+from quiz_engine.privacy import render_policy
 
 PACKAGE = Path(__file__).resolve().parent
 SITE_LOCALES = ("fr", "en")
@@ -99,12 +102,6 @@ def create_app() -> FastAPI:
     app = FastAPI(title="Quiz Engine", lifespan=_lifespan)
     config = ConfigParser(interpolation=None)
     config.read("config.ini", encoding="utf-8")
-    app.state.privacy_contact_email = config.get(
-        "privacy", "contact_email", fallback=""
-    ).strip()
-    app.state.privacy_controller_name = config.get(
-        "privacy", "controller_name", fallback=""
-    ).strip()
     app.state.blocked_retention_days = config.getint(
         "accounts", "blocked_retention_days", fallback=62
     )
@@ -112,6 +109,11 @@ def create_app() -> FastAPI:
         raise ValueError("The blocked-account retention must be 1 to 36500 days.")
     app.state.app_name = (
         config.get("site", "name", fallback="Quiz Engine").strip() or "Quiz Engine"
+    )
+    app.state.privacy_settings = PrivacySettings.load(
+        config,
+        site_name=app.state.app_name,
+        blocked_days=app.state.blocked_retention_days,
     )
     logo_name = Path(config.get("site", "logo", fallback="scouizzz.png")).name
     app.state.site_logo = logo_name or "scouizzz.png"
@@ -277,14 +279,20 @@ def create_app() -> FastAPI:
 
     @app.get("/privacy", response_class=HTMLResponse)
     async def privacy(request: Request) -> HTMLResponse:
+        context = page_context(request, "privacy")
+        try:
+            policy_html, fallback = render_policy(
+                app.state.privacy_settings, context["locale"]
+            )
+        except (OSError, TemplateError, ValueError) as exc:
+            raise HTTPException(503, "Privacy policy unavailable") from exc
         return templates.TemplateResponse(
             request,
             "privacy.html",
             {
-                **page_context(request, "privacy"),
-                "privacy_contact_email": app.state.privacy_contact_email,
-                "privacy_controller_name": app.state.privacy_controller_name,
-                "blocked_retention_days": app.state.blocked_retention_days,
+                **context,
+                "policy_html": policy_html,
+                "policy_fallback": fallback,
             },
         )
 
